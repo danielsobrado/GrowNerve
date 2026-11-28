@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 
@@ -87,6 +88,7 @@ type Worker struct {
 	pool    *pgxpool.Pool
 	webhook *Webhook
 	logger  *slog.Logger
+	cursor  string
 }
 
 func NewWorker(store farm.Store, pool *pgxpool.Pool, webhook *Webhook, logger *slog.Logger) *Worker {
@@ -124,7 +126,7 @@ func (worker *Worker) Deliver(ctx context.Context) error {
 	}
 	count := 0
 	var deliveryError error
-	for _, alert := range document.Alerts {
+	for _, alert := range rotateAlerts(document.Alerts, worker.cursor) {
 		if strings.TrimSpace(alert.ID) == "" || (alert.Status != "open" && alert.Status != "acknowledged") {
 			continue
 		}
@@ -140,6 +142,7 @@ func (worker *Worker) Deliver(ctx context.Context) error {
 			continue
 		}
 		count++
+		worker.cursor = alert.ID
 		if err := worker.webhook.Send(ctx, alert); err != nil {
 			worker.logger.Warn("alert_webhook_failed", "alert_id", alert.ID, "error", err)
 			deliveryError = err
@@ -151,4 +154,12 @@ func (worker *Worker) Deliver(ctx context.Context) error {
 		worker.logger.Info("alert_webhook_delivered", "alert_id", alert.ID)
 	}
 	return deliveryError
+}
+
+// rotateAlerts keeps a failed delivery batch from starving subsequent alerts.
+func rotateAlerts(alerts []Alert, cursor string) []Alert {
+	ordered := append([]Alert(nil), alerts...)
+	sort.SliceStable(ordered, func(i, j int) bool { return ordered[i].ID < ordered[j].ID })
+	index := sort.Search(len(ordered), func(i int) bool { return ordered[i].ID > cursor })
+	return append(ordered[index:], ordered[:index]...)
 }

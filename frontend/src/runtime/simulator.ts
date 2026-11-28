@@ -1,4 +1,5 @@
 import type { FarmCommand, FarmData, Measurement } from "../domain/model";
+import { validateMeasurement } from "../domain/invariants";
 
 export interface CommandIntent { targetChannelId: string; value: number | boolean; reason: string }
 
@@ -15,12 +16,14 @@ export function applySimulatedCommand(source: FarmData, intent: CommandIntent, a
   const numericValue = typeof intent.value === "boolean" ? Number(intent.value) : intent.value;
   if (!channel || channel.kind !== "command") { status = "rejected"; reasonCode = "CHANNEL_NOT_CONTROLLABLE"; }
   else if (!device?.online) { status = "rejected"; reasonCode = "DEVICE_OFFLINE"; }
+  else if (!device.simulated || device.integration) { status = "rejected"; reasonCode = "NOT_SIMULATED_DEVICE"; }
+  else if (!Number.isFinite(numericValue) || (channel.value_type === "boolean" ? typeof intent.value !== "boolean" : channel.value_type !== "number" || typeof intent.value !== "number" || numericValue < 0 || numericValue > 100)) { status = "rejected"; reasonCode = "INVALID_COMMAND_VALUE"; }
   else if (channel.safe_minimum !== undefined && numericValue < channel.safe_minimum || channel.safe_maximum !== undefined && numericValue > channel.safe_maximum) { status = "rejected"; reasonCode = "COMMAND_VALUE_OUT_OF_RANGE"; }
 
   const command: FarmCommand = {
     id: simulatorUUID(), target_channel_id: intent.targetChannelId,
     command_type: typeof intent.value === "boolean" ? "set_boolean" : "set_percent",
-    value: intent.value, reason: intent.reason, status, requested_at: at, updated_at: at,
+    value: Number.isFinite(numericValue) ? intent.value : 0, reason: intent.reason, status, requested_at: at, updated_at: at,
     simulated: true, reason_code: reasonCode,
   };
   data.commands.push(command);
@@ -40,16 +43,17 @@ function pseudoRandom(seed: number) {
 export function tickSimulator(source: FarmData, at = new Date().toISOString(), seed = Date.now()): FarmData {
   const data = structuredClone(source);
   // Integration devices report real readings through the server; the simulator never invents values for them.
-  const activeDeviceIds = new Set(data.devices.filter((device) => device.online && !device.integration).map((device) => device.id));
+  const activeDeviceIds = new Set(data.devices.filter((device) => device.online && device.simulated && !device.integration).map((device) => device.id));
   const offsets: Record<string, number> = { "air.temperature": 22.5, "air.humidity": 68, "water.temperature": 20.8, "water.level": data.reservoirs[0]?.level_percent ?? 70 };
   data.channels.filter((channel) => channel.kind === "measurement" && activeDeviceIds.has(channel.device_id)).forEach((channel, index) => {
-    const previous = [...data.measurements].reverse().find((measurement) => measurement.channel_id === channel.id);
+    const previous = data.measurements.filter((measurement) => measurement.channel_id === channel.id && measurement.quality === "good" && Number.isFinite(measurement.value) && measurement.unit === channel.unit && Date.parse(measurement.observed_at) <= Date.parse(at)).sort((a, b) => Date.parse(b.observed_at) - Date.parse(a.observed_at))[0];
+    if (!channel.unit || (!previous && !Object.hasOwn(offsets, channel.key))) return;
     const amplitude = channel.key.includes("humidity") ? 1.5 : channel.key.includes("level") ? 0.2 : 0.35;
     const value = Number(((previous?.value ?? offsets[channel.key] ?? 0) + (pseudoRandom(seed + index) - 0.5) * amplitude).toFixed(2));
     const measurement: Measurement = { id: simulatorUUID(), channel_id: channel.id, observed_at: at, received_at: at, value, unit: channel.unit ?? "", quality: "good", sequence: (previous?.sequence ?? 0) + 1, source_device_id: channel.device_id };
-    data.measurements.push(measurement);
+    data.measurements.push(validateMeasurement(measurement, channel));
   });
-  data.devices.filter((device) => device.simulated && device.online).forEach((device) => { device.last_heartbeat = at; });
+  data.devices.filter((device) => device.simulated && !device.integration && device.online).forEach((device) => { device.last_heartbeat = at; });
   if (data.measurements.length > 5000) data.measurements = data.measurements.slice(-5000);
   return data;
 }
@@ -57,6 +61,6 @@ export function tickSimulator(source: FarmData, at = new Date().toISOString(), s
 export function setDeviceOnline(source: FarmData, deviceId: string, online: boolean, at = new Date().toISOString()): FarmData {
   const data = structuredClone(source);
   const device = data.devices.find((entry) => entry.id === deviceId);
-  if (device) { device.online = online; if (online) device.last_heartbeat = at; }
+  if (device?.simulated && !device.integration) { device.online = online; if (online) device.last_heartbeat = at; }
   return data;
 }

@@ -47,6 +47,9 @@ describe("GrowNerve domain invariants", () => {
     expect(() => startGrowCycle(data.grow_cycles[0], data.recipe_versions[0], new Date().toISOString())).toThrow("planned");
     expect(() => completeGrowCycle({ ...data.grow_cycles[0], status: "planned" }, new Date().toISOString())).toThrow("active");
     expect(evaluateSetpoint(20, {})).toBe("unknown");
+    expect(evaluateSetpoint(NaN, { minimum: 18, maximum: 24 })).toBe("unknown");
+    expect(evaluateSetpoint(20, { minimum: 24, maximum: 18 })).toBe("unknown");
+    expect(() => completeGrowCycle(data.grow_cycles[0], "invalid")).toThrow("valid dates");
     const measurementChannel = data.channels.find((entry) => entry.key === "air.temperature")!;
     expect(validateMeasurement({ channel_id: measurementChannel.id, value: 100, unit: "degC", observed_at: new Date().toISOString(), quality: "good" }, measurementChannel).quality).toBe("suspect");
     expect(() => validateMeasurement({ channel_id: measurementChannel.id, value: Number.NaN, unit: "degC", observed_at: new Date().toISOString(), quality: "good" }, measurementChannel)).toThrow("finite");

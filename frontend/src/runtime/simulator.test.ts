@@ -47,3 +47,19 @@ describe("browser simulator and integration devices", () => {
     expect(next.measurements.slice(data.measurements.length).some((measurement) => sensorChannels.has(measurement.channel_id))).toBe(false);
   });
 });
+
+describe("simulator isolation", () => {
+  it("does not invent measurements or accept commands for imported physical devices", () => {
+    const data = pilotData();
+    for (const device of data.devices) device.simulated = false;
+    const fan = data.channels.find((channel) => channel.key === "fan.speed.command")!;
+    expect(tickSimulator(data).measurements).toEqual(data.measurements);
+    expect(applySimulatedCommand(data, { targetChannelId: fan.id, value: 55, reason: "test" }).commands.at(-1)?.reason_code).toBe("NOT_SIMULATED_DEVICE");
+    expect(setDeviceOnline(data, fan.device_id, false).devices).toEqual(data.devices);
+  });
+  it("rejects nonfinite and incorrectly typed commands", () => {
+    const data = pilotData();
+    const fan = data.channels.find((channel) => channel.key === "fan.speed.command")!;
+    for (const value of [NaN, Infinity, true]) expect(applySimulatedCommand(data, { targetChannelId: fan.id, value, reason: "test" }).commands.at(-1)?.status).toBe("rejected");
+  });
+});

@@ -10,16 +10,19 @@ export class DomainError extends Error {
 export function startGrowCycle(grow: GrowCycle, recipe: RecipeVersion | undefined, actualStart: string): GrowCycle {
   if (grow.status !== "planned") throw new DomainError("GROW_CYCLE_NOT_PLANNED", "Only a planned grow can be started");
   if (!recipe || recipe.id !== grow.recipe_version_id || recipe.status !== "published") throw new DomainError("RECIPE_VERSION_NOT_PUBLISHED", "Grow cycle requires its assigned published recipe version");
+  if (!Number.isFinite(Date.parse(actualStart))) throw new DomainError("INVALID_GROW_DATE", "Grow start must be a valid date");
   return { ...grow, status: "active", actual_start: actualStart };
 }
 
 export function completeGrowCycle(grow: GrowCycle, completedAt: string): GrowCycle {
   if (grow.status !== "active" || !grow.actual_start) throw new DomainError("GROW_CYCLE_NOT_ACTIVE", "Only an active grow can be completed");
+  if (!Number.isFinite(Date.parse(completedAt)) || !Number.isFinite(Date.parse(grow.actual_start))) throw new DomainError("INVALID_GROW_DATE", "Grow completion and start must be valid dates");
   if (new Date(completedAt) < new Date(grow.actual_start)) throw new DomainError("HARVEST_BEFORE_GROW_START", "Harvest cannot precede grow start");
   return { ...grow, status: "completed", completed_at: completedAt };
 }
 
 export function evaluateSetpoint(value: number, setpoint: Pick<Setpoint, "minimum" | "maximum">): "low" | "in_range" | "high" | "unknown" {
+  if (!Number.isFinite(value) || (setpoint.minimum !== undefined && !Number.isFinite(setpoint.minimum)) || (setpoint.maximum !== undefined && !Number.isFinite(setpoint.maximum)) || (setpoint.minimum !== undefined && setpoint.maximum !== undefined && setpoint.minimum > setpoint.maximum)) return "unknown";
   if (setpoint.minimum !== undefined && value < setpoint.minimum) return "low";
   if (setpoint.maximum !== undefined && value > setpoint.maximum) return "high";
   if (setpoint.minimum === undefined && setpoint.maximum === undefined) return "unknown";
