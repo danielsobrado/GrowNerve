@@ -213,3 +213,13 @@ func TestUntrustedQualityNeverPassesRangeChecks(t *testing.T) {
 		})
 	}
 }
+
+func TestBreachTimerResetsWhenRuleDisappears(t *testing.T) {
+	tracker := NewTracker()
+	tracker.Evaluate(snapshotAt(30, origin), origin)
+	tracker.Evaluate(Snapshot{}, origin.Add(time.Minute))
+	later := origin.Add(time.Hour)
+	if got := tracker.Evaluate(snapshotAt(30, later), later); len(got) != 0 {
+		t.Fatalf("old breach timer survived rule removal: %+v", got)
+	}
+}

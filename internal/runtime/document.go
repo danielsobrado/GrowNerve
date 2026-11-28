@@ -127,11 +127,13 @@ type stageRecord struct {
 }
 
 type growRecord struct {
-	ID              string `json:"id"`
-	RecipeVersionID string `json:"recipe_version_id"`
-	Status          string `json:"status"`
-	StageKey        string `json:"stage_key"`
-	Name            string `json:"name"`
+	ID              string   `json:"id"`
+	RecipeVersionID string   `json:"recipe_version_id"`
+	Status          string   `json:"status"`
+	StageKey        string   `json:"stage_key"`
+	Name            string   `json:"name"`
+	ZoneIDs         []string `json:"zone_ids"`
+	ReservoirIDs    []string `json:"reservoir_ids"`
 }
 
 // terminalCommandStates are the states a command can never leave. A sweeper or a

@@ -156,6 +156,12 @@ func (tracker *Tracker) Plan(snapshot Snapshot, now time.Time) []Transition {
 		}
 	}
 
+	for key := range tracker.breachingSince {
+		if !seen[key] {
+			delete(tracker.breachingSince, key)
+		}
+	}
+
 	// Anything the tracker still holds open that no rule reported this pass has
 	// recovered; clear it so a fixed condition does not linger.
 	for key, isOpen := range tracker.open {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -198,13 +199,13 @@ func buildSnapshot(current document, samples map[string]alert.Sample) alert.Snap
 		}
 		byKey[stage.Key] = stage.ID
 	}
-	activeStages := map[string]bool{}
+	activeStages := map[string][]growRecord{}
 	for _, grow := range current.GrowCycles {
 		if grow.Status != "active" {
 			continue
 		}
 		if stageID, found := stagesByVersion[grow.RecipeVersionID][grow.StageKey]; found {
-			activeStages[stageID] = true
+			activeStages[stageID] = append(activeStages[stageID], grow)
 		}
 	}
 
@@ -216,18 +217,25 @@ func buildSnapshot(current document, samples map[string]alert.Sample) alert.Snap
 	}
 	deviceOnline := map[string]bool{}
 	deviceLabel := map[string]string{}
+	deviceZone := map[string]string{}
 	for _, device := range current.Devices {
 		deviceOnline[device.ID] = device.Online
 		deviceLabel[device.ID] = device.Name
+		deviceZone[device.ID] = device.ZoneID
 	}
 
 	var rules []alert.Rule
 	for _, setpoint := range current.Setpoints {
-		if !activeStages[setpoint.StageID] {
+		if len(activeStages[setpoint.StageID]) == 0 {
 			continue
 		}
 		channel, found := channelsByKey[setpoint.ChannelKey]
 		if !found || channel.Kind != "measurement" {
+			continue
+		}
+		if !slices.ContainsFunc(activeStages[setpoint.StageID], func(grow growRecord) bool {
+			return growOwnsChannel(grow, channel, deviceZone[channel.DeviceID])
+		}) {
 			continue
 		}
 		// A setpoint in different units than its channel is a configuration
@@ -253,6 +261,18 @@ func buildSnapshot(current document, samples map[string]alert.Sample) alert.Snap
 	return alert.Snapshot{
 		Rules: rules, Samples: samples, DeviceOnline: deviceOnline,
 		ChannelDevice: channelDevice, DeviceLabel: deviceLabel,
+	}
+}
+
+// growOwnsChannel checks explicit entity scope before the provider's zone.
+func growOwnsChannel(grow growRecord, channel channelRecord, zoneID string) bool {
+	switch channel.EntityType {
+	case "zone":
+		return slices.Contains(grow.ZoneIDs, channel.EntityID)
+	case "reservoir":
+		return slices.Contains(grow.ReservoirIDs, channel.EntityID)
+	default:
+		return zoneID != "" && slices.Contains(grow.ZoneIDs, zoneID)
 	}
 }
 

@@ -95,10 +95,10 @@ This is useful production-facing pilot code, but it is not yet a generic compone
 | Alerts and rules | Local active-session evaluation | Continuous server-side evaluation with hysteresis/deduplication | Optional HTTPS webhook delivery is implemented |
 | Live updates | Local change bus | Server-sent events | — |
 | Digital twin baseline | Implemented | Same frontend and identities | Procedural/profile-driven pilot scene; no generic component registry yet |
-| Component definitions/registry | **Not implemented** | **Not implemented** | Planned additive migration in `24-component-plugin-system.md`; current profiles become built-in compatibility definitions |
+| Component definitions/registry | Built-in designer definitions and schema validation | Same designer | Immutable revision registry and component packs are not implemented |
 | Third-party component-pack import | **Not implemented** | **Not implemented** | Requires immutable registry storage, ZIP/asset validation, and archive v2 |
 | GLB component assets | **Not implemented as pack system** | **Not implemented as pack system** | Current twin uses procedural geometry; authored GLB validation/storage is planned |
-| Ports/anchors/connections | **Not implemented** | **Not implemented** | Add only when a real layout-editing workflow requires them |
+| Ports/anchors/connections | Conceptual designer ports and links | Same local designer | Routed geometry, mounting anchors, and live topology are not implemented |
 | MCP component authoring | **Not applicable / not implemented** | **Not implemented** | Planned after component services exist; target is integrated Go `/mcp`, not a separate current service |
 | Low-risk commands | Acknowledged simulation | Durable-before-publish flow with safety limits, expiry sweeping, and outbox retry | Real relay/PWM application requires commissioned hardware |
 | Essential schedules | Author/simulate | Versioned edge configuration delivered retained, adoption tracked by device acknowledgement | Proven against simulator/reference firmware source; **not** proven on physical hardware |
@@ -199,3 +199,5 @@ Built-in component definitions now include optional conceptual water, air and da
 ### Additional operational review
 
 Browser simulation is restricted to explicitly simulated, non-integrated devices. Crop views support selecting cycles, scoped observations, recorded harvest/waste totals, recipe guidance and completed-stage progress. The overview chart is limited to actual readings in the last 24 hours and does not plot untrustworthy readings as valid values. These are record-based analytics, not predictive crop models or audited resource efficiency calculations.
+
+Server alert targets are scoped to the active grow’s explicitly listed zones and reservoirs. An absent scope no longer implicitly applies a recipe to unrelated channels. Breach timers are cleared when their rule or condition disappears. Shared-zone crops with conflicting targets still require explicit conflict policy before autonomous control.

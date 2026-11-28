@@ -92,7 +92,7 @@ const alertState = `{
   "devices":[{"id":"device-1","name":"Tent controller","online":true,"last_heartbeat":"2026-04-12T08:59:30Z"}],
   "channels":[{"id":"channel-1","device_id":"device-1","entity_type":"zone","entity_id":"zone-1","key":"air_temperature","name":"Air temperature","kind":"measurement","unit":"degC","stale_after_seconds":600}],
   "recipe_stages":[{"id":"stage-1","recipe_version_id":"version-1","key":"vegetative","name":"Vegetative"}],
-  "grow_cycles":[{"id":"grow-1","recipe_version_id":"version-1","status":"active","stage_key":"vegetative","name":"Lettuce"}],
+  "grow_cycles":[{"id":"grow-1","recipe_version_id":"version-1","status":"active","stage_key":"vegetative","name":"Lettuce","zone_ids":["zone-1"],"reservoir_ids":[]}],
   "setpoints":[{"id":"setpoint-1","stage_id":"stage-1","channel_key":"air_temperature","unit":"degC","minimum":18,"maximum":26,"stale_after_seconds":600}],
   "alerts":[],"commands":[]
 }`
@@ -361,5 +361,25 @@ func TestAlertIsRetriedWhenTheWriteNeverSucceeds(t *testing.T) {
 	}
 	if loaded := loadDocument(t, inner)["alerts"].([]any); len(loaded) != 1 {
 		t.Fatalf("the alert was not retried after the store recovered: %d stored", len(loaded))
+	}
+}
+
+func TestGrowChannelScope(t *testing.T) {
+	grow := growRecord{ZoneIDs: []string{"zone-a"}, ReservoirIDs: []string{"reservoir-a"}}
+	for _, test := range []struct {
+		channel channelRecord
+		zone    string
+		want    bool
+	}{
+		{channelRecord{EntityType: "zone", EntityID: "zone-a"}, "zone-b", true},
+		{channelRecord{EntityType: "zone", EntityID: "zone-b"}, "zone-a", false},
+		{channelRecord{EntityType: "reservoir", EntityID: "reservoir-b"}, "zone-a", false},
+		{channelRecord{EntityType: "reservoir", EntityID: "reservoir-a"}, "zone-b", true},
+		{channelRecord{EntityType: "device"}, "zone-a", true},
+		{channelRecord{EntityType: "device"}, "", false},
+	} {
+		if got := growOwnsChannel(grow, test.channel, test.zone); got != test.want {
+			t.Fatalf("channel %+v, zone %q: got %v, want %v", test.channel, test.zone, got, test.want)
+		}
 	}
 }
