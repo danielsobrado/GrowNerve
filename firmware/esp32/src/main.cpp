@@ -14,11 +14,12 @@
 #include "edge_config.h"
 #include "edge_policy.h"
 #include "hardware_config.h"
+#include "sensors.h"
 
 namespace {
 
 constexpr int kProtocolVersion = 1;
-constexpr const char *kFirmwareVersion = "0.1.6";
+constexpr const char *kFirmwareVersion = "0.1.7";
 constexpr uint8_t kFanPwmChannel = 0;
 constexpr uint32_t kFanPwmFrequency = 25000;
 constexpr uint8_t kFanPwmResolution = 8;
@@ -203,19 +204,6 @@ void failSafeOutputs() {
   writeRelay(GN_LIGHT_RELAY_PIN, false, GN_LIGHT_RELAY_ACTIVE_HIGH);
   writeRelay(GN_AIR_PUMP_RELAY_PIN, settings.safeAirPump > 50, GN_AIR_PUMP_RELAY_ACTIVE_HIGH);
   ledcWrite(kFanPwmChannel, (uint32_t)(constrain(settings.safeFan, 0.0f, 100.0f) * 255.0f / 100.0f));
-}
-
-struct Reading {
-  float value;
-  const char *unit;
-  const char *quality;
-};
-
-void readSensors(Reading &airTemperature, Reading &humidity, Reading &waterTemperature, Reading &waterLevel) {
-  airTemperature = {0.0f, "degC", "unknown"};
-  humidity = {0.0f, "%RH", "unknown"};
-  waterTemperature = {0.0f, "degC", "unknown"};
-  waterLevel = {0.0f, "%", "unknown"};
 }
 
 void addAcknowledgedAt(JsonDocument &document) {
@@ -420,8 +408,7 @@ void onMessage(char *topic, uint8_t *payload, unsigned int length) {
 }
 
 void publishTelemetry(const char *timestamp, uint32_t sequence) {
-  Reading airTemperature, humidity, waterTemperature, waterLevel;
-  readSensors(airTemperature, humidity, waterTemperature, waterLevel);
+  const auto readings = sensorReadings();
 
   JsonDocument document;
   document["protocolVersion"] = kProtocolVersion;
@@ -435,10 +422,10 @@ void publishTelemetry(const char *timestamp, uint32_t sequence) {
     const char *channelId;
     const Reading *reading;
   } channels[] = {
-      {CHANNEL_AIR_TEMPERATURE, &airTemperature},
-      {CHANNEL_HUMIDITY, &humidity},
-      {CHANNEL_WATER_TEMPERATURE, &waterTemperature},
-      {CHANNEL_WATER_LEVEL, &waterLevel},
+      {CHANNEL_AIR_TEMPERATURE, &readings.airTemperature},
+      {CHANNEL_HUMIDITY, &readings.humidity},
+      {CHANNEL_WATER_TEMPERATURE, &readings.waterTemperature},
+      {CHANNEL_WATER_LEVEL, &readings.waterLevel},
   };
   for (const auto &channel : channels) {
     JsonObject sample = samples.add<JsonObject>();
@@ -464,7 +451,12 @@ void publishHealth(const char *timestamp) {
   document["freeHeap"] = ESP.getFreeHeap();
   document["activeConfigVersion"] = activeConfigVersion;
   document["observedAt"] = timestamp;
-  document["sensorFaults"].to<JsonArray>();
+  JsonArray faults = document["sensorFaults"].to<JsonArray>();
+  const auto readings = sensorReadings();
+  if (strcmp(readings.airTemperature.quality, "fault") == 0) faults.add(CHANNEL_AIR_TEMPERATURE);
+  if (strcmp(readings.humidity.quality, "fault") == 0) faults.add(CHANNEL_HUMIDITY);
+  if (strcmp(readings.waterTemperature.quality, "fault") == 0) faults.add(CHANNEL_WATER_TEMPERATURE);
+  if (strcmp(readings.waterLevel.quality, "fault") == 0) faults.add(CHANNEL_WATER_LEVEL);
 
   char buffer[512];
   serializeJson(document, buffer, sizeof(buffer));
@@ -492,13 +484,8 @@ bool connectBroker() {
 void connectWiFi() {
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  const uint32_t deadline = millis() + 20000;
-  while (WiFi.status() != WL_CONNECTED && millis() < deadline) {
-    esp_task_wdt_reset();
-    delay(250);
-  }
-  Serial.println(WiFi.status() == WL_CONNECTED ? "wifi connected" : "wifi unavailable; running locally");
 }
 
 }  // namespace
@@ -526,10 +513,13 @@ void setup() {
   applyTimezone();
   failSafeOutputs();
 
+  beginSensors();
   connectWiFi();
   configTime(0, 0, "pool.ntp.org", "time.nist.gov");
   secureClient.setCACert(MQTT_CA_CERTIFICATE);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  secureClient.setHandshakeTimeout(5);
+  mqtt.setSocketTimeout(3);
   mqtt.setBufferSize(2048);
   mqtt.setCallback(onMessage);
 }
@@ -544,14 +534,6 @@ void loop() {
     lightOverride.active = fanOverride.active = airPumpOverride.active = false;
   }
 
-  if (WiFi.status() != WL_CONNECTED) {
-    connectWiFi();
-  } else if (!mqtt.connected()) {
-    connectBroker();
-  } else {
-    mqtt.loop();
-  }
-
   struct tm localTime;
   char timestamp[32];
   const bool haveClock = currentTimes(localTime, timestamp, sizeof(timestamp));
@@ -559,6 +541,12 @@ void loop() {
     driveOutputs(localTime, millis());
   } else {
     failSafeOutputs();
+  }
+
+  pollSensors();
+  if (WiFi.status() == WL_CONNECTED) {
+    if (!mqtt.connected()) connectBroker();
+    else mqtt.loop();
   }
 
   static uint32_t sequence = 0;

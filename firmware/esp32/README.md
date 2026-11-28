@@ -62,11 +62,7 @@ active.
 
 ## What it does not do
 
-`readSensors()` in `src/main.cpp` is deliberately unimplemented. It reports
-`unknown` quality so the server never treats placeholder values as real sensor
-measurements. Wiring, calibration, plausibility checks, and per-sensor failure
-behavior must be implemented against the commissioned hardware and documented as
-part of the commissioning evidence in `docs/23-development-and-operations.md`.
+Optional SHT31 (I2C), externally powered single DS18B20 (OneWire), and calibrated analog level drivers are available in `src/sensors.cpp`. Each defaults disabled and reports `unknown` until explicitly enabled. CRC, invalid measurements, and invalid level calibration produce `fault`. Configure the pins and measured empty/full millivolt values in `include/hardware_config.h`. Verify voltage compatibility and probe identity before enabling. These drivers have not been physically commissioned. ADC level readings are not an independent low-water or overflow interlock. The network uses asynchronous Wi-Fi association; MQTT/TLS may still block briefly and physical emergency response requires independent electrical protection.
 
 Nutrient and pH dosing are not implemented. Do not add unattended dosing until
 the entry criteria in `docs/02-scope-and-releases.md` are satisfied.
@@ -98,3 +94,7 @@ Complete the commissioning gate in `docs/23-development-and-operations.md`.
 Verify the actual GPIO map, relay polarity, emergency-loop continuity, output
 safe states, broker ACL, TLS trust, local clock behavior, and every attached load
 before enabling physical control.
+
+### Host-only sensor math regression
+
+`g++ -std=c++17 -Iinclude tests/sensor_math_test.cpp -o /tmp/grownerve-sensor-test && /tmp/grownerve-sensor-test`

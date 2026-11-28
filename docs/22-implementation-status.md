@@ -171,9 +171,7 @@ Do not mark MCP work implemented until an MCP client can exercise the real servi
   Playwright journeys.
 - **Alert notification is in-app only.** Nothing pages an operator who is not
   looking at GrowNerve.
-- **The reference firmware has no sensor drivers.** `readSensors()` reports
-  `unknown` quality until commissioning code is completed against real hardware,
-  so the server treats those readings as untrustworthy rather than inventing data.
+- **Reference sensor drivers are opt-in and uncommissioned.** SHT31, single externally powered DS18B20 and calibrated analog level inputs default disabled and report unknown; enabled invalid readings report fault. Physical calibration and safety tests are still required.
 
 ## Deliberate external gates
 
