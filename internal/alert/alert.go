@@ -282,7 +282,7 @@ func evaluateRule(rule Rule, snapshot Snapshot, now time.Time, isOpen func(Ident
 
 	// A quality flag the device set is authoritative: a sensor reporting a fault
 	// must not be range-checked as though its number meant something.
-	if sample.Quality == "fault" || sample.Quality == "unknown" {
+	if sample.Quality != "good" {
 		return []candidate{{
 			Identity: identity(ConditionSensorStale), Breaching: true,
 			Title:  fmt.Sprintf("%s reports a fault", label),

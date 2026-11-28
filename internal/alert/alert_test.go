@@ -197,3 +197,19 @@ func TestRuleDisappearingResolvesItsAlert(t *testing.T) {
 		t.Fatalf("removed rule left its alert open: %+v", transitions)
 	}
 }
+
+func TestUntrustedQualityNeverPassesRangeChecks(t *testing.T) {
+	for _, quality := range []string{"suspect", "stale", "calibrating", "unknown", "fault"} {
+		t.Run(quality, func(t *testing.T) {
+			origin := time.Now()
+			snapshot := Snapshot{
+				Rules:   []Rule{{Key: "temperature", EntityType: "zone", EntityID: "zone-1", ChannelID: "channel-1", StaleAfter: time.Minute}},
+				Samples: map[string]Sample{"channel-1": {Value: 20, ObservedAt: origin, Quality: quality, Present: true}},
+			}
+			transitions := NewTracker().Evaluate(snapshot, origin)
+			if len(transitions) != 1 || transitions[0].Condition != ConditionSensorStale {
+				t.Fatalf("untrusted sample did not alert: %+v", transitions)
+			}
+		})
+	}
+}

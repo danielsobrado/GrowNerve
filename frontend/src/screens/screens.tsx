@@ -6,6 +6,9 @@ import {
 import { lazy, Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AutomationRule, Device, EntityType, FarmData, GrowNerveArchive, RuntimeMode } from "../domain/model";
+import { SensorDiagnostics } from "./SensorDiagnostics";
+import { usableMeasurement } from "../domain/diagnostics";
+import { latestMeasurementsByChannel } from "../twin/telemetry";
 import { Card, formatDateTime, formatRelative, PageHeader, Status } from "../components/Status";
 import type { Selection, TwinView } from "../twin/DigitalTwin";
 import { useTentDesigner } from "../twin/tentEditor";
@@ -31,10 +34,11 @@ export interface ScreenActions {
   loadPilot: () => void;
 }
 
-const latest = (data: FarmData, channelId: string) => [...data.measurements].reverse().find((measurement) => measurement.channel_id === channelId);
+const latest = (data: FarmData, channelId: string) => latestMeasurementsByChannel(data).get(channelId);
 const latestByKey = (data: FarmData, key: string) => {
   const channel = data.channels.find((entry) => entry.key === key);
-  return channel ? latest(data, channel.id) : undefined;
+  const sample = channel ? latest(data, channel.id) : undefined;
+  return usableMeasurement(sample, channel) ? sample : undefined;
 };
 const entityName = (data: FarmData, type: EntityType, id: string) => {
   const sources: Partial<Record<EntityType, Array<{ id: string; name?: string; code?: string }>>> = { facility: data.facilities, zone: data.zones, reservoir: data.reservoirs, grow_cycle: data.grow_cycles, plant_position: data.plant_positions, device: data.devices, channel: data.channels, inventory_item: data.inventory_items };
@@ -48,7 +52,7 @@ function Metric({ icon, label, value, unit, state, detail }: { icon: React.React
 }
 
 export function OverviewScreen({ data, actions, runtimeMode }: { data: FarmData; actions: ScreenActions; runtimeMode: RuntimeMode }) {
-  const grow = data.grow_cycles.find((entry) => entry.status === "active"), reservoir = data.reservoirs[0];
+  const grow = data.grow_cycles.find((entry) => entry.status === "active");
   const temperature = latestByKey(data, "air.temperature"), humidity = latestByKey(data, "air.humidity"), waterTemperature = latestByKey(data, "water.temperature"), waterLevel = latestByKey(data, "water.level");
   const chart = useMemo(() => data.measurements.filter((entry) => entry.channel_id === data.channels.find((channel) => channel.key === "air.temperature")?.id).slice(-24).map((entry) => ({ time: new Date(entry.observed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), value: entry.value })), [data]);
   const browser = runtimeMode === "browser";
@@ -56,10 +60,10 @@ export function OverviewScreen({ data, actions, runtimeMode }: { data: FarmData;
     <PageHeader eyebrow="Live farm read model" title="Farm overview" description="The active grow, current conditions, exceptions, and equipment state in one operational view." actions={browser ? <button className="gn-button" onClick={actions.refreshSimulator}><RefreshCw size={16} /> Refresh simulator</button> : undefined} />
     {browser ? <div className="gn-callout"><div><ShieldCheck /><span><strong>Browser simulator is active.</strong> Commands and acknowledgements on this screen are local simulations, never claims about physical equipment.</span></div><Status tone="simulated">Simulated control</Status></div> : <div className="gn-callout"><div><ShieldCheck /><span><strong>Server runtime is active.</strong> Telemetry and command status come from registered devices through the server control plane.</span></div><Status tone="ok">Server control</Status></div>}
     <div className="gn-metric-grid">
-      <Metric icon={<Thermometer />} label="Air temperature" value={temperature?.value ?? "—"} unit=" °C" state="ok" detail="Target 18–24 °C" />
-      <Metric icon={<Droplets />} label="Relative humidity" value={humidity?.value ?? "—"} unit=" %" state="ok" detail="Target 55–75 %RH" />
-      <Metric icon={<Waves />} label="Water temperature" value={waterTemperature?.value ?? "—"} unit=" °C" state={Number(waterTemperature?.value) > 22 ? "warning" : "ok"} detail="Target ≤22 °C" />
-      <Metric icon={<Gauge />} label="Reservoir level" value={waterLevel?.value ?? reservoir?.level_percent ?? "—"} unit=" %" state="ok" detail={`${reservoir?.working_volume_l ?? 0} L estimated`} />
+      <Metric icon={<Thermometer />} label="Air temperature" value={temperature?.value ?? "—"} unit=" °C" state={temperature ? "neutral" : "warning"} detail={temperature ? "Current trustworthy reading" : "No trustworthy reading"} />
+      <Metric icon={<Droplets />} label="Relative humidity" value={humidity?.value ?? "—"} unit=" %" state={humidity ? "neutral" : "warning"} detail={humidity ? "Current trustworthy reading" : "No trustworthy reading"} />
+      <Metric icon={<Waves />} label="Water temperature" value={waterTemperature?.value ?? "—"} unit=" °C" state={waterTemperature ? "neutral" : "warning"} detail={waterTemperature ? "Current trustworthy reading" : "No trustworthy reading"} />
+      <Metric icon={<Gauge />} label="Reservoir level" value={waterLevel?.value ?? "—"} unit=" %" state={waterLevel ? "neutral" : "warning"} detail={waterLevel ? "Current trustworthy reading" : "No trustworthy reading"} />
     </div>
     <div className="gn-dashboard-grid">
       <Card title="Active grow" subtitle={grow?.name ?? "No active cycle"} action={<Status tone="ok">{grow?.status ?? "empty"}</Status>}>
@@ -111,7 +115,7 @@ export function GrowCyclesScreen({ data, actions }: { data: FarmData; actions: S
       <div className="gn-stage-track">{stages.map((stage, index) => <div key={stage.id} className={stage.key === grow?.stage_key ? "current" : index < stages.findIndex((entry) => entry.key === grow?.stage_key) ? "done" : ""}><span>{index + 1}</span><div><strong>{stage.name}</strong><p>{stage.guidance_days ? `${stage.guidance_days} day guidance` : "Manual transition"}</p></div></div>)}</div>
       <div className="gn-cycle-stats"><div><span>Started</span><strong>{grow?.actual_start?.slice(0, 10)}</strong></div><div><span>Plant positions</span><strong>{grow?.plant_count}</strong></div><div><span>Recipe version</span><strong>v{data.recipe_versions.find((entry) => entry.id === grow?.recipe_version_id)?.version}</strong></div><div><span>Open observations</span><strong>{data.observations.length}</strong></div></div>
     </Card>
-    <div className="gn-two-columns grow"><Card title="Current stage targets" subtitle="Demo values require agronomic review"><table className="gn-table"><thead><tr><th>Target</th><th>Range</th><th>Latest</th><th>Status</th></tr></thead><tbody>{data.setpoints.filter((entry) => entry.stage_id === stages.find((stage) => stage.key === grow?.stage_key)?.id).map((setpoint) => { const value = latestByKey(data, setpoint.channel_key); const outside = value && (setpoint.minimum !== undefined && value.value < setpoint.minimum || setpoint.maximum !== undefined && value.value > setpoint.maximum); return <tr key={setpoint.id}><td>{setpoint.channel_key.replaceAll(".", " ")}</td><td>{setpoint.minimum ?? "—"}–{setpoint.maximum ?? "—"} {setpoint.unit}</td><td>{value?.value ?? "—"} {setpoint.unit}</td><td><Status tone={outside ? "warning" : "ok"}>{outside ? "Outside" : "In range"}</Status></td></tr>; })}</tbody></table></Card>
+    <div className="gn-two-columns grow"><Card title="Current stage targets" subtitle="Demo values require agronomic review"><table className="gn-table"><thead><tr><th>Target</th><th>Range</th><th>Latest</th><th>Status</th></tr></thead><tbody>{data.setpoints.filter((entry) => entry.stage_id === stages.find((stage) => stage.key === grow?.stage_key)?.id).map((setpoint) => { const value = latestByKey(data, setpoint.channel_key); const outside = value && (setpoint.minimum !== undefined && value.value < setpoint.minimum || setpoint.maximum !== undefined && value.value > setpoint.maximum); return <tr key={setpoint.id}><td>{setpoint.channel_key.replaceAll(".", " ")}</td><td>{setpoint.minimum ?? "—"}–{setpoint.maximum ?? "—"} {setpoint.unit}</td><td>{value?.value ?? "—"} {setpoint.unit}</td><td><Status tone={!value || outside ? "warning" : "ok"}>{!value ? "Unavailable" : outside ? "Outside" : "In range"}</Status></td></tr>; })}</tbody></table></Card>
       <Card title="Record observation" subtitle="Attach a meaningful crop note to the timeline"><form className="gn-form" onSubmit={(event) => { event.preventDefault(); if (notes.trim()) { actions.addObservation(notes.trim(), "info"); setNotes(""); } }}><label>Observation notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="What changed or needs attention?" /></label><div className="gn-form-actions"><button className="gn-button primary" type="submit"><Plus size={16} /> Add observation</button></div></form>{data.observations.slice(-2).map((observation) => <div className="gn-note" key={observation.id}><Status tone={observation.severity === "critical" ? "critical" : observation.severity === "warning" ? "warning" : "info"}>{observation.category}</Status><p>{observation.notes}</p><time>{formatDateTime(observation.observed_at)}</time></div>)}</Card></div>
   </>;
 }
@@ -178,6 +182,7 @@ export function DevicesScreen({ data, actions, runtimeMode }: { data: FarmData; 
   const browser = runtimeMode === "browser";
   return <><PageHeader eyebrow="Device and logical channel registry" title="Devices" description={browser ? "Stable application channels survive physical replacement. Command success appears only after the simulator acknowledgement path completes." : "Stable application channels survive physical replacement. Command status reflects acknowledgements from registered controllers."} actions={browser ? <button className="gn-button" onClick={actions.refreshSimulator}><RefreshCw size={16} /> Generate telemetry</button> : undefined} />
     <div className="gn-device-grid">{data.devices.map((device) => <DeviceCard key={device.id} device={device} data={data} actions={actions} runtimeMode={runtimeMode} />)}</div>
+    <SensorDiagnostics data={data} />
     <Card title="Command history" subtitle="Durable idempotent intents and outcomes"><table className="gn-table"><thead><tr><th>Requested</th><th>Target</th><th>Value</th><th>Result</th><th>Reason</th></tr></thead><tbody>{[...data.commands].reverse().map((command) => <tr key={command.id}><td>{formatDateTime(command.requested_at)}</td><td>{data.channels.find((entry) => entry.id === command.target_channel_id)?.name}</td><td>{String(command.value)}</td><td><Status tone={command.status === "applied" ? "ok" : command.status === "rejected" ? "critical" : "neutral"}>{command.status}</Status></td><td>{command.reason_code ?? command.reason}</td></tr>)}</tbody></table></Card>
   </>;
 }

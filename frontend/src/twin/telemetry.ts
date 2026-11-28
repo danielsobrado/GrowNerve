@@ -37,7 +37,9 @@ export function latestMeasurementsByChannel(data: FarmData): Map<string, Measure
   const latest = new Map<string, Measurement>();
   for (const measurement of data.measurements) {
     const current = latest.get(measurement.channel_id);
-    if (!current || measurement.observed_at > current.observed_at) latest.set(measurement.channel_id, measurement);
+    const observed = Date.parse(measurement.observed_at);
+    if (!Number.isFinite(observed)) continue;
+    if (!current || observed >= Date.parse(current.observed_at)) latest.set(measurement.channel_id, measurement);
   }
   return latest;
 }
@@ -49,16 +51,16 @@ export function readingByKey(data: FarmData, latest: Map<string, Measurement>, k
   if (!channel) return undefined;
   const measurement = latest.get(channel.id);
   if (!measurement) return undefined;
-  const ageMs = Math.max(0, (query.now ?? Date.now()) - new Date(measurement.observed_at).getTime());
+  const ageMs = (query.now ?? Date.now()) - Date.parse(measurement.observed_at);
   return {
     key,
     label: channel.name,
     value: measurement.value,
     unit: measurement.unit || channel.unit || "",
-    displayValue: formatTelemetryValue(measurement.value, measurement.unit || channel.unit),
+    displayValue: measurement.quality === "good" && Number.isFinite(measurement.value) && (!channel.unit || measurement.unit === channel.unit) && ageMs >= 0 ? formatTelemetryValue(measurement.value, measurement.unit || channel.unit) : "Unavailable",
     observedAt: measurement.observed_at,
     quality: measurement.quality,
-    stale: ageMs > channel.stale_after_seconds * 1000 || measurement.quality === "stale",
+    stale: !Number.isFinite(ageMs) || ageMs < 0 || ageMs > channel.stale_after_seconds * 1000 || measurement.quality !== "good" || (!!channel.unit && measurement.unit !== channel.unit),
   };
 }
 
