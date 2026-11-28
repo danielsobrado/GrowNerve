@@ -25,8 +25,8 @@ export function layoutEngineering(layout: TentLayout) {
       const hours = prop(item, "photoperiod");
       lightingKwhPerDay += draw * hours / WATTS_PER_KILOWATT;
       const efficacy = prop(item, "efficacy");
-      if (draw > 0 && efficacy === 0) unknownEfficacy++;
-      photonFlux += draw * efficacy;
+      if (draw > 0 && hours > 0 && efficacy === 0) unknownEfficacy++;
+      photonFlux += hours > 0 ? draw * efficacy : 0;
       photonMoles += dailyLightIntegral(draw * efficacy, hours);
     } else if (item.kind === "fan_inline") {
       exhaustM3h += prop(item, "airflow");
@@ -42,7 +42,7 @@ export function layoutEngineering(layout: TentLayout) {
   return {
     volume, lightingKwhPerDay, reservoirLitres, workingLitres, towerSites, irrigationLph,
     nominalAirChangesPerHour: layout.environment === "tent" && volume > 0 ? exhaustM3h / volume : null,
-    idealPpfd: unknownEfficacy === 0 && area > 0 ? photonFlux / area : null,
-    idealDli: unknownEfficacy === 0 && area > 0 ? photonMoles / area : null,
+    idealPpfd: layout.environment === "tent" && unknownEfficacy === 0 && area > 0 ? photonFlux / area : null,
+    idealDli: layout.environment === "tent" && unknownEfficacy === 0 && area > 0 ? photonMoles / area : null,
   };
 }

@@ -69,7 +69,7 @@ export function resizeTent(layout: TentLayout, tent: Vec3, environment: Environm
 }
 export function updateItem(layout: TentLayout, item: LayoutItem): TentLayout {
   if (!catalog.some((entry) => entry.kind === item.kind) || !layout.items.some((entry) => entry.id === item.id) || ![0, 90, 180, 270].includes(item.rotation)) throw new Error("Invalid equipment identity or rotation.");
-  if (!item.size.every((v) => Number.isFinite(v) && v >= .01 && v <= spaceLimits.outdoor.max) || !item.position.every(Number.isFinite)) throw new Error("Enter finite dimensions of at least 1 cm.");
+  if (item.size.length !== 3 || item.position.length !== 3 || !item.size.every((v) => Number.isFinite(v) && v >= .01 && v <= spaceLimits.outdoor.max) || !item.position.every(Number.isFinite)) throw new Error("Enter finite dimensions of at least 1 cm.");
   if (!fits(item, layout.tent)) throw new Error("This object is too large for the space at this rotation.");
   const next = { ...item, props: normalizeProps(item.kind, item.props) };
   return { ...layout, items: layout.items.map((existing) => existing.id === item.id ? placeItem(next, layout.tent, layout.grid) : existing) };
@@ -115,7 +115,7 @@ export function removeItem(layout: TentLayout, id: string): TentLayout {
 
 /** Validates a stored or imported layout, upgrading version 1 layouts (tent only, no parameters). */
 export function parseTentLayout(raw: string | null): TentLayout {
-  if (!raw) return initialTentLayout();
+  if (raw === null) return initialTentLayout();
   return validateLayout(JSON.parse(raw));
 }
 export function validateLayout(input: unknown): TentLayout {

@@ -2,6 +2,9 @@ import { Box, Copy, Crosshair, Maximize2, Move, RotateCcw, RotateCw, Trash2 } fr
 import { fromMeters, lengthStep, toMeters, useLengthUnit } from "../lib/units";
 import type { TentEditor } from "./tentEditor";
 import { catalog, displayName, footprint, itemName, layoutSummary, spaceLimits, specsFor, updateItem, type LayoutItem, type PropSpec, type PropValue, type Vec3 } from "./tentLayout";
+import { LayoutFloorPlan } from "./LayoutFloorPlan";
+import { EngineeringCalculators } from "./EngineeringCalculators";
+import { equipmentCsv, layoutOverlaps } from "./layoutInspection";
 import { layoutEngineering } from "./layoutEngineering";
 import "./tent-object-panel.css";
 
@@ -48,12 +51,29 @@ function LayoutOverview({ editor }: { editor: TentEditor }) {
   const { layout } = editor;
   const summary = layoutSummary(layout);
   const engineering = layoutEngineering(layout);
+  const overlaps = layoutOverlaps(layout);
   const where = layout.environment === "tent" ? "Grow tent" : "Outdoor plot";
   return <>
     <div className="gn-inspector-head"><span>{where}</span><h2>{layout.name || "Untitled layout"}</h2><code>{layout.tent.map((v) => fromMeters(v, unit)).join(" × ")} {unit} · {formatNumber(summary.area, 2)} m²</code></div>
     <section>
+      <h3>Floor plan</h3>
+      <LayoutFloorPlan layout={layout} onSelect={editor.select} />
+      <p className="gn-object-keys">Select equipment in the top view. Elevated equipment may cover objects below.</p>
+    </section>
+    <section>
       <h3>Equipment · {layout.items.length}</h3>
       {summary.counts.length ? <dl className="gn-object-summary">{summary.counts.map(({ name, count }) => <div key={name}><dt>{name}</dt><dd>× {count}</dd></div>)}</dl> : <p className="gn-object-keys">Nothing placed yet. Add equipment above, or import a layout file.</p>}
+    </section>
+    <section>
+      <h3>Layout review</h3>
+      <p className="gn-object-keys">{overlaps.length ? `${overlaps.length} overlapping bounding-box pair(s). Review intentional mounting or conflicts.` : "No overlapping equipment bounds."}</p>
+      {overlaps.slice(0, 10).map(([a, b]) => <p key={JSON.stringify([a.id, b.id])} className="gn-object-keys">{displayName(a)} / {displayName(b)}</p>)}
+      <button className="gn-button" onClick={() => {
+        const url = URL.createObjectURL(new Blob([equipmentCsv(layout)], { type: "text/csv;charset=utf-8" }));
+        const anchor = document.createElement("a");
+        anchor.href = url; anchor.download = "grownerve-equipment.csv"; anchor.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }}>Export equipment CSV</button>
     </section>
     <section>
       <h3>Power budget</h3>
@@ -75,8 +95,9 @@ function LayoutOverview({ editor }: { editor: TentEditor }) {
         <div><dt>Reservoir fill / capacity</dt><dd>{formatNumber(engineering.workingLitres, 1)} / {formatNumber(engineering.reservoirLitres, 1)} L</dd></div>
         <div><dt>Tower planting sites</dt><dd>{engineering.towerSites}</dd></div>
       </dl>
-      <p className="gn-object-keys">Lighting assumes all emitted photons reach the floor area; enter manufacturer photon efficacy for every active light. Airflow uses rated inline fan capacity before duct losses. Emitter demand is nominal, not measured flow.</p>
+      <p className="gn-object-keys">Indoor fixture-only estimates assume all emitted photons reach the floor area; PPFD assumes all scheduled fixtures are on together; outdoor sunlight is not modeled; enter manufacturer photon efficacy for every active light. Airflow uses rated inline fan capacity before duct losses. Emitter demand is nominal, not measured flow.</p>
     </section>
+    <EngineeringCalculators />
     <div className="gn-inspector-empty is-compact"><Box /><p>Select an object in the view or from “Selected object” to edit its position, size and specifications.</p></div>
   </>;
 }

@@ -83,7 +83,7 @@ function Normalize({ children }: { children: ReactNode }) {
     if (bounds.isEmpty()) return;
     const size = bounds.getSize(new Vector3()); const center = bounds.getCenter(new Vector3());
     group.scale.set(1 / Math.max(size.x, .001), 1 / Math.max(size.y, .001), 1 / Math.max(size.z, .001));
-    group.position.set(-center.x / size.x, -bounds.min.y / size.y, -center.z / size.z);
+    group.position.set(-center.x * group.scale.x, -bounds.min.y * group.scale.y, -center.z * group.scale.z);
   }, []);
   return <group ref={content}>{children}</group>;
 }

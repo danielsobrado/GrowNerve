@@ -193,3 +193,5 @@ For the new component/MCP work specifically, documentation and schemas alone do 
 ## Designer catalog and engineering estimates
 
 The built-in designer equipment names, identifiers, categories and dimensions now load from versioned JSON validated by Zod. Per-kind property schemas, defaults, units and choices now also load from that validated JSON. Rendering remains in code. This is an initial migration, not the immutable component-pack registry. The inspector provides ideal area-average PPFD and DLI (unknown if a powered light lacks photon efficacy), nominal inline fan air changes, emitter demand, reservoir fill/capacity, and tower planting sites. These are planning estimates, not optical simulation, hydraulic network calculations or measured values. Existing undo/redo is retained.
+
+The designer also offers a selectable top-view footprint plan, bounding-box overlap review, formula-safe equipment CSV, climate/VPD and single-pipe head calculators. These estimates are not commissioning evidence. Outdoor optical estimates are intentionally unavailable. Layout imports are bounded, and edit commits use the latest history rather than a captured snapshot.

@@ -161,3 +161,8 @@
   min-height: 0;
   padding: 20px;
 }
+
+.gn-layout-plan { display: block; width: 100%; max-height: 240px; }
+.gn-layout-plan g { cursor: pointer; }
+.gn-layout-plan g:focus rect { stroke: white; }
+.gn-inspector details { margin-bottom: 8px; }
