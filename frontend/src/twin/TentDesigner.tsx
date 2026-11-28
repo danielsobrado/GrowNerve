@@ -8,6 +8,7 @@ import { HydroponicTower } from "./models/HydroponicTower";
 import type { TwinPerformanceProfile } from "./performance";
 import { catalog, displayName, footprint, gridOptions, itemName, placeItem, resizeTent, spaceLimits, updateItem, type Environment as SpaceEnvironment, type LayoutItem, type Vec3 } from "./tentLayout";
 import type { TentEditor } from "./tentEditor";
+import { ConnectionLines } from "./ConnectionLines";
 import { LengthInput } from "./TentObjectPanel";
 import { formatLength, fromMeters, useLengthUnit } from "../lib/units";
 import "./tent-designer.css";
@@ -260,6 +261,7 @@ export function TentDesignerScene({ editor, quality }: { editor: Editor; quality
       <Suspense fallback={null}><Environment files={`${import.meta.env.BASE_URL}textures/cc0/studio_small_09_1k.hdr`} environmentIntensity={.8} /><group position={[0, layout.tent[1] * .4725 / .9725, 0]} scale={[layout.tent[0] / .98, layout.tent[1] / .9725, layout.tent[2] / .98]}><GrowTent quality={quality} /></group></Suspense>
     </>}
     {layout.items.filter((item) => item.kind.startsWith('led_')).slice(0, MAX_LED_LIGHTS).map((item) => <FixtureLight key={item.id} item={item} />)}
+    <ConnectionLines layout={layout} />
     <SnapGrid width={layout.tent[0]} depth={layout.tent[2]} step={layout.grid} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .015, 0]} onClick={(event) => {
       // Only a genuine click (not the end of a handle or orbit drag) clears the selection.

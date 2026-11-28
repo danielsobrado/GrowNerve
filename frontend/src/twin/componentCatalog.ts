@@ -9,12 +9,22 @@ const property = z.discriminatedUnion("type", [
   z.object({ ...field, type: z.literal("text"), maxLength: z.number().int().positive(), default: z.string() }).strict(),
 ]);
 export type PropSpec = z.infer<typeof property>;
+const coordinate = z.number().finite().min(-.5).max(.5);
+const port = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  medium: z.enum(["water", "air", "data"]),
+  direction: z.enum(["in", "out"]),
+  position: z.tuple([coordinate, z.number().finite().min(0).max(1), coordinate]),
+  capacity: z.number().int().min(1).max(32),
+}).strict();
+export type ComponentPort = z.infer<typeof port>;
 const component = z.object({
   kind: z.string().regex(/^[a-z][a-z0-9_]*$/),
   name: z.string().min(1),
   size: z.tuple([dimension, dimension, dimension]),
   category: z.enum(["container", "lighting", "air", "climate", "irrigation", "sensor", "assembly", "plant", "controller"]),
   properties: z.array(property).min(1),
+  ports: z.array(port).max(32).default([]),
 }).strict();
 const schema = z.object({ version: z.literal(1), components: z.array(component).min(1) }).strict();
 
@@ -22,6 +32,7 @@ export function validateComponentCatalog(input: unknown) {
   const { components } = schema.parse(input);
   if (new Set(components.map((entry) => entry.kind)).size !== components.length) throw new Error("Duplicate component kind");
   for (const entry of components) {
+    if (new Set(entry.ports.map((value) => value.id)).size !== entry.ports.length) throw new Error("Duplicate component port: " + entry.kind);
     const keys = new Set<string>();
     for (const spec of entry.properties) {
       if (keys.has(spec.key)) throw new Error("Duplicate property: " + spec.key);
@@ -39,3 +50,5 @@ export const catalog = validateComponentCatalog(source);
 
 const byKind = new Map(catalog.map((entry) => [entry.kind, entry]));
 export const specsFor = (kind: string): PropSpec[] => byKind.get(kind)?.properties ?? [];
+
+export const portsFor = (kind: string): ComponentPort[] => byKind.get(kind)?.ports ?? [];

@@ -2,6 +2,7 @@ import { Box, Copy, Crosshair, Maximize2, Move, RotateCcw, RotateCw, Trash2 } fr
 import { fromMeters, lengthStep, toMeters, useLengthUnit } from "../lib/units";
 import type { TentEditor } from "./tentEditor";
 import { catalog, displayName, footprint, itemName, layoutSummary, spaceLimits, specsFor, updateItem, type LayoutItem, type PropSpec, type PropValue, type Vec3 } from "./tentLayout";
+import { LayoutConnections } from "./LayoutConnections";
 import { LayoutFloorPlan } from "./LayoutFloorPlan";
 import { EngineeringCalculators } from "./EngineeringCalculators";
 import { equipmentCsv, layoutOverlaps } from "./layoutInspection";
@@ -97,6 +98,7 @@ function LayoutOverview({ editor }: { editor: TentEditor }) {
       </dl>
       <p className="gn-object-keys">Indoor fixture-only estimates assume all emitted photons reach the floor area; PPFD assumes all scheduled fixtures are on together; outdoor sunlight is not modeled; enter manufacturer photon efficacy for every active light. Airflow uses rated inline fan capacity before duct losses. Emitter demand is nominal, not measured flow.</p>
     </section>
+    <LayoutConnections editor={editor} />
     <EngineeringCalculators />
     <div className="gn-inspector-empty is-compact"><Box /><p>Select an object in the view or from “Selected object” to edit its position, size and specifications.</p></div>
   </>;

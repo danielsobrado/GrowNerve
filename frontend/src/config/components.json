@@ -70,7 +70,8 @@
           "step": 1,
           "default": 80
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "pot_fabric",
@@ -141,7 +142,8 @@
           "step": 1,
           "default": 80
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "pot_ceramic",
@@ -212,7 +214,8 @@
           "step": 1,
           "default": 80
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "led_panel",
@@ -304,7 +307,8 @@
           "step": 0.01,
           "default": 0
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "led_bar",
@@ -396,7 +400,8 @@
           "step": 0.01,
           "default": 0
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "led_multi_bar",
@@ -497,7 +502,8 @@
           "step": 0.01,
           "default": 0
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "fan_clip",
@@ -546,7 +552,8 @@
           "step": 1,
           "default": 60
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "fan_inline",
@@ -595,7 +602,8 @@
           "step": 1,
           "default": 60
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "humidifier_ultrasonic",
@@ -644,7 +652,8 @@
           "step": 0.1,
           "default": 4
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "humidifier_evaporative",
@@ -693,7 +702,8 @@
           "step": 0.1,
           "default": 4
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "irrigation_drip",
@@ -740,6 +750,19 @@
           "max": 500,
           "step": 1,
           "default": 15
+        }
+      ],
+      "ports": [
+        {
+          "id": "water_supply",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            -0.5,
+            0.25,
+            0
+          ],
+          "capacity": 1
         }
       ]
     },
@@ -789,6 +812,19 @@
           "step": 1,
           "default": 15
         }
+      ],
+      "ports": [
+        {
+          "id": "water_supply",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            -0.5,
+            0.25,
+            0
+          ],
+          "capacity": 1
+        }
       ]
     },
     {
@@ -836,6 +872,30 @@
           "step": 1,
           "default": 15
         }
+      ],
+      "ports": [
+        {
+          "id": "water_supply",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            0,
+            0.95,
+            0.5
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "water_return",
+          "medium": "water",
+          "direction": "out",
+          "position": [
+            0,
+            0.12,
+            0.5
+          ],
+          "capacity": 1
+        }
       ]
     },
     {
@@ -874,6 +934,41 @@
           "max": 100,
           "step": 1,
           "default": 70
+        }
+      ],
+      "ports": [
+        {
+          "id": "water_supply",
+          "medium": "water",
+          "direction": "out",
+          "position": [
+            0.5,
+            0.25,
+            0
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "water_return",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            -0.5,
+            0.8,
+            0
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "aeration",
+          "medium": "air",
+          "direction": "in",
+          "position": [
+            0,
+            1,
+            0.5
+          ],
+          "capacity": 1
         }
       ]
     },
@@ -925,7 +1020,8 @@
           ],
           "default": "veg"
         }
-      ]
+      ],
+      "ports": []
     },
     {
       "kind": "controller",
@@ -953,6 +1049,19 @@
           "max": 100,
           "step": 1,
           "default": 5
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_in",
+          "medium": "data",
+          "direction": "in",
+          "position": [
+            0,
+            0,
+            0.5
+          ],
+          "capacity": 12
         }
       ]
     },
@@ -993,6 +1102,19 @@
           "step": 0.5,
           "default": 4
         }
+      ],
+      "ports": [
+        {
+          "id": "air_out",
+          "medium": "air",
+          "direction": "out",
+          "position": [
+            0.5,
+            0.5,
+            0
+          ],
+          "capacity": 1
+        }
       ]
     },
     {
@@ -1011,6 +1133,19 @@
           "type": "text",
           "maxLength": 60,
           "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
         }
       ]
     },
@@ -1031,6 +1166,19 @@
           "maxLength": 60,
           "default": ""
         }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
       ]
     },
     {
@@ -1049,6 +1197,19 @@
           "type": "text",
           "maxLength": 60,
           "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
         }
       ]
     },
@@ -1069,6 +1230,19 @@
           "maxLength": 60,
           "default": ""
         }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
       ]
     },
     {
@@ -1088,6 +1262,19 @@
           "maxLength": 60,
           "default": ""
         }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
       ]
     },
     {
@@ -1106,6 +1293,19 @@
           "type": "text",
           "maxLength": 60,
           "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
         }
       ]
     }

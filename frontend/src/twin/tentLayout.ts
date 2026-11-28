@@ -1,3 +1,4 @@
+import { validateConnections, type LayoutConnection } from "./layoutConnections";
 import { catalog, specsFor } from "./componentCatalog";
 export { catalog, specsFor } from "./componentCatalog";
 
@@ -6,7 +7,7 @@ export type Environment = "tent" | "outdoor";
 export type PropValue = string | number;
 export interface LayoutItem { id: string; kind: string; size: Vec3; position: Vec3; rotation: number; props: Record<string, PropValue> }
 /** `tent` holds the bounds of the growing space: a tent's inside, or an outdoor plot's footprint and height limit. */
-export interface TentLayout { version: 2; name: string; environment: Environment; tent: Vec3; grid: number; items: LayoutItem[] }
+export interface TentLayout { version: 2; name: string; environment: Environment; tent: Vec3; grid: number; items: LayoutItem[]; connections?: LayoutConnection[] }
 
 export const itemName = (kind: string) => catalog.find((entry) => entry.kind === kind)?.name ?? kind;
 /** The object's own name if the user gave one, otherwise its catalog name. */
@@ -108,7 +109,7 @@ export function duplicateItem(layout: TentLayout, sourceId: string, id: string):
   return withFreeSpot(layout, { ...source, id, size: [...source.size], position: [...source.position], props: { ...source.props } }, source.position);
 }
 export function removeItem(layout: TentLayout, id: string): TentLayout {
-  return { ...layout, items: layout.items.filter((entry) => entry.id !== id) };
+  return { ...layout, items: layout.items.filter((entry) => entry.id !== id), ...(layout.connections ? { connections: layout.connections.filter((link) => link.from.itemId !== id && link.to.itemId !== id) } : {}) };
 }
 
 // ---- Persistence, export and import -----------------------------------------------------
@@ -134,7 +135,8 @@ export function validateLayout(input: unknown): TentLayout {
     if (item.props !== undefined && (typeof item.props !== "object" || Array.isArray(item.props) || item.props === null)) throw new Error('Invalid saved object');
     return { id: item.id, kind: item.kind, size: item.size, position: item.position, rotation: item.rotation, props: normalizeProps(item.kind, item.props) };
   });
-  return resizeTent({ version: 2, name, environment, tent: value.tent, grid: value.grid, items }, value.tent, environment);
+  const connections = value.connections === undefined ? undefined : validateConnections(value.connections, items);
+  return resizeTent({ version: 2, name, environment, tent: value.tent, grid: value.grid, items, ...(connections ? { connections } : {}) }, value.tent, environment);
 }
 
 export const LAYOUT_FILE_FORMAT = "grownerve.layout";
