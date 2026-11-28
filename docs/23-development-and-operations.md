@@ -188,3 +188,7 @@ directly when reconstructing an incident:
 SELECT occurred_at, action, target_type, target_id, detail
 FROM audit_log ORDER BY occurred_at DESC LIMIT 100;
 ```
+
+## Optional alert webhook
+
+Set `GROWNERVE_ALERT_WEBHOOK_URL` to an operator-controlled HTTPS endpoint and apply database migration 3. The worker polls active/acknowledged alerts every 30 seconds and POSTs an `alert.opened` payload with a stable `Idempotency-Key`. A successful 2xx response is recorded in PostgreSQL per endpoint digest and alert ID. Failures are retried while an alert remains active. A crash between HTTP success and persistence can repeat delivery, so the receiver must deduplicate the key. Existing active alerts are sent on activation; already resolved alerts are not sent. The webhook is independent of equipment control, rejects redirects, and does not log URLs. This is a single-server delivery worker, not an exactly-once or emergency paging guarantee. Use a trusted endpoint because alerts contain farm data.

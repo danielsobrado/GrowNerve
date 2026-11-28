@@ -17,6 +17,7 @@ import (
 	"github.com/jdanielsobrado/grownerve/internal/farm"
 	"github.com/jdanielsobrado/grownerve/internal/integration"
 	"github.com/jdanielsobrado/grownerve/internal/media"
+	"github.com/jdanielsobrado/grownerve/internal/notification"
 	"github.com/jdanielsobrado/grownerve/internal/platform/audit"
 	"github.com/jdanielsobrado/grownerve/internal/platform/auth"
 	"github.com/jdanielsobrado/grownerve/internal/platform/config"
@@ -102,6 +103,14 @@ func run() error {
 		runtime.WithNotifier(events), runtime.WithConfigPublisher(configPublisher),
 		runtime.WithAuditRecorder(recorder), runtime.WithOutbox(farm.NewOutboxWorker(queue, commandTransport, logger)))
 	supervisor.Start(runtimeContext)
+	if endpoint := strings.TrimSpace(os.Getenv(cfg.Notifications.WebhookURLEnv)); endpoint != "" {
+		webhook, err := notification.NewWebhook(endpoint)
+		if err != nil {
+			logger.Warn("notification_disabled", "error", err)
+		} else {
+			go notification.NewWorker(stateStore, pool, webhook, logger).Run(runtimeContext)
+		}
+	}
 
 	health := httpx.NewHealthHandler(func() error {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

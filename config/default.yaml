@@ -63,3 +63,7 @@ integrations:
     broker: ""
     base_topic: zigbee2mqtt
     availability_fallback: 90m
+
+notifications:
+  # Set this environment variable to an HTTPS endpoint to enable alert delivery.
+  webhook_url_env: GROWNERVE_ALERT_WEBHOOK_URL

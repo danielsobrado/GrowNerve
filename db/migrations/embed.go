@@ -20,9 +20,16 @@ var outboxIdempotencyUp string
 //go:embed 000002_outbox_idempotency.down.sql
 var outboxIdempotencyDown string
 
+//go:embed 000003_alert_webhook_deliveries.up.sql
+var alertWebhookDeliveriesUp string
+
+//go:embed 000003_alert_webhook_deliveries.down.sql
+var alertWebhookDeliveriesDown string
+
 var All = []Migration{
 	{Version: 1, Up: initialUp, Down: initialDown},
 	{Version: 2, Up: outboxIdempotencyUp, Down: outboxIdempotencyDown},
+	{Version: 3, Up: alertWebhookDeliveriesUp, Down: alertWebhookDeliveriesDown},
 }
 
-const LatestVersion = 2
+const LatestVersion = 3

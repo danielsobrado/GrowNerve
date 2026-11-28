@@ -44,6 +44,7 @@ func applyEnvironment(config *Config) error {
 		}
 	}
 	text("APP_ENV", &config.Env)
+	text("APP_NOTIFICATIONS__WEBHOOK_URL_ENV", &config.Notifications.WebhookURLEnv)
 	text("APP_SERVER__ADDRESS", &config.Server.Address)
 	text("APP_MQTT__BROKER", &config.MQTT.Broker)
 	text("APP_AUTH__MODE", &config.Auth.Mode)

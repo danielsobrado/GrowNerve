@@ -13,7 +13,8 @@ type Config struct {
 	Media     Media     `yaml:"media"`
 	// Integrations connects third-party device ecosystems. Every provider is
 	// optional and disabled by default.
-	Integrations Integrations `yaml:"integrations"`
+	Integrations  Integrations  `yaml:"integrations"`
+	Notifications Notifications `yaml:"notifications"`
 }
 
 type Server struct {
@@ -96,4 +97,9 @@ type Zigbee2MQTT struct {
 	// AvailabilityFallback treats a device without Zigbee2MQTT availability
 	// reporting as available while its last message is at most this old.
 	AvailabilityFallback time.Duration `yaml:"availability_fallback"`
+}
+
+// Notifications configures optional operator-owned webhook delivery.
+type Notifications struct {
+	WebhookURLEnv string `yaml:"webhook_url_env"`
 }

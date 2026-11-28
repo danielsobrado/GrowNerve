@@ -93,7 +93,7 @@ This is useful production-facing pilot code, but it is not yet a generic compone
 | Facilities, zones, reservoirs, crops, grows, recipes | Implemented | Persisted as a versioned document with compare-and-swap concurrency | Per-resource endpoints may replace whole-document writes later without changing the UI contract |
 | Telemetry/history | IndexedDB + simulator | Relational append-only storage with bounded history, downsampling, and retention | Batching is per-message rather than time-windowed; tune before high sample rates |
 | Events, observations, inventory, harvest | Implemented | Document persistence | Media objects are stored separately with validated content; retention policy is deployment-specific |
-| Alerts and rules | Local active-session evaluation | Continuous server-side evaluation with hysteresis/deduplication | Notification delivery outside the app is not implemented |
+| Alerts and rules | Local active-session evaluation | Continuous server-side evaluation with hysteresis/deduplication | Optional HTTPS webhook delivery is implemented |
 | Live updates | Local change bus | Server-sent events | — |
 | Digital twin baseline | Implemented | Same frontend and identities | Procedural/profile-driven pilot scene; no generic component registry yet |
 | Component definitions/registry | **Not implemented** | **Not implemented** | Planned additive migration in `24-component-plugin-system.md`; current profiles become built-in compatibility definitions |
@@ -169,8 +169,7 @@ Do not mark MCP work implemented until an MCP client can exercise the real servi
 - **Frontend coverage is scoped.** The 80% threshold is enforced over
   `src/domain` and `src/runtime`; screens/components/twin are covered mainly by
   Playwright journeys.
-- **Alert notification is in-app only.** Nothing pages an operator who is not
-  looking at GrowNerve.
+- **Alert delivery is optional.** The server supports an operator-configured HTTPS webhook for active alerts; no native email, SMS or push transport is included.
 - **Reference sensor drivers are opt-in and uncommissioned.** SHT31, single externally powered DS18B20 and calibrated analog level inputs default disabled and report unknown; enabled invalid readings report fault. Physical calibration and safety tests are still required.
 
 ## Deliberate external gates
