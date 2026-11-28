@@ -44,6 +44,15 @@ func applyEnvironment(config *Config) error {
 		}
 	}
 	text("APP_ENV", &config.Env)
+	text("APP_INTEGRATIONS__HOME_ASSISTANT__BASE_URL", &config.Integrations.HomeAssistant.BaseURL)
+	text("APP_INTEGRATIONS__HOME_ASSISTANT__TOKEN_ENV", &config.Integrations.HomeAssistant.TokenEnv)
+	if value := strings.TrimSpace(os.Getenv("APP_INTEGRATIONS__HOME_ASSISTANT__ALLOW_INSECURE_HTTP")); value != "" {
+		parsed, err := strconv.ParseBool(value)
+		if err != nil {
+			return errors.New("APP_INTEGRATIONS__HOME_ASSISTANT__ALLOW_INSECURE_HTTP must be true or false")
+		}
+		config.Integrations.HomeAssistant.AllowInsecureHTTP = parsed
+	}
 	text("APP_NOTIFICATIONS__WEBHOOK_URL_ENV", &config.Notifications.WebhookURLEnv)
 	text("APP_SERVER__ADDRESS", &config.Server.Address)
 	text("APP_MQTT__BROKER", &config.MQTT.Broker)
@@ -103,6 +112,9 @@ func splitList(value string) []string {
 }
 
 func applyDefaults(config *Config) {
+	if config.Integrations.HomeAssistant.TokenEnv == "" {
+		config.Integrations.HomeAssistant.TokenEnv = "GROWNERVE_HOME_ASSISTANT_TOKEN"
+	}
 	if config.Auth.Mode == "" {
 		config.Auth.Mode = ModeDev
 	}

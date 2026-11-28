@@ -157,7 +157,7 @@ the Zigbee2MQTT user only `zigbee2mqtt/#`. The bridge never needs the
 | Integration core, command routing, liveness, adoption API | implemented; unit tests and a real-broker test |
 | Zigbee2MQTT adapter | implemented; verified against the simulated bridge and a real Postgres-backed server |
 | Integrations screen (status, discovery, adoption, pairing) | implemented; unit tests and a UI run against the real server and simulated bridge |
-| Home Assistant import (WebSocket API) | planned |
+| Home Assistant import (read-only REST polling) | implemented in source; not tested against a live HA instance |
 | Matter (OHF Matter Server WebSocket, commissioning by pairing code) | planned |
 | Home Assistant export (read-only MQTT discovery) | planned |
 | Releasing a device, rebinding a replacement onto existing channels | planned |
@@ -165,3 +165,7 @@ the Zigbee2MQTT user only `zigbee2mqtt/#`. The bridge never needs the
 Known limits: a brightness command of 0 may never be confirmed, because some
 lights report `state: OFF` and keep their previous brightness, so that command
 times out. Zigbee2MQTT fans (`fan_mode`), covers and thermostats are read-only.
+
+## Home Assistant read-only import
+
+Set `integrations.home_assistant.base_url` (or `APP_INTEGRATIONS__HOME_ASSISTANT__BASE_URL`) to the trusted Home Assistant base URL and set `GROWNERVE_HOME_ASSISTANT_TOKEN` to a long-lived access token. HTTPS is required by default; explicitly opt in to HTTP only on an isolated trusted network. The adapter polls `/api/states` every 15 seconds, exposes numeric sensors and binary sensors for normal adoption, converts units, and preserves the upstream observation timestamp. Unknown/unavailable states do not generate fabricated samples. It never calls Home Assistant services or exposes output commands. Entity IDs are used as external IDs, so renaming an adopted entity requires rebinding. `grownerve_` entity names are excluded to reduce feedback loops. Live provider acceptance remains pending. Matter and HA export are separate work.

@@ -63,6 +63,11 @@ integrations:
     broker: ""
     base_topic: zigbee2mqtt
     availability_fallback: 90m
+  home_assistant:
+    # Empty disables read-only Home Assistant sensor polling.
+    base_url: ""
+    token_env: GROWNERVE_HOME_ASSISTANT_TOKEN
+    allow_insecure_http: false
 
 notifications:
   # Set this environment variable to an HTTPS endpoint to enable alert delivery.

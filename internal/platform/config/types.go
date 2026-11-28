@@ -84,6 +84,7 @@ type Integrations struct {
 	// inside runtime.device_offline_after.
 	LivenessInterval time.Duration `yaml:"liveness_interval"`
 	Zigbee2MQTT      Zigbee2MQTT   `yaml:"zigbee2mqtt"`
+	HomeAssistant    HomeAssistant `yaml:"home_assistant"`
 }
 
 type Zigbee2MQTT struct {
@@ -102,4 +103,10 @@ type Zigbee2MQTT struct {
 // Notifications configures optional operator-owned webhook delivery.
 type Notifications struct {
 	WebhookURLEnv string `yaml:"webhook_url_env"`
+}
+
+type HomeAssistant struct {
+	BaseURL           string `yaml:"base_url"`
+	TokenEnv          string `yaml:"token_env"`
+	AllowInsecureHTTP bool   `yaml:"allow_insecure_http"`
 }

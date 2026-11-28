@@ -23,6 +23,7 @@ import (
 	"github.com/jdanielsobrado/grownerve/internal/platform/config"
 	"github.com/jdanielsobrado/grownerve/internal/platform/database"
 	"github.com/jdanielsobrado/grownerve/internal/platform/httpx"
+	"github.com/jdanielsobrado/grownerve/internal/platform/integrations/homeassistant"
 	"github.com/jdanielsobrado/grownerve/internal/platform/integrations/zigbee2mqtt"
 	platformmiddleware "github.com/jdanielsobrado/grownerve/internal/platform/middleware"
 	mqttbridge "github.com/jdanielsobrado/grownerve/internal/platform/mqtt"
@@ -209,6 +210,16 @@ func integrationAdapters(cfg config.Config, logger *slog.Logger) []integration.A
 			Logger: logger.With("integration", "zigbee2mqtt"),
 		}))
 		logger.Info("integration_enabled", "provider", "zigbee2mqtt", "broker", broker, "base_topic", zigbee.BaseTopic)
+	}
+	if ha := cfg.Integrations.HomeAssistant; ha.BaseURL != "" {
+		adapter, err := homeassistant.New(homeassistant.Config{
+			BaseURL: ha.BaseURL, Token: os.Getenv(ha.TokenEnv), AllowInsecureHTTP: ha.AllowInsecureHTTP, Logger: logger,
+		})
+		if err != nil {
+			logger.Warn("home_assistant_disabled", "error", err)
+		} else {
+			adapters = append(adapters, adapter)
+		}
 	}
 	return adapters
 }
