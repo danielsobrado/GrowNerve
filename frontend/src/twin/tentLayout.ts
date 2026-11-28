@@ -1,3 +1,6 @@
+import { catalog } from "./componentCatalog";
+export { catalog } from "./componentCatalog";
+
 export type Vec3 = [number, number, number];
 export type Environment = "tent" | "outdoor";
 export type PropValue = string | number;
@@ -5,31 +8,6 @@ export interface LayoutItem { id: string; kind: string; size: Vec3; position: Ve
 /** `tent` holds the bounds of the growing space: a tent's inside, or an outdoor plot's footprint and height limit. */
 export interface TentLayout { version: 2; name: string; environment: Environment; tent: Vec3; grid: number; items: LayoutItem[] }
 
-export const catalog: { kind: string; name: string; size: Vec3 }[] = [
-  { kind: "pot_nursery", name: "Nursery pot", size: [.3, .3, .3] },
-  { kind: "pot_fabric", name: "Fabric pot", size: [.38, .35, .3] },
-  { kind: "pot_ceramic", name: "Ceramic pot", size: [.32, .3, .32] },
-  { kind: "led_panel", name: "LED panel", size: [.58, .1, .38] },
-  { kind: "led_bar", name: "LED linear bar", size: [.58, .1, .07] },
-  { kind: "led_multi_bar", name: "LED multi-bar", size: [.58, .1, .46] },
-  { kind: "fan_clip", name: "Clip fan", size: [.34, .49, .22] },
-  { kind: "fan_inline", name: "Inline fan", size: [.34, .53, .29] },
-  { kind: "humidifier_ultrasonic", name: "Ultrasonic humidifier", size: [.25, .37, .24] },
-  { kind: "humidifier_evaporative", name: "Evaporative humidifier", size: [.28, .39, .26] },
-  { kind: "irrigation_drip", name: "Drip irrigation", size: [.9, .34, .53] },
-  { kind: "irrigation_ring", name: "Ring irrigation", size: [.94, .34, .65] },
-  { kind: "tower", name: "Hydroponic tower + sensors", size: [.78, 2.46, .7] },
-  { kind: "reservoir", name: "DWC reservoir", size: [.7, .45, .65] },
-  { kind: "plant", name: "Lettuce plant", size: [.3, .32, .3] },
-  { kind: "controller", name: "Controller + air sensor", size: [.22, .28, .08] },
-  { kind: "air_pump", name: "Air pump", size: [.22, .1, .22] },
-  { kind: "sensor_ph", name: "pH probe", size: [.046, .34, .046] },
-  { kind: "sensor_ec", name: "EC probe", size: [.046, .32, .046] },
-  { kind: "sensor_temp", name: "Water temperature probe", size: [.046, .32, .046] },
-  { kind: "sensor_level", name: "Water level sensor", size: [.06, .32, .06] },
-  { kind: "sensor_air", name: "Humidity / air temperature", size: [.30, .15, .1] },
-  { kind: "sensor_par", name: "PAR / light sensor", size: [.22, .055, .065] },
-];
 export const itemName = (kind: string) => catalog.find((entry) => entry.kind === kind)?.name ?? kind;
 /** The object's own name if the user gave one, otherwise its catalog name. */
 export const displayName = (item: LayoutItem) => (typeof item.props.label === "string" && item.props.label.trim()) || itemName(item.kind);
@@ -46,7 +24,7 @@ const watts = (value: number, max = 2000) => num("watts", "Power draw", "W", 0, 
 const LABEL: PropSpec = { key: "label", label: "Name", type: "text", maxLength: 60, default: "" };
 const SPECTRA: [string, string][] = [["full", "Full spectrum"], ["veg", "Vegetative (blue-rich)"], ["bloom", "Bloom (red-rich)"], ["white", "White 3000–4000 K"]];
 const MEDIA: [string, string][] = [["soil", "Soil"], ["coco", "Coco coir"], ["peat", "Peat mix"], ["perlite", "Perlite"], ["clay", "Clay pebbles"], ["rockwool", "Rockwool"]];
-const led = (w: number, diodes: number, extra: PropSpec[] = []): PropSpec[] => [watts(w), num("diodes", "Diode count", undefined, 0, 10000, 1, diodes), ...extra, num("output", "Dimmer", "%", 0, 100, 1, 70), { key: "spectrum", label: "Spectrum", type: "select", options: SPECTRA, default: "full" }, num("photoperiod", "Light hours per day", "h", 0, 24, .5, 18)];
+const led = (w: number, diodes: number, extra: PropSpec[] = []): PropSpec[] => [watts(w), num("diodes", "Diode count", undefined, 0, 10000, 1, diodes), ...extra, num("output", "Dimmer", "%", 0, 100, 1, 70), { key: "spectrum", label: "Spectrum", type: "select", options: SPECTRA, default: "full" }, num("photoperiod", "Light hours per day", "h", 0, 24, .5, 18), num("efficacy", "Photon efficacy (0 = unknown)", "µmol/J", 0, 5, .01, 0)];
 const pot = (litres: number): PropSpec[] => [num("volume", "Volume", "L", .1, 400, .1, litres), { key: "medium", label: "Medium", type: "select", options: MEDIA, default: "soil" }, num("fill", "Fill level", "%", 0, 100, 1, 80)];
 const fan = (w: number, airflow: number): PropSpec[] => [watts(w, 1000), num("airflow", "Airflow", "m³/h", 0, 10000, 1, airflow), num("speed", "Speed", "%", 0, 100, 1, 60)];
 const humidifier = (w: number, rate: number): PropSpec[] => [watts(w, 500), num("rate", "Mist output", "mL/h", 0, 10000, 10, rate), num("tank", "Tank", "L", 0, 200, .1, 4)];

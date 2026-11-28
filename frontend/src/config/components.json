@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "kind": "pot_nursery",
+      "name": "Nursery pot",
+      "size": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "category": "container"
+    },
+    {
+      "kind": "pot_fabric",
+      "name": "Fabric pot",
+      "size": [
+        0.38,
+        0.35,
+        0.3
+      ],
+      "category": "container"
+    },
+    {
+      "kind": "pot_ceramic",
+      "name": "Ceramic pot",
+      "size": [
+        0.32,
+        0.3,
+        0.32
+      ],
+      "category": "container"
+    },
+    {
+      "kind": "led_panel",
+      "name": "LED panel",
+      "size": [
+        0.58,
+        0.1,
+        0.38
+      ],
+      "category": "lighting"
+    },
+    {
+      "kind": "led_bar",
+      "name": "LED linear bar",
+      "size": [
+        0.58,
+        0.1,
+        0.07
+      ],
+      "category": "lighting"
+    },
+    {
+      "kind": "led_multi_bar",
+      "name": "LED multi-bar",
+      "size": [
+        0.58,
+        0.1,
+        0.46
+      ],
+      "category": "lighting"
+    },
+    {
+      "kind": "fan_clip",
+      "name": "Clip fan",
+      "size": [
+        0.34,
+        0.49,
+        0.22
+      ],
+      "category": "air"
+    },
+    {
+      "kind": "fan_inline",
+      "name": "Inline fan",
+      "size": [
+        0.34,
+        0.53,
+        0.29
+      ],
+      "category": "air"
+    },
+    {
+      "kind": "humidifier_ultrasonic",
+      "name": "Ultrasonic humidifier",
+      "size": [
+        0.25,
+        0.37,
+        0.24
+      ],
+      "category": "climate"
+    },
+    {
+      "kind": "humidifier_evaporative",
+      "name": "Evaporative humidifier",
+      "size": [
+        0.28,
+        0.39,
+        0.26
+      ],
+      "category": "climate"
+    },
+    {
+      "kind": "irrigation_drip",
+      "name": "Drip irrigation",
+      "size": [
+        0.9,
+        0.34,
+        0.53
+      ],
+      "category": "irrigation"
+    },
+    {
+      "kind": "irrigation_ring",
+      "name": "Ring irrigation",
+      "size": [
+        0.94,
+        0.34,
+        0.65
+      ],
+      "category": "irrigation"
+    },
+    {
+      "kind": "tower",
+      "name": "Hydroponic tower + sensors",
+      "size": [
+        0.78,
+        2.46,
+        0.7
+      ],
+      "category": "assembly"
+    },
+    {
+      "kind": "reservoir",
+      "name": "DWC reservoir",
+      "size": [
+        0.7,
+        0.45,
+        0.65
+      ],
+      "category": "container"
+    },
+    {
+      "kind": "plant",
+      "name": "Lettuce plant",
+      "size": [
+        0.3,
+        0.32,
+        0.3
+      ],
+      "category": "plant"
+    },
+    {
+      "kind": "controller",
+      "name": "Controller + air sensor",
+      "size": [
+        0.22,
+        0.28,
+        0.08
+      ],
+      "category": "controller"
+    },
+    {
+      "kind": "air_pump",
+      "name": "Air pump",
+      "size": [
+        0.22,
+        0.1,
+        0.22
+      ],
+      "category": "air"
+    },
+    {
+      "kind": "sensor_ph",
+      "name": "pH probe",
+      "size": [
+        0.046,
+        0.34,
+        0.046
+      ],
+      "category": "sensor"
+    },
+    {
+      "kind": "sensor_ec",
+      "name": "EC probe",
+      "size": [
+        0.046,
+        0.32,
+        0.046
+      ],
+      "category": "sensor"
+    },
+    {
+      "kind": "sensor_temp",
+      "name": "Water temperature probe",
+      "size": [
+        0.046,
+        0.32,
+        0.046
+      ],
+      "category": "sensor"
+    },
+    {
+      "kind": "sensor_level",
+      "name": "Water level sensor",
+      "size": [
+        0.06,
+        0.32,
+        0.06
+      ],
+      "category": "sensor"
+    },
+    {
+      "kind": "sensor_air",
+      "name": "Humidity / air temperature",
+      "size": [
+        0.3,
+        0.15,
+        0.1
+      ],
+      "category": "sensor"
+    },
+    {
+      "kind": "sensor_par",
+      "name": "PAR / light sensor",
+      "size": [
+        0.22,
+        0.055,
+        0.065
+      ],
+      "category": "sensor"
+    }
+  ]
+}

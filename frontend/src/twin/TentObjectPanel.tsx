@@ -2,6 +2,7 @@ import { Box, Copy, Crosshair, Maximize2, Move, RotateCcw, RotateCw, Trash2 } fr
 import { fromMeters, lengthStep, toMeters, useLengthUnit } from "../lib/units";
 import type { TentEditor } from "./tentEditor";
 import { catalog, displayName, footprint, itemName, layoutSummary, spaceLimits, specsFor, updateItem, type LayoutItem, type PropSpec, type PropValue, type Vec3 } from "./tentLayout";
+import { layoutEngineering } from "./layoutEngineering";
 import "./tent-object-panel.css";
 
 /** Edits a length stored in metres, shown in the user's preferred unit. Limits are in metres. */
@@ -46,6 +47,7 @@ function LayoutOverview({ editor }: { editor: TentEditor }) {
   const unit = useLengthUnit();
   const { layout } = editor;
   const summary = layoutSummary(layout);
+  const engineering = layoutEngineering(layout);
   const where = layout.environment === "tent" ? "Grow tent" : "Outdoor plot";
   return <>
     <div className="gn-inspector-head"><span>{where}</span><h2>{layout.name || "Untitled layout"}</h2><code>{layout.tent.map((v) => fromMeters(v, unit)).join(" × ")} {unit} · {formatNumber(summary.area, 2)} m²</code></div>
@@ -62,6 +64,18 @@ function LayoutOverview({ editor }: { editor: TentEditor }) {
         <div><dt>Lighting energy</dt><dd>{formatNumber(summary.lightKwhPerDay, 2)} kWh/day</dd></div>
         <div><dt>Total rated draw</dt><dd>{formatNumber(summary.totalWatts)} W</dd></div>
       </dl>
+    </section>
+    <section>
+      <h3>Engineering estimates</h3>
+      <dl className="gn-object-summary">
+        <div><dt>Ideal average PPFD</dt><dd>{engineering.idealPpfd === null ? "Unknown" : `${formatNumber(engineering.idealPpfd, 1)} µmol/m²/s`}</dd></div>
+        <div><dt>Ideal DLI</dt><dd>{engineering.idealDli === null ? "Unknown" : `${formatNumber(engineering.idealDli, 2)} mol/m²/day`}</dd></div>
+        <div><dt>Rated air changes / hour</dt><dd>{engineering.nominalAirChangesPerHour === null ? "N/A" : formatNumber(engineering.nominalAirChangesPerHour, 1)}</dd></div>
+        <div><dt>Nominal emitter demand</dt><dd>{formatNumber(engineering.irrigationLph, 1)} L/h</dd></div>
+        <div><dt>Reservoir fill / capacity</dt><dd>{formatNumber(engineering.workingLitres, 1)} / {formatNumber(engineering.reservoirLitres, 1)} L</dd></div>
+        <div><dt>Tower planting sites</dt><dd>{engineering.towerSites}</dd></div>
+      </dl>
+      <p className="gn-object-keys">Lighting assumes all emitted photons reach the floor area; enter manufacturer photon efficacy for every active light. Airflow uses rated inline fan capacity before duct losses. Emitter demand is nominal, not measured flow.</p>
     </section>
     <div className="gn-inspector-empty is-compact"><Box /><p>Select an object in the view or from “Selected object” to edit its position, size and specifications.</p></div>
   </>;
