@@ -222,6 +222,7 @@ func convertState(raw state, now time.Time) (integration.DiscoveredDevice, *inte
 		}
 		capability.Unit, capability.Dimension = unit.Canonical, unit.Dimension
 		value = unit.Convert(value)
+		available = available && !math.IsNaN(value) && !math.IsInf(value, 0)
 	}
 	observed := raw.LastReported
 	if observed.IsZero() {

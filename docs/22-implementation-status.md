@@ -195,3 +195,7 @@ The designer also offers a selectable top-view footprint plan, bounding-box over
 The Devices screen includes a per-channel diagnostics workspace with bounded loaded-sample statistics, latest quality, freshness, and trend gaps for invalid samples. The overview and recipe targets no longer label untrusted readings as normal. Server alerts reject all non-good quality states for range checks. This is not a raw ADC calibration or hardware reliability history service.
 
 Built-in component definitions now include optional conceptual water, air and data ports. Layout connections validate direction, medium, capacity, duplicate identities and existing endpoints; they survive layout/whole-farm browser archive export, follow object transforms, and are removed when equipment is deleted. 2D/3D lines show straight-line distances only. This is not a manufacturer-specific connector, routed plumbing, mounting or live-control system.
+
+### Additional operational review
+
+Browser simulation is restricted to explicitly simulated, non-integrated devices. Crop views support selecting cycles, scoped observations, recorded harvest/waste totals, recipe guidance and completed-stage progress. The overview chart is limited to actual readings in the last 24 hours and does not plot untrustworthy readings as valid values. These are record-based analytics, not predictive crop models or audited resource efficiency calculations.

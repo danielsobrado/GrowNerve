@@ -54,7 +54,9 @@ export function tickSimulator(source: FarmData, at = new Date().toISOString(), s
     data.measurements.push(validateMeasurement(measurement, channel));
   });
   data.devices.filter((device) => device.simulated && !device.integration && device.online).forEach((device) => { device.last_heartbeat = at; });
-  if (data.measurements.length > 5000) data.measurements = data.measurements.slice(-5000);
+  const simulatedChannelIds = new Set(data.channels.filter((channel) => data.devices.some((device) => device.id === channel.device_id && device.simulated && !device.integration)).map((channel) => channel.id));
+  const simulated = data.measurements.filter((measurement) => simulatedChannelIds.has(measurement.channel_id));
+  if (simulated.length > 5000) { const expired = new Set(simulated.slice(0, -5000)); data.measurements = data.measurements.filter((measurement) => !expired.has(measurement)); }
   return data;
 }
 
