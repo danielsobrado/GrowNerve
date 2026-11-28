@@ -1,5 +1,5 @@
-import { catalog } from "./componentCatalog";
-export { catalog } from "./componentCatalog";
+import { catalog, specsFor } from "./componentCatalog";
+export { catalog, specsFor } from "./componentCatalog";
 
 export type Vec3 = [number, number, number];
 export type Environment = "tent" | "outdoor";
@@ -12,39 +12,7 @@ export const itemName = (kind: string) => catalog.find((entry) => entry.kind ===
 /** The object's own name if the user gave one, otherwise its catalog name. */
 export const displayName = (item: LayoutItem) => (typeof item.props.label === "string" && item.props.label.trim()) || itemName(item.kind);
 
-// ---- Per-kind parameters ----------------------------------------------------------------
-
-export type PropSpec =
-  | { key: string; label: string; type: "number"; unit?: string; min: number; max: number; step: number; default: number }
-  | { key: string; label: string; type: "select"; options: [string, string][]; default: string }
-  | { key: string; label: string; type: "text"; maxLength: number; default: string };
-
-const num = (key: string, label: string, unit: string | undefined, min: number, max: number, step: number, value: number): PropSpec => ({ key, label, type: "number", unit, min, max, step, default: value });
-const watts = (value: number, max = 2000) => num("watts", "Power draw", "W", 0, max, 1, value);
-const LABEL: PropSpec = { key: "label", label: "Name", type: "text", maxLength: 60, default: "" };
-const SPECTRA: [string, string][] = [["full", "Full spectrum"], ["veg", "Vegetative (blue-rich)"], ["bloom", "Bloom (red-rich)"], ["white", "White 3000–4000 K"]];
-const MEDIA: [string, string][] = [["soil", "Soil"], ["coco", "Coco coir"], ["peat", "Peat mix"], ["perlite", "Perlite"], ["clay", "Clay pebbles"], ["rockwool", "Rockwool"]];
-const led = (w: number, diodes: number, extra: PropSpec[] = []): PropSpec[] => [watts(w), num("diodes", "Diode count", undefined, 0, 10000, 1, diodes), ...extra, num("output", "Dimmer", "%", 0, 100, 1, 70), { key: "spectrum", label: "Spectrum", type: "select", options: SPECTRA, default: "full" }, num("photoperiod", "Light hours per day", "h", 0, 24, .5, 18), num("efficacy", "Photon efficacy (0 = unknown)", "µmol/J", 0, 5, .01, 0)];
-const pot = (litres: number): PropSpec[] => [num("volume", "Volume", "L", .1, 400, .1, litres), { key: "medium", label: "Medium", type: "select", options: MEDIA, default: "soil" }, num("fill", "Fill level", "%", 0, 100, 1, 80)];
-const fan = (w: number, airflow: number): PropSpec[] => [watts(w, 1000), num("airflow", "Airflow", "m³/h", 0, 10000, 1, airflow), num("speed", "Speed", "%", 0, 100, 1, 60)];
-const humidifier = (w: number, rate: number): PropSpec[] => [watts(w, 500), num("rate", "Mist output", "mL/h", 0, 10000, 10, rate), num("tank", "Tank", "L", 0, 200, .1, 4)];
-const irrigation = (emitters: number): PropSpec[] => [num("emitters", "Emitters", undefined, 1, 500, 1, emitters), num("flow", "Flow per emitter", "L/h", 0, 100, .1, 2), watts(15, 500)];
-
-const SPECS: Record<string, PropSpec[]> = {
-  pot_nursery: pot(11), pot_fabric: pot(19), pot_ceramic: pot(15),
-  led_panel: led(240, 576), led_bar: led(65, 96), led_multi_bar: led(480, 1152, [num("bars", "Bars", undefined, 1, 16, 1, 6)]),
-  fan_clip: fan(20, 150), fan_inline: fan(60, 400),
-  humidifier_ultrasonic: humidifier(30, 300), humidifier_evaporative: humidifier(20, 250),
-  irrigation_drip: irrigation(8), irrigation_ring: irrigation(4),
-  tower: [num("levels", "Levels", undefined, 3, 8, 1, 6), num("sites", "Sites per level", undefined, 1, 12, 1, 3), watts(15, 500)],
-  reservoir: [num("volume", "Volume", "L", 1, 5000, 1, 40), num("fill", "Fill level", "%", 0, 100, 1, 70)],
-  plant: [{ key: "cultivar", label: "Cultivar", type: "text", maxLength: 60, default: "Bibb lettuce" }, { key: "stage", label: "Stage", type: "select", options: [["seedling", "Seedling"], ["veg", "Vegetative"], ["flower", "Flowering"], ["harvest", "Ready to harvest"]], default: "veg" }],
-  controller: [watts(5, 100)],
-  air_pump: [watts(5, 200), num("airflow", "Air output", "L/min", 0, 500, .5, 4)],
-};
-
-/** Every parameter an object of this kind carries, starting with its editable name. */
-export const specsFor = (kind: string): PropSpec[] => [LABEL, ...(SPECS[kind] ?? [])];
+export type { PropSpec } from "./componentCatalog";
 export const defaultProps = (kind: string): Record<string, PropValue> => Object.fromEntries(specsFor(kind).map((spec) => [spec.key, spec.default]));
 
 /** Fills missing parameters with defaults, drops unknown ones, and rejects out-of-range values. */
@@ -55,7 +23,7 @@ export function normalizeProps(kind: string, props: Record<string, unknown> | un
     if (value === undefined) { result[spec.key] = spec.default; continue; }
     if (spec.type === "number") {
       if (typeof value !== "number" || !Number.isFinite(value) || value < spec.min || value > spec.max) throw new Error(`${spec.label} must be between ${spec.min} and ${spec.max}${spec.unit ? ` ${spec.unit}` : ""}.`);
-      result[spec.key] = Math.round(Math.round(value / spec.step) * spec.step * 1e6) / 1e6;
+      result[spec.key] = Math.min(spec.max, Math.max(spec.min, Math.round(Math.round(value / spec.step) * spec.step * 1e6) / 1e6));
     } else if (spec.type === "select") {
       if (typeof value !== "string" || !spec.options.some(([option]) => option === value)) throw new Error(`${spec.label} has an unknown option.`);
       result[spec.key] = value;
@@ -100,6 +68,7 @@ export function resizeTent(layout: TentLayout, tent: Vec3, environment: Environm
   return { ...layout, environment, tent, items: layout.items.map((item) => placeItem(item, tent, layout.grid)) };
 }
 export function updateItem(layout: TentLayout, item: LayoutItem): TentLayout {
+  if (!catalog.some((entry) => entry.kind === item.kind) || !layout.items.some((entry) => entry.id === item.id) || ![0, 90, 180, 270].includes(item.rotation)) throw new Error("Invalid equipment identity or rotation.");
   if (!item.size.every((v) => Number.isFinite(v) && v >= .01 && v <= spaceLimits.outdoor.max) || !item.position.every(Number.isFinite)) throw new Error("Enter finite dimensions of at least 1 cm.");
   if (!fits(item, layout.tent)) throw new Error("This object is too large for the space at this rotation.");
   const next = { ...item, props: normalizeProps(item.kind, item.props) };
@@ -114,6 +83,7 @@ function overlapsAny(layout: TentLayout, placed: LayoutItem): boolean {
 }
 /** Finds a vacant snapped location without moving existing objects, scanning from a corner or nearest to `near`. */
 function withFreeSpot(layout: TentLayout, item: LayoutItem, near?: Vec3): TentLayout {
+  if (!item.id.trim() || layout.items.some((existing) => existing.id === item.id)) throw new Error("Duplicate or empty object identity.");
   if (layout.items.length >= 100) throw new Error("This layout supports up to 100 objects.");
   if (!fits(item, layout.tent)) throw new Error("Enlarge the space before adding this object.");
   const candidates: Vec3[] = [];
@@ -159,7 +129,7 @@ export function validateLayout(input: unknown): TentLayout {
   if (typeof name !== "string" || name.length > 80) throw new Error('Invalid layout name');
   const ids = new Set<string>();
   const items = value.items.map((item): LayoutItem => {
-    if (!item || typeof item.id !== 'string' || ids.has(item.id) || typeof item.kind !== "string" || !catalog.some((entry) => entry.kind === item.kind) || !vector(item.size) || item.size.some((n) => n < .01 || n > spaceLimits.outdoor.max) || !vector(item.position) || typeof item.rotation !== "number" || ![0, 90, 180, 270].includes(item.rotation)) throw new Error('Invalid saved object');
+    if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) || typeof item.kind !== "string" || !catalog.some((entry) => entry.kind === item.kind) || !vector(item.size) || item.size.some((n) => n < .01 || n > spaceLimits.outdoor.max) || !vector(item.position) || typeof item.rotation !== "number" || ![0, 90, 180, 270].includes(item.rotation)) throw new Error('Invalid saved object');
     ids.add(item.id);
     if (item.props !== undefined && (typeof item.props !== "object" || Array.isArray(item.props) || item.props === null)) throw new Error('Invalid saved object');
     return { id: item.id, kind: item.kind, size: item.size, position: item.position, rotation: item.rotation, props: normalizeProps(item.kind, item.props) };

@@ -12,6 +12,16 @@ describe("component catalog", () => {
     expect(() => validateComponentCatalog({ version: 1, components: [catalog[0], catalog[0]] })).toThrow(/Duplicate component/);
     expect(() => validateComponentCatalog({ version: 1, components: [{ ...catalog[0], size: [0, 1, 1] }] })).toThrow();
   });
+  it("rejects malformed property definitions and duplicate object identities", () => {
+    const entry = structuredClone(catalog[0]);
+    const spec = entry.properties.find((candidate) => candidate.type === "number");
+    if (!spec || spec.type !== "number") throw new Error("Missing numeric property");
+    spec.default = spec.max + 1;
+    expect(() => validateComponentCatalog({ version: 1, components: [entry] })).toThrow(/Invalid numeric range/);
+    const layout = addItem(initialTentLayout(), "pot_nursery", "a");
+    expect(() => addItem(layout, "pot_nursery", "a")).toThrow(/identity/);
+    expect(() => updateItem(layout, { ...layout.items[0], rotation: 45 })).toThrow(/rotation/);
+  });
 });
 
 describe("engineering estimates", () => {
