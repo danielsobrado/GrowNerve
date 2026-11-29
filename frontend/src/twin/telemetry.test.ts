@@ -29,3 +29,12 @@ describe("digital twin telemetry presentation", () => {
     expect(reading?.label).toBe("Water level");
   });
 });
+
+it("does not treat nonfinite values as live telemetry", () => {
+  const data = pilotData();
+  const latest = latestMeasurementsByChannel(data);
+  const channel = data.channels.find((entry) => entry.key === "water.temperature")!;
+  const original = latest.get(channel.id)!;
+  latest.set(channel.id, { ...original, value: NaN });
+  expect(readingByKey(data, latest, channel.key, { now: Date.parse(original.observed_at) })).toMatchObject({ stale: true, displayValue: "Unavailable" });
+});

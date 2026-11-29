@@ -44,3 +44,15 @@ describe("ServerFarmRepository hardening", () => {
     await expect(repository.replace(pilotData())).rejects.toThrow("farm version");
   });
 });
+
+it("keeps the loaded snapshot version even after a newer read", async () => {
+  const data = pilotData();
+  const read = (version: string) => new Response(JSON.stringify(data), { headers: { "X-Farm-Version": version } });
+  const fetch = vi.fn().mockResolvedValueOnce(read("7")).mockResolvedValueOnce(read("8")).mockResolvedValueOnce(new Response(null, { status: 409 }));
+  vi.stubGlobal("fetch", fetch);
+  const repository = new ServerFarmRepository("http://api");
+  const old = (await repository.load())!;
+  await repository.load();
+  await expect(repository.replace(old)).rejects.toThrow("changed");
+  expect((fetch.mock.calls[2][1] as RequestInit).headers).toMatchObject({ "X-Farm-Version": "7" });
+});

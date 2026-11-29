@@ -30,8 +30,8 @@ export function useTentDesigner(storageKey: string) {
   return {
     layout: history.present, selected: item?.id, item, select, placing, setPlacing, mode, setMode, message, commit,
     canUndo: history.past.length > 0, canRedo: history.future.length > 0,
-    undo: () => { const previous = history.past.at(-1); if (previous) save({ past: history.past.slice(0, -1), present: previous, future: [history.present, ...history.future] }); },
-    redo: () => { const next = history.future[0]; if (next) save({ past: [...history.past, history.present], present: next, future: history.future.slice(1) }); },
+    undo: () => { const current = latest.current; const previous = current.past.at(-1); if (previous) save({ past: current.past.slice(0, -1), present: previous, future: [current.present, ...current.future] }); },
+    redo: () => { const current = latest.current; const next = current.future[0]; if (next) save({ past: [...current.past, current.present], present: next, future: current.future.slice(1) }); },
     add: (kind: string) => { const id = crypto.randomUUID(); if (commit((current) => addItem(current, kind, id))) select(id); },
     duplicate: () => { if (!item) return; const id = crypto.randomUUID(); if (commit((current) => duplicateItem(current, item.id, id))) select(id); },
     remove: () => { if (item && commit((current) => removeItem(current, item.id))) select(undefined); },

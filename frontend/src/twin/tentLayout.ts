@@ -69,7 +69,7 @@ export function resizeTent(layout: TentLayout, tent: Vec3, environment: Environm
   return { ...layout, environment, tent, items: layout.items.map((item) => placeItem(item, tent, layout.grid)) };
 }
 export function updateItem(layout: TentLayout, item: LayoutItem): TentLayout {
-  if (!catalog.some((entry) => entry.kind === item.kind) || !layout.items.some((entry) => entry.id === item.id) || ![0, 90, 180, 270].includes(item.rotation)) throw new Error("Invalid equipment identity or rotation.");
+  if (!catalog.some((entry) => entry.kind === item.kind) || !layout.items.some((entry) => entry.id === item.id && entry.kind === item.kind) || ![0, 90, 180, 270].includes(item.rotation)) throw new Error("Invalid equipment identity or rotation.");
   if (item.size.length !== 3 || item.position.length !== 3 || !item.size.every((v) => Number.isFinite(v) && v >= .01 && v <= spaceLimits.outdoor.max) || !item.position.every(Number.isFinite)) throw new Error("Enter finite dimensions of at least 1 cm.");
   if (!fits(item, layout.tent)) throw new Error("This object is too large for the space at this rotation.");
   const next = { ...item, props: normalizeProps(item.kind, item.props) };

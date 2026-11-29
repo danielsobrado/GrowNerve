@@ -15,9 +15,10 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: 
   return <header className="gn-page-head"><div><p className="gn-eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div>{actions && <div className="gn-page-actions">{actions}</div>}</header>;
 }
 
-export const formatDateTime = (value?: string) => value ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "—";
+export const formatDateTime = (value?: string) => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "—";
 export const formatRelative = (value?: string) => {
-  if (!value) return "unknown";
+  if (!value || !Number.isFinite(Date.parse(value))) return "unknown";
+  if (Date.parse(value) > Date.now()) return "future timestamp";
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
   if (seconds < 60) return `${seconds}s ago`;
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;

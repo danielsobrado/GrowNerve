@@ -34,6 +34,7 @@ export class ServerFarmRepository implements FarmRepository, IntegrationClient {
   private readonly options: ServerRepositoryOptions;
   private readonly baseURL: string;
   private version?: string;
+  private readonly snapshotVersions = new WeakMap<FarmData, string>();
   private streamAbort?: AbortController;
   private reconnectTimer?: ReturnType<typeof setTimeout>;
   private unauthorizedHandled = false;
@@ -91,19 +92,28 @@ export class ServerFarmRepository implements FarmRepository, IntegrationClient {
     }
     if (!response.ok) throw await this.failure(response, "Server state failed");
     this.unauthorizedHandled = false;
-    this.version = this.farmVersion(response);
-    return await response.json() as FarmData;
+    const version = this.farmVersion(response);
+    const data = await response.json() as FarmData;
+    this.snapshotVersions.set(data, version);
+    if (!this.version || BigInt(version) >= BigInt(this.version)) this.version = version;
+    return data;
   }
 
   async replace(data: FarmData): Promise<void> {
+    return this.save(data, this.snapshotVersions.get(data) ?? this.version);
+  }
+
+  private async save(data: FarmData, expected?: string): Promise<void> {
     const headers = this.headers({ "Content-Type": "application/json" });
-    if (this.version) headers[FARM_VERSION_HEADER] = this.version;
+    if (expected) headers[FARM_VERSION_HEADER] = expected;
     else headers["If-None-Match"] = "*";
     const response = await fetch(`${this.baseURL}/api/v1/state`, { method: "PUT", headers, body: JSON.stringify(data) });
     if (response.status === 409 || response.status === 428) throw new Error("Farm state changed on the server; reload before saving");
     if (!response.ok) throw await this.failure(response, "Server state save failed");
     this.unauthorizedHandled = false;
-    this.version = this.farmVersion(response);
+    const version = this.farmVersion(response);
+    this.snapshotVersions.set(data, version);
+    if (!this.version || BigInt(version) >= BigInt(this.version)) this.version = version;
     this.emit();
   }
 
@@ -112,7 +122,7 @@ export class ServerFarmRepository implements FarmRepository, IntegrationClient {
     if (!current) throw new Error("No server farm exists");
     const next = structuredClone(current);
     mutator(next);
-    await this.replace(next);
+    await this.save(next, this.snapshotVersions.get(current));
     return next;
   }
 

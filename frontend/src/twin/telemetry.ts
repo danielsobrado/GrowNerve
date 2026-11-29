@@ -52,15 +52,16 @@ export function readingByKey(data: FarmData, latest: Map<string, Measurement>, k
   const measurement = latest.get(channel.id);
   if (!measurement) return undefined;
   const ageMs = (query.now ?? Date.now()) - Date.parse(measurement.observed_at);
+  const valid = measurement.quality === "good" && Number.isFinite(measurement.value) && (!channel.unit || measurement.unit === channel.unit) && Number.isFinite(ageMs) && ageMs >= 0;
   return {
     key,
     label: channel.name,
     value: measurement.value,
     unit: measurement.unit || channel.unit || "",
-    displayValue: measurement.quality === "good" && Number.isFinite(measurement.value) && (!channel.unit || measurement.unit === channel.unit) && ageMs >= 0 ? formatTelemetryValue(measurement.value, measurement.unit || channel.unit) : "Unavailable",
+    displayValue: valid ? formatTelemetryValue(measurement.value, measurement.unit || channel.unit) : "Unavailable",
     observedAt: measurement.observed_at,
     quality: measurement.quality,
-    stale: !Number.isFinite(ageMs) || ageMs < 0 || ageMs > channel.stale_after_seconds * 1000 || measurement.quality !== "good" || (!!channel.unit && measurement.unit !== channel.unit),
+    stale: !valid || !Number.isFinite(channel.stale_after_seconds) || ageMs > channel.stale_after_seconds * 1000,
   };
 }
 
