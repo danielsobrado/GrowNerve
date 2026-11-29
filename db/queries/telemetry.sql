@@ -38,6 +38,7 @@ FROM measurements
 WHERE channel_id = sqlc.arg(channel_id)
   AND observed_at >= sqlc.arg(from_time)
   AND observed_at < sqlc.arg(to_time)
+  AND quality = 'good'
 GROUP BY bucket
 ORDER BY bucket DESC
 LIMIT sqlc.arg(row_limit);

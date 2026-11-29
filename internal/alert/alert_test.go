@@ -223,3 +223,17 @@ func TestBreachTimerResetsWhenRuleDisappears(t *testing.T) {
 		t.Fatalf("old breach timer survived rule removal: %+v", got)
 	}
 }
+
+func TestMismatchedUnitCannotClearOrOpenRangeAlerts(t *testing.T) {
+	tracker := NewTracker()
+	snapshot := snapshotAt(30, origin)
+	snapshot.Rules[0].Duration = 0
+	snapshot.Rules[0].Unit = "degC"
+	sample := snapshot.Samples["channel-1"]
+	sample.Unit = "W"
+	snapshot.Samples["channel-1"] = sample
+	got := tracker.Evaluate(snapshot, origin)
+	if len(got) != 1 || got[0].Condition != ConditionSensorStale {
+		t.Fatalf("invalid unit was range-checked: %+v", got)
+	}
+}

@@ -80,6 +80,7 @@ FROM measurements
 WHERE channel_id = $2
   AND observed_at >= $3
   AND observed_at < $4
+  AND quality = 'good'
 GROUP BY bucket
 ORDER BY bucket DESC
 LIMIT $5

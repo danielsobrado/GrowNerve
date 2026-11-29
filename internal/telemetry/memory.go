@@ -107,14 +107,19 @@ func (store *MemoryStore) Downsampled(ctx context.Context, query Query) ([]Bucke
 	if query.BucketSeconds <= 0 {
 		query.BucketSeconds = 60
 	}
-	samples, err := store.History(ctx, Query{ChannelID: query.ChannelID, From: query.From, To: query.To, Limit: MaximumLimit})
-	if err != nil {
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	store.mu.RLock()
+	defer store.mu.RUnlock()
 	width := int64(query.BucketSeconds)
 	aggregated := map[int64]*Bucket{}
-	for _, sample := range samples {
-		start := sample.ObservedAt.Unix() / width * width
+	for _, sample := range store.ordered {
+		if sample.ChannelID != query.ChannelID || sample.Quality != QualityGood || sample.ObservedAt.Before(query.From) || !sample.ObservedAt.Before(query.To) {
+			continue
+		}
+		seconds := sample.ObservedAt.Unix()
+		start := seconds - ((seconds % width) + width) % width
 		bucket, found := aggregated[start]
 		if !found {
 			bucket = &Bucket{StartedAt: time.Unix(start, 0).UTC(), Minimum: sample.Value, Maximum: sample.Value}

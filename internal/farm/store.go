@@ -1,6 +1,7 @@
 package farm
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -54,6 +55,9 @@ func Mutate(ctx context.Context, store Store, mutator func(json.RawMessage) (jso
 		next, err := mutator(current)
 		if err != nil {
 			return err
+		}
+		if bytes.Equal(current, next) {
+			return nil
 		}
 		if _, err = store.Save(ctx, next, version); err == nil {
 			return nil
@@ -109,14 +113,11 @@ func (store *MemoryStore) Load(ctx context.Context) (json.RawMessage, int64, err
 }
 
 func (store *MemoryStore) Save(ctx context.Context, state json.RawMessage, expected int64) (int64, error) {
-	if err := ctx.Err(); err != nil {
-		return store.version, err
-	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
 	if !json.Valid(state) {
 		return store.version, ErrInvalidState
 	}
-	store.mu.Lock()
-	defer store.mu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return store.version, err
 	}

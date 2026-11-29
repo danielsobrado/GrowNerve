@@ -11,6 +11,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jdanielsobrado/grownerve/internal/alert"
+	"github.com/jdanielsobrado/grownerve/internal/deviceprotocol"
 	"github.com/jdanielsobrado/grownerve/internal/farm"
 )
 
@@ -106,9 +107,13 @@ func (supervisor *Supervisor) EvaluateAlerts(ctx context.Context) error {
 	}
 	samples := make(map[string]alert.Sample, len(latest))
 	for _, measurement := range latest {
+		quality := string(measurement.Quality)
+		if measurement.ObservedAt.After(now.Add(deviceprotocol.MaximumFutureClockSkew)) {
+			quality = "unknown"
+		}
 		samples[measurement.ChannelID] = alert.Sample{
 			Value: measurement.Value, ObservedAt: measurement.ObservedAt,
-			Quality: string(measurement.Quality), Present: true,
+			Quality: quality, Unit: measurement.Unit, Present: true,
 		}
 	}
 
@@ -243,17 +248,21 @@ func buildSnapshot(current document, samples map[string]alert.Sample) alert.Snap
 		if setpoint.Unit != "" && channel.Unit != "" && setpoint.Unit != channel.Unit {
 			continue
 		}
+		if setpoint.Minimum != nil && setpoint.Maximum != nil && *setpoint.Minimum > *setpoint.Maximum {
+			continue
+		}
 		stale := time.Duration(setpoint.StaleAfterSeconds) * time.Second
-		if stale <= 0 {
-			stale = time.Duration(channel.StaleAfterSeconds) * time.Second
+		channelStale := time.Duration(channel.StaleAfterSeconds) * time.Second
+		if stale <= 0 || (channelStale > 0 && channelStale < stale) {
+			stale = channelStale
 		}
 		duration := time.Duration(0)
 		if setpoint.WarningDurationMinutes != nil {
 			duration = time.Duration(*setpoint.WarningDurationMinutes) * time.Minute
 		}
 		rules = append(rules, alert.Rule{
-			Key: setpoint.ChannelKey, EntityType: channel.EntityType, EntityID: channel.EntityID,
-			ChannelID: channel.ID, Label: channel.Name, Severity: alert.SeverityWarning,
+			Key: setpoint.ChannelKey + ":" + setpoint.ID, EntityType: channel.EntityType, EntityID: channel.EntityID,
+			ChannelID: channel.ID, Label: channel.Name, Severity: alert.SeverityWarning, Unit: channel.Unit,
 			Minimum: setpoint.Minimum, Maximum: setpoint.Maximum,
 			Hysteresis: hysteresisFor(setpoint), Duration: duration, StaleAfter: stale,
 		})

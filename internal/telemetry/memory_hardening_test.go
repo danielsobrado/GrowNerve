@@ -94,3 +94,22 @@ func TestMemoryCapacityEvictsOldestObservation(t *testing.T) {
 		t.Fatalf("capacity kept the wrong observations: %+v", recent)
 	}
 }
+
+func TestDownsampledIgnoresFaultsAndIncludesAllMatchingSamples(t *testing.T) {
+	ctx := context.Background()
+	store := NewMemoryStore(6000)
+	base := time.Date(2026, 9, 2, 3, 0, 0, 0, time.UTC)
+	samples := make([]Measurement, 5002)
+	for i := range samples {
+		samples[i] = Measurement{ChannelID: "channel", ObservedAt: base.Add(time.Duration(i) * time.Millisecond), Value: 20, Unit: "degC", Quality: QualityGood}
+	}
+	samples[0].Quality = QualityFault
+	samples[0].Value = 0
+	if _, err := store.Append(ctx, samples); err != nil {
+		t.Fatal(err)
+	}
+	buckets, err := store.Downsampled(ctx, Query{ChannelID: "channel", From: base, To: base.Add(time.Minute), BucketSeconds: 60})
+	if err != nil || len(buckets) != 1 || buckets[0].Samples != 5001 || buckets[0].Average != 20 || buckets[0].Minimum != 20 {
+		t.Fatalf("invalid aggregate: %+v, error %v", buckets, err)
+	}
+}

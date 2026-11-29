@@ -6,6 +6,7 @@ package alert
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"time"
 )
@@ -39,6 +40,7 @@ type Rule struct {
 	ChannelID  string
 	Label      string
 	Severity   Severity
+	Unit       string
 
 	Minimum *float64
 	Maximum *float64
@@ -58,6 +60,7 @@ type Sample struct {
 	Value      float64
 	ObservedAt time.Time
 	Quality    string
+	Unit       string
 	Present    bool
 }
 
@@ -288,11 +291,11 @@ func evaluateRule(rule Rule, snapshot Snapshot, now time.Time, isOpen func(Ident
 
 	// A quality flag the device set is authoritative: a sensor reporting a fault
 	// must not be range-checked as though its number meant something.
-	if sample.Quality != "good" {
+	if sample.Quality != "good" || math.IsNaN(sample.Value) || math.IsInf(sample.Value, 0) || (rule.Unit != "" && sample.Unit != rule.Unit) {
 		return []candidate{{
 			Identity: identity(ConditionSensorStale), Breaching: true,
 			Title:  fmt.Sprintf("%s reports a fault", label),
-			Detail: fmt.Sprintf("The device flagged this reading as %q, so it cannot be evaluated.", sample.Quality),
+			Detail: fmt.Sprintf("The reading cannot be evaluated (quality %q, unit %q).", sample.Quality, sample.Unit),
 		}}
 	}
 

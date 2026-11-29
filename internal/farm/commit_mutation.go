@@ -1,6 +1,7 @@
 package farm
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -24,6 +25,9 @@ func CommitMutation(ctx context.Context, store Store, committer StateCommitter, 
 		next, err := mutator(current)
 		if err != nil {
 			return err
+		}
+		if bytes.Equal(current, next) {
+			return nil
 		}
 		if _, err = committer.CommitState(ctx, next, version); err == nil {
 			return nil
