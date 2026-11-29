@@ -3,6 +3,7 @@ import { emptyFarmData, farmDataKeys, integrationProviders, type ArchiveLayout, 
 import { validateLayout } from "../twin/tentLayout";
 
 const DEFAULT_LAYOUT_OWNER = "default";
+export const MAX_ARCHIVE_FILE_BYTES = 80 * 1024 * 1024;
 
 const uuid = z.string().uuid();
 const archiveEnvelope = z.object({
@@ -12,7 +13,7 @@ const archiveEnvelope = z.object({
   app_version: z.string().min(1),
   export_id: uuid,
   data: z.record(z.string(), z.array(z.unknown())),
-  media: z.array(z.object({ id: uuid, mime_type: z.string(), sha256: z.string(), filename: z.string(), data_base64: z.string() })),
+  media: z.array(z.object({ id: uuid, mime_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]), sha256: z.string().regex(/^[a-fA-F0-9]{64}$/), filename: z.string().min(1).max(255), data_base64: z.string() })),
   layouts: z.array(z.object({ facility_id: z.string().min(1).max(64), layout: z.unknown() })).max(100).optional(),
 });
 
@@ -53,6 +54,8 @@ function assertUniqueIds(data: FarmData) {
   for (const key of farmDataKeys) {
     const seen = new Set<string>();
     for (const record of data[key] as Array<{ id?: string }>) {
+      if (!record || typeof record !== "object") throw new Error(`${key} contains an invalid record`);
+      if (key === "measurements" && record.id === undefined) continue;
       if (!record.id || !uuid.safeParse(record.id).success) throw new Error(`${key} contains an invalid UUID`);
       if (seen.has(record.id)) throw new Error(`${key} contains duplicate ID ${record.id}`);
       seen.add(record.id);
@@ -73,7 +76,13 @@ function assertReferences(data: FarmData) {
   for (const setpoint of data.setpoints) if (!stageIds.has(setpoint.stage_id)) throw new Error(`Setpoint ${setpoint.id} references unknown stage`);
   for (const device of data.devices) if (!zoneIds.has(device.zone_id)) throw new Error(`Device ${device.id} references unknown zone`);
   for (const channel of data.channels) if (!deviceIds.has(channel.device_id)) throw new Error(`Channel ${channel.id} references unknown device`);
-  for (const measurement of data.measurements) if (!channelIds.has(measurement.channel_id)) throw new Error("Measurement references unknown channel");
+  for (const measurement of data.measurements) {
+    if (!channelIds.has(measurement.channel_id)) throw new Error("Measurement references unknown channel");
+    if (!Number.isFinite(measurement.value) || !Number.isFinite(Date.parse(measurement.observed_at)) || !["good", "suspect", "stale", "calibrating", "fault", "unknown"].includes(measurement.quality)) throw new Error("Invalid measurement in archive");
+  }
+  for (const binding of data.channel_bindings) if (!channelIds.has(binding.channel_id) || !deviceIds.has(binding.device_id)) throw new Error("Channel binding references unknown device or channel");
+  for (const position of data.plant_positions) if (!zoneIds.has(position.zone_id) || (position.grow_cycle_id && !growIds.has(position.grow_cycle_id))) throw new Error("Plant position references unknown zone or grow");
+  for (const harvest of data.harvests) if (!growIds.has(harvest.grow_cycle_id) || !Number.isFinite(harvest.mass_g) || harvest.mass_g < 0 || !Number.isFinite(harvest.waste_g) || harvest.waste_g < 0) throw new Error("Invalid harvest in archive");
   for (const observation of data.observations) if (!growIds.has(observation.grow_cycle_id)) throw new Error(`Observation ${observation.id} references unknown grow`);
   for (const quantity of data.event_quantities) if (!eventIds.has(quantity.event_id)) throw new Error(`Event quantity ${quantity.id} references unknown event`);
   for (const adjustment of data.inventory_adjustments) if (!inventoryIds.has(adjustment.item_id)) throw new Error(`Inventory adjustment ${adjustment.id} references unknown item`);

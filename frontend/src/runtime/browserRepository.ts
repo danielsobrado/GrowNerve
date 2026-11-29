@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { FarmData, GrowNerveArchive } from "../domain/model";
+import type { FarmData, GrowNerveArchive, MediaObject } from "../domain/model";
 import { validateArchive } from "./archive";
+import { verifyArchiveMedia } from "./archiveMedia";
 
 interface Snapshot { key: "current"; data: FarmData; updated_at: string }
 
@@ -13,12 +14,13 @@ export interface FarmRepository {
 }
 
 export class BrowserFarmRepository implements FarmRepository {
-  private readonly database: Dexie & { snapshots: EntityTable<Snapshot, "key"> };
+  private readonly database: Dexie & { snapshots: EntityTable<Snapshot, "key">; media: EntityTable<MediaObject, "id"> };
   private readonly changes = new EventTarget();
 
   constructor(name = "grownerve") {
-    this.database = new Dexie(name) as Dexie & { snapshots: EntityTable<Snapshot, "key"> };
+    this.database = new Dexie(name) as Dexie & { snapshots: EntityTable<Snapshot, "key">; media: EntityTable<MediaObject, "id"> };
     this.database.version(1).stores({ snapshots: "key,updated_at" });
+    this.database.version(2).stores({ snapshots: "key,updated_at", media: "id" });
   }
 
   async load(): Promise<FarmData | undefined> {
@@ -26,10 +28,24 @@ export class BrowserFarmRepository implements FarmRepository {
   }
 
   async replace(data: FarmData): Promise<void> {
-    await this.database.transaction("rw", this.database.snapshots, async () => {
+    await this.replaceWithMedia(data, []);
+  }
+
+  private async replaceWithMedia(data: FarmData, media: MediaObject[]): Promise<void> {
+    await this.database.transaction("rw", this.database.snapshots, this.database.media, async () => {
       await this.database.snapshots.put({ key: "current", data: structuredClone(data), updated_at: new Date().toISOString() });
+      await this.database.media.clear();
+      await this.database.media.bulkPut(media);
     });
     this.changes.dispatchEvent(new Event("changed"));
+  }
+
+  async readBackup(includeMedia: boolean): Promise<{ data: FarmData; media: MediaObject[] }> {
+    return this.database.transaction("r", this.database.snapshots, this.database.media, async () => {
+      const snapshot = await this.database.snapshots.get("current");
+      if (!snapshot) throw new Error("No local farm exists");
+      return { data: snapshot.data, media: includeMedia ? await this.database.media.toArray() : [] };
+    });
   }
 
   async update(mutator: (draft: FarmData) => void): Promise<FarmData> {
@@ -48,12 +64,16 @@ export class BrowserFarmRepository implements FarmRepository {
   /** Validates and stores the farm data, returning the archive so callers can restore browser-side extras (layouts). */
   async importReplace(input: unknown): Promise<GrowNerveArchive> {
     const archive = validateArchive(input);
-    await this.replace(archive.data);
+    await verifyArchiveMedia(archive.media);
+    await this.replaceWithMedia(archive.data, archive.media);
     return archive;
   }
 
   async clear(): Promise<void> {
-    await this.database.transaction("rw", this.database.snapshots, () => this.database.snapshots.clear());
+    await this.database.transaction("rw", this.database.snapshots, this.database.media, async () => {
+      await this.database.snapshots.clear();
+      await this.database.media.clear();
+    });
     this.changes.dispatchEvent(new Event("changed"));
   }
 

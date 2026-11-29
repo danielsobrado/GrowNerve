@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { webcrypto } from "node:crypto";
 import { BrowserFarmRepository } from "./browserRepository";
 import { createArchive } from "./archive";
 import { pilotData } from "./pilotData";
@@ -39,4 +40,24 @@ describe("BrowserFarmRepository contract", () => {
     Object.defineProperty(navigator, "storage", { configurable: true, value: { estimate: async () => ({ usage: 128, quota: 1024 }) } });
     expect(await repository.storageEstimate()).toEqual({ usage: 128, quota: 1024 });
   });
+});
+
+it("preserves verified imported media across ordinary updates and clears it on replacement", async () => {
+  const repository = new BrowserFarmRepository("grownerve-media-test");
+  const media = { id: crypto.randomUUID(), filename: "plant.png", mime_type: "image/png", data_base64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jN2kAAAAASUVORK5CYII=", sha256: "a6714f41ebb41a823a3b4213943677063e84480e7a87cefd40264bc23c502556" };
+  const archive = createArchive(pilotData(), { media: [media] });
+  vi.stubGlobal("crypto", webcrypto);
+  try {
+    await repository.importReplace(archive);
+    await repository.update((draft) => { draft.facilities[0].name = "Changed"; });
+    expect((await repository.readBackup(true)).media).toEqual([media]);
+    expect((await repository.readBackup(false)).media).toEqual([]);
+    await expect(repository.importReplace({ ...archive, media: [{ ...media, sha256: "0".repeat(64) }] })).rejects.toThrow("SHA-256");
+    expect((await repository.readBackup(true)).media).toEqual([media]);
+    await repository.replace(pilotData());
+    expect((await repository.readBackup(true)).media).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+    await repository.destroy();
+  }
 });

@@ -7,23 +7,27 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include <cmath>
+#include <cstring>
+#include <initializer_list>
 
 namespace {
 constexpr uint32_t SAMPLE_PERIOD_MS = 2000;
+constexpr uint32_t MAX_SAMPLE_AGE_MS = 6000;
 constexpr uint32_t SHT31_WAIT_MS = 20;
 constexpr uint32_t DS18B20_WAIT_MS = 750;
 constexpr uint8_t SHT31_COMMAND_MSB = 0x24;
 constexpr uint8_t SHT31_COMMAND_LSB = 0x00;
 SensorReadings readings;
-OneWire oneWire(GN_ONEWIRE_PIN);
+OneWire oneWire;
 DallasTemperature waterSensor(&oneWire);
 uint32_t lastCycle = 0;
 uint32_t cycleStart = 0;
 bool shtPending = false, waterPending = false;
 bool firstCycle = true;
 bool waterReady = false;
+DeviceAddress waterAddress{};
 
-Reading good(float value, const char *unit) { return {value, unit, "good"}; }
+Reading good(float value, const char *unit) { return {value, unit, "good", millis()}; }
 Reading fault(const char *unit) { return {0, unit, "fault"}; }
 
 void beginCycle(uint32_t now) {
@@ -40,8 +44,8 @@ void beginCycle(uint32_t now) {
   }
   if (GN_ENABLE_DS18B20) {
     if (waterReady) {
-      waterSensor.requestTemperatures();
-      waterPending = true;
+      waterPending = waterSensor.requestTemperaturesByAddress(waterAddress);
+      if (!waterPending) readings.waterTemperature = fault("degC");
     } else {
       readings.waterTemperature = fault("degC");
     }
@@ -76,7 +80,7 @@ void finishSht() {
 
 void finishWater() {
   waterPending = false;
-  const float temperature = waterSensor.getTempCByIndex(0);
+  const float temperature = waterSensor.getTempC(waterAddress);
   // 85 C is the DS18B20 power-on register value, not a valid pilot reservoir reading.
   readings.waterTemperature = std::isfinite(temperature) && temperature >= -10 && temperature <= 60 ? good(temperature, "degC") : fault("degC");
 }
@@ -88,10 +92,11 @@ void beginSensors() {
     Wire.setTimeOut(20);
   }
   if (GN_ENABLE_DS18B20) {
+    oneWire.begin(GN_ONEWIRE_PIN);
     waterSensor.begin();
     waterSensor.setWaitForConversion(false);
     // The reference profile supports one externally powered probe only.
-    waterReady = waterSensor.getDeviceCount() == 1 && !waterSensor.isParasitePowerMode();
+    waterReady = waterSensor.getDeviceCount() == 1 && !waterSensor.isParasitePowerMode() && waterSensor.getAddress(waterAddress, 0);
   }
   if (GN_ENABLE_ANALOG_LEVEL) pinMode(GN_LEVEL_ADC_PIN, INPUT);
 }
@@ -107,4 +112,11 @@ void pollSensors() {
   }
 }
 
-SensorReadings sensorReadings() { return readings; }
+SensorReadings sensorReadings() {
+  auto result = readings;
+  const uint32_t now = millis();
+  for (auto *reading : {&result.airTemperature, &result.humidity, &result.waterTemperature, &result.waterLevel}) {
+    if (strcmp(reading->quality, "good") == 0 && now - reading->sampledAt > MAX_SAMPLE_AGE_MS) reading->quality = "stale";
+  }
+  return result;
+}

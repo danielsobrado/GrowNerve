@@ -7,6 +7,7 @@
 #include <PubSubClient.h>
 #include <ctype.h>
 #include <esp_task_wdt.h>
+#include <esp_system.h>
 #include <time.h>
 
 #include "secrets.h"
@@ -19,7 +20,7 @@
 namespace {
 
 constexpr int kProtocolVersion = 1;
-constexpr const char *kFirmwareVersion = "0.1.7";
+constexpr const char *kFirmwareVersion = "0.1.8";
 constexpr uint8_t kFanPwmChannel = 0;
 constexpr uint32_t kFanPwmFrequency = 25000;
 constexpr uint8_t kFanPwmResolution = 8;
@@ -502,7 +503,7 @@ void setup() {
   failSafeOutputs();
   esp_task_wdt_init(kWatchdogSeconds, true);
   esp_task_wdt_add(nullptr);
-  bootId = String(ESP.getEfuseMac(), HEX) + "-" + String(millis(), HEX);
+  bootId = String(ESP.getEfuseMac(), HEX) + "-" + String(esp_random(), HEX) + "-" + String(esp_random(), HEX);
 
   if (loadEdgeSettings(storage, settings, activeConfigVersion)) {
     Serial.printf("restored configuration %s from flash\n", activeConfigVersion.c_str());
@@ -553,8 +554,10 @@ void loop() {
   const uint32_t interval = settings.telemetryIntervalSeconds * 1000UL;
   if (mqtt.connected() && haveClock && millis() - lastTelemetryMillis >= interval) {
     lastTelemetryMillis = millis();
-    publishTelemetry(timestamp, ++sequence);
-    publishHealth(timestamp);
+    if (currentTimes(localTime, timestamp, sizeof(timestamp))) {
+      publishTelemetry(timestamp, ++sequence);
+      publishHealth(timestamp);
+    }
   }
 
   delay(100);

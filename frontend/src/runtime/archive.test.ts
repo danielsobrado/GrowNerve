@@ -91,3 +91,12 @@ describe("portable archive integration bindings", () => {
     expect(() => validateArchive(badKey)).toThrow("invalid integration key");
   });
 });
+
+it("rejects corrupt records and invalid harvest references", () => {
+  const archive = createArchive(pilotData());
+  archive.data.measurements[0].value = NaN;
+  expect(() => validateArchive(archive)).toThrow("Invalid measurement");
+  const other = createArchive(pilotData());
+  other.data.harvests.push({ id: crypto.randomUUID(), grow_cycle_id: crypto.randomUUID(), harvested_at: new Date().toISOString(), mass_g: 20, waste_g: 0, quality_notes: "" });
+  expect(() => validateArchive(other)).toThrow("Invalid harvest");
+});

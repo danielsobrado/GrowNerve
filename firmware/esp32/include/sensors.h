@@ -1,9 +1,12 @@
 #pragma once
 
+#include <stdint.h>
+
 struct Reading {
   float value;
   const char *unit;
   const char *quality;
+  uint32_t sampledAt = 0;
 };
 
 struct SensorReadings {

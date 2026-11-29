@@ -98,3 +98,5 @@ before enabling physical control.
 ### Host-only sensor math regression
 
 `g++ -std=c++17 -Iinclude tests/sensor_math_test.cpp -o /tmp/grownerve-sensor-test && /tmp/grownerve-sensor-test`
+
+Sensor samples older than six seconds are published as stale, not good. The single DS18B20 is bound to the discovered ROM address at startup; a different probe requires a reboot and commissioning review. Boot identifiers incorporate hardware randomness. MQTT/TLS operations remain potentially blocking; external emergency protection is still required.
