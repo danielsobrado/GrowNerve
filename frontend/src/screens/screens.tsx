@@ -1,11 +1,13 @@
 import {
   AlertCircle, ArrowDownRight, ArrowUpRight, Check, CircleGauge, CloudOff, Download,
-  Droplets, FileJson, Gauge, Leaf, Lightbulb, Pause, Play, Plus, Power, RefreshCw,
+  Droplets, FileJson, Gauge, Leaf, Lightbulb, Plus, Power, RefreshCw,
   RotateCcw, Search, ShieldCheck, Thermometer, Upload, Waves, Wind,
 } from "lucide-react";
 import { lazy, Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AutomationRule, Device, EntityType, FarmData, GrowNerveArchive, RuntimeMode } from "../domain/model";
+import { DeviceControl } from "./DeviceControl";
+import type { RouteKey } from "../components/AppShell";
 import { SensorDiagnostics } from "./SensorDiagnostics";
 import { MAX_ARCHIVE_FILE_BYTES } from "../runtime/archive";
 import { usableMeasurement } from "../domain/diagnostics";
@@ -25,6 +27,7 @@ export interface ScreenActions {
   refreshSimulator: () => void;
   command: (channelId: string, value: number | boolean, reason: string) => void;
   select: (selection?: Selection) => void;
+  navigate: (route: RouteKey) => void;
   acknowledgeAlert: (alertId: string) => void;
   resolveAlert: (alertId: string) => void;
   addObservation: (notes: string, severity: "info" | "warning" | "critical", growId?: string) => void;
@@ -131,12 +134,18 @@ export function GrowCyclesScreen({ data, actions }: { data: FarmData; actions: S
 
 export function TwinScreen({ data, selection, actions, runtimeMode }: { data: FarmData; selection?: Selection; actions: ScreenActions; runtimeMode: RuntimeMode }) {
   const selectedName = selection ? entityName(data, selection.type, selection.id) : "Select an object";
+  const inspector = useRef<HTMLElement>(null);
+  const selectedDevice = selection?.type === "device" ? data.devices.find((entry) => entry.id === selection.id) : undefined;
+  const selectedPlant = selection?.type === "plant_position" ? data.plant_positions.find((entry) => entry.id === selection.id) : undefined;
+  const supportedActions = ["Inspect", "History", "Alerts", "Grow cycles"];
+  if (selectedDevice && data.channels.some((entry) => entry.device_id === selectedDevice.id && entry.kind === "command")) supportedActions.push("Set output", "Set state");
+  if (selectedPlant?.grow_cycle_id) supportedActions.push("Observe");
   const activeAlerts = selection ? data.alerts.filter((entry) => entry.entity_type === selection.type && entry.entity_id === selection.id && entry.status !== "resolved") : [];
   const [view, setView] = useState<TwinView>("farm");
   const tentEditor = useTentDesigner(layoutStorageKey(data.facilities[0]?.id));
   return <><PageHeader eyebrow="Operational digital twin" title="3D Twin" description="Select real domain entities in the pilot tent. HTML inspection and actions remain accessible outside the renderer." actions={<><Status tone={runtimeMode === "browser" ? "simulated" : "ok"}>{runtimeMode === "browser" ? "Simulated live state" : "Server live state"}</Status><Status tone={typeof navigator !== "undefined" && "gpu" in navigator ? "ok" : "neutral"}>{typeof navigator !== "undefined" && "gpu" in navigator ? "WebGPU available" : "Fallback renderer"}</Status></>} />
-    <div className="gn-twin-layout"><Card className="gn-twin-card"><Suspense fallback={<div className="gn-loading"><p>Opening digital twin…</p></div>}><DigitalTwin data={data} selection={selection} onSelect={actions.select} onAction={(action) => { if (action === "Set output" && selection?.type === "device") { const channel = data.channels.find((entry) => entry.entity_id === selection.id && entry.kind === "command"); if (channel) actions.command(channel.id, 55, "3D radial action"); } }} view={view} onViewChange={setView} tentEditor={tentEditor} /></Suspense></Card>
-      {view === "designer" ? <aside className="gn-inspector" aria-label="Layout object inspector"><TentObjectPanel editor={tentEditor} /></aside> : <aside className="gn-inspector"><div className="gn-inspector-head"><span>{selection?.type.replaceAll("_", " ") ?? "Entity inspector"}</span><h2>{selectedName}</h2>{selection && <code>{selection.id.slice(0, 18)}…</code>}</div>{!selection ? <div className="gn-inspector-empty"><CircleGauge /><p>Select the reservoir, light, fan, or a plant position to inspect the same durable entity used by 2D views.</p></div> : <><section><h3>Current status</h3><Status tone={activeAlerts.length ? "warning" : "ok"}>{activeAlerts.length ? `${activeAlerts.length} active alert` : "No active alerts"}</Status></section>{selection.type === "plant_position" && <section><h3>Available action</h3><div className="gn-action-stack"><button className="gn-button primary" onClick={() => actions.addObservation(`Visual inspection of ${selectedName}`, "info")}>Record observation</button></div></section>}{activeAlerts.map((alert) => <section className="gn-inspector-alert" key={alert.id}><Status tone="warning">{alert.severity}</Status><strong>{alert.title}</strong><p>{alert.detail}</p></section>)}</>}</aside>}
+    <div className="gn-twin-layout"><Card className="gn-twin-card"><Suspense fallback={<div className="gn-loading"><p>Opening digital twin…</p></div>}><DigitalTwin data={data} selection={selection} onSelect={actions.select} enabledActions={supportedActions} onAction={(action) => { if (action === "History") actions.navigate("history"); else if (action === "Alerts") actions.navigate("alerts"); else if (action === "Grow cycles") actions.navigate("grows"); else { inspector.current?.focus(); inspector.current?.scrollIntoView({ block: "nearest" }); } }} view={view} onViewChange={setView} tentEditor={tentEditor} /></Suspense></Card>
+      {view === "designer" ? <aside className="gn-inspector" aria-label="Layout object inspector"><TentObjectPanel editor={tentEditor} /></aside> : <aside ref={inspector} tabIndex={-1} className="gn-inspector"><div className="gn-inspector-head"><span>{selection?.type.replaceAll("_", " ") ?? "Entity inspector"}</span><h2>{selectedName}</h2>{selection && <code>{selection.id.slice(0, 18)}…</code>}</div>{!selection ? <div className="gn-inspector-empty"><CircleGauge /><p>Select the reservoir, light, fan, or a plant position to inspect the same durable entity used by 2D views.</p></div> : <><section><h3>Current status</h3><Status tone={activeAlerts.length ? "warning" : "ok"}>{activeAlerts.length ? `${activeAlerts.length} active alert` : "No active alerts"}</Status></section>{selectedDevice && <DeviceCard key={selectedDevice.id} device={selectedDevice} data={data} actions={actions} runtimeMode={runtimeMode} />}{selectedPlant?.grow_cycle_id && <section><h3>Available action</h3><div className="gn-action-stack"><button className="gn-button primary" onClick={() => actions.addObservation(`Visual inspection of ${selectedName}`, "info")}>Record observation</button></div></section>}{activeAlerts.map((alert) => <section className="gn-inspector-alert" key={alert.id}><Status tone="warning">{alert.severity}</Status><strong>{alert.title}</strong><p>{alert.detail}</p></section>)}</>}</aside>}
     </div></>;
 }
 
@@ -173,16 +182,16 @@ export function AutomationScreen({ data, actions, runtimeMode }: { data: FarmDat
 const integrationLabels = { zigbee2mqtt: "Zigbee", matter: "Matter", home_assistant: "Home Assistant" } as const;
 
 function DeviceCard({ device, data, actions, runtimeMode }: { device: Device; data: FarmData; actions: ScreenActions; runtimeMode: RuntimeMode }) {
-  const [output, setOutput] = useState(device.output_percent ?? 0);
-  const channel = data.channels.find((entry) => entry.device_id === device.id && entry.kind === "command");
+  const channels = data.channels.filter((entry) => entry.device_id === device.id && entry.kind === "command");
+  const channel = channels[0];
   const browser = runtimeMode === "browser";
   const integration = device.integration;
   const subtitle = integration
     ? [device.type.replaceAll("_", " "), integrationLabels[integration.provider], integration.model].filter(Boolean).join(" · ")
     : `${device.type.replaceAll("_", " ")} · ${device.firmware_version}`;
   return <Card title={device.name} subtitle={subtitle} action={<Status tone={device.online ? device.simulated ? "simulated" : "ok" : "critical"}>{device.online ? device.simulated ? "Simulated" : "Online" : "Offline"}</Status>}>
-    <div className="gn-device-health"><div><span>Heartbeat</span><strong>{formatRelative(device.last_heartbeat)}</strong></div>{integration ? <div><span>Source</span><strong title={integration.external_id}>{integrationLabels[integration.provider]}</strong></div> : <div><span>Config</span><strong>{device.active_config_version}</strong></div>}{integration && !channel ? <div><span>Channels</span><strong>{data.channels.filter((entry) => entry.device_id === device.id).length}</strong></div> : integration && channel?.value_type === "boolean" ? <div><span>State</span><strong>{device.state ? "On" : "Off"}</strong></div> : <div><span>Output</span><strong>{device.output_percent ?? 0}%</strong></div>}</div>
-    {channel && <div className="gn-device-control">{channel.value_type === "boolean" ? <><button className="gn-button" onClick={() => actions.command(channel.id, !device.state, browser ? "manual browser control" : "manual operator control")} disabled={!device.online || (browser && (!device.simulated || !!integration))}>{device.state ? <Pause size={15} /> : <Play size={15} />}{device.state ? "Turn off" : "Turn on"}</button></> : <><input aria-label={`${device.name} output`} type="range" min={channel.safe_minimum} max={channel.safe_maximum} value={output} onChange={(event) => setOutput(Number(event.target.value))} /><strong>{output}%</strong><button className="gn-button primary" onClick={() => actions.command(channel.id, output, browser ? "manual browser control" : "manual operator control")} disabled={!device.online || (browser && (!device.simulated || !!integration))}>Apply</button></>}</div>}
+    <div className="gn-device-health"><div><span>Heartbeat</span><strong>{formatRelative(device.last_heartbeat)}</strong></div>{integration ? <div><span>Source</span><strong title={integration.external_id}>{integrationLabels[integration.provider]}</strong></div> : <div><span>Config</span><strong>{device.active_config_version}</strong></div>}{integration && !channel ? <div><span>Channels</span><strong>{data.channels.filter((entry) => entry.device_id === device.id).length}</strong></div> : integration && channel?.value_type === "boolean" ? <div><span>State</span><strong>{device.state === undefined ? "Unknown" : device.state ? "On" : "Off"}</strong></div> : <div><span>Output</span><strong>{device.output_percent === undefined ? "Unknown" : `${device.output_percent}%`}</strong></div>}</div>
+    {channels.map((entry) => <DeviceControl key={entry.id} device={device} channel={entry} runtimeMode={runtimeMode} label={channels.length === 1 ? `${device.name} output` : `${device.name} ${entry.name} output`} onCommand={actions.command} />)}
     {browser && device.simulated && !integration && <button className="gn-text-button" onClick={() => actions.setDeviceOnline(device.id, !device.online)}>{device.online ? "Simulate offline fault" : "Reconnect simulator"}</button>}
   </Card>;
 }

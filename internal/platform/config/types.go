@@ -83,7 +83,7 @@ type Integrations struct {
 	// heartbeat while their upstream reports them available. It must be well
 	// inside runtime.device_offline_after.
 	LivenessInterval time.Duration `yaml:"liveness_interval"`
-	Zigbee2MQTT      Zigbee2MQTT    `yaml:"zigbee2mqtt"`
+	Zigbee2MQTT      Zigbee2MQTT   `yaml:"zigbee2mqtt"`
 	HomeAssistant    HomeAssistant `yaml:"home_assistant"`
 }
 

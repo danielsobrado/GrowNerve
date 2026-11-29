@@ -29,7 +29,7 @@ export function SensorDiagnostics({ data }: { data: FarmData }) {
         <div><span>Minimum / maximum</span><strong>{diagnostics.min === null ? "—" : `${diagnostics.min.toFixed(2)} / ${diagnostics.max?.toFixed(2)}`}</strong></div>
       </div>
       <div className="gn-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={chart}><CartesianGrid vertical={false} strokeDasharray="3 3" /><XAxis dataKey="time" hide /><YAxis domain={["auto", "auto"]} /><Tooltip /><Line dataKey="value" dot={false} connectNulls={false} stroke="#b66a12" /></LineChart></ResponsiveContainer></div>
-      <table className="gn-table"><thead><tr><th>Observed</th><th>Value</th><th>Quality</th></tr></thead><tbody>{diagnostics.recent.slice(-10).reverse().map((sample, index) => <tr key={sample.id ?? `${sample.observed_at}-${index}`}><td>{formatDateTime(sample.observed_at)}</td><td>{sample.quality === "good" ? formatTelemetryValue(sample.value, sample.unit) : "Unavailable"}</td><td>{sample.quality}</td></tr>)}</tbody></table>
+      <table className="gn-table"><thead><tr><th>Observed</th><th>Value</th><th>Quality</th></tr></thead><tbody>{diagnostics.recent.slice(-10).reverse().map((sample, index) => <tr key={sample.id ?? `${sample.observed_at}-${index}`}><td>{formatDateTime(sample.observed_at)}</td><td>{sample.quality === "good" && Number.isFinite(sample.value) && (!channel.unit || sample.unit === channel.unit) && Date.parse(sample.observed_at) <= now ? formatTelemetryValue(sample.value, sample.unit) : "Unavailable"}</td><td>{sample.quality}</td></tr>)}</tbody></table>
     </>}
   </Card>;
 }

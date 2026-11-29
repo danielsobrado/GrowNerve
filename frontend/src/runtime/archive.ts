@@ -20,7 +20,8 @@ const archiveEnvelope = z.object({
 function stableData(data: FarmData): FarmData {
   const result = emptyFarmData();
   for (const key of farmDataKeys) {
-    (result[key] as Array<{ id?: string }>).push(...[...(data[key] as Array<{ id?: string }>)].sort((left, right) => (left.id ?? "").localeCompare(right.id ?? "")));
+    const ordered = [...(data[key] as Array<{ id?: string }>)].sort((left, right) => (left.id ?? "").localeCompare(right.id ?? ""));
+    for (const record of ordered) (result[key] as Array<{ id?: string }>).push(record);
   }
   return result;
 }
@@ -70,6 +71,9 @@ function assertReferences(data: FarmData) {
   for (const reservoir of data.reservoirs) if (!zoneIds.has(reservoir.zone_id)) throw new Error(`Reservoir ${reservoir.id} references unknown zone`);
   for (const variety of data.varieties) if (!cropIds.has(variety.crop_id)) throw new Error(`Variety ${variety.id} references unknown crop`);
   for (const grow of data.grow_cycles) if (!facilityIds.has(grow.facility_id) || !cropIds.has(grow.crop_id) || !varietyIds.has(grow.variety_id) || !recipeVersionIds.has(grow.recipe_version_id)) throw new Error(`Grow cycle ${grow.id} has an unknown reference`);
+  for (const grow of data.grow_cycles) {
+    if (!Array.isArray(grow.zone_ids) || !Array.isArray(grow.reservoir_ids) || grow.zone_ids.some((id) => !zoneIds.has(id)) || grow.reservoir_ids.some((id) => !data.reservoirs.some((reservoir) => reservoir.id === id))) throw new Error(`Grow cycle ${grow.id} has invalid zone or reservoir references`);
+  }
   for (const recipe of data.recipes) if (!cropIds.has(recipe.crop_id)) throw new Error(`Recipe ${recipe.id} references unknown crop`);
   for (const version of data.recipe_versions) if (!recipeIds.has(version.recipe_id)) throw new Error(`Recipe version ${version.id} references unknown recipe`);
   for (const stage of data.recipe_stages) if (!recipeVersionIds.has(stage.recipe_version_id)) throw new Error(`Recipe stage ${stage.id} references unknown version`);

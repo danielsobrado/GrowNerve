@@ -68,6 +68,7 @@ export function App({ repository, runtimeMode = "browser" }: { repository: Appli
       }
     },
     select: (next) => { setSelection(next); if (next) setRoute("twin"); },
+    navigate: setRoute,
     acknowledgeAlert: (alertId) => { edit((next) => { const index = next.alerts.findIndex((entry) => entry.id === alertId); if (index >= 0) next.alerts[index] = acknowledgeAlert(next.alerts[index], "Local Operator", new Date().toISOString()); }); },
     resolveAlert: (alertId) => { edit((next) => { const index = next.alerts.findIndex((entry) => entry.id === alertId); if (index >= 0) next.alerts[index] = resolveAlert(next.alerts[index], new Date().toISOString()); }); },
     addObservation: (notes, severity, growId) => { if (!notes.trim()) return; edit((next) => { const position = !growId && selection?.type === "plant_position" ? next.plant_positions.find((entry) => entry.id === selection.id) : undefined, grow = next.grow_cycles.find((entry) => entry.id === (growId ?? position?.grow_cycle_id)); if (!grow) return; const now = new Date().toISOString(); next.observations.push({ id: crypto.randomUUID(), grow_cycle_id: grow.id, target_type: position ? "plant_position" : "grow_cycle", target_id: position?.id ?? grow.id, category: "general", severity, notes, observed_at: now, media_ids: [] }); next.events.push({ id: crypto.randomUUID(), type: "observation.recorded", occurred_at: now, actor: "Local Operator", entity_type: "grow_cycle", entity_id: grow.id, summary: notes }); }); },

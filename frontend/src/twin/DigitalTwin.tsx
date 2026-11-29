@@ -162,7 +162,7 @@ function ViewCamera({ view, farmPosition }: { view: string; farmPosition?: [numb
 
 export type TwinView = "farm" | "tower" | "equipment" | "systems" | "designer";
 
-export function DigitalTwin({ data, selection, onSelect, onAction, view, onViewChange: setView, tentEditor }: { data: FarmData; selection?: Selection; onSelect: (selection: Selection) => void; onAction: (action: string) => void; view: TwinView; onViewChange: (view: TwinView) => void; tentEditor: TentEditor }) {
+export function DigitalTwin({ data, selection, onSelect, onAction, enabledActions, view, onViewChange: setView, tentEditor }: { data: FarmData; selection?: Selection; onSelect: (selection: Selection) => void; onAction: (action: string) => void; enabledActions: string[]; view: TwinView; onViewChange: (view: TwinView) => void; tentEditor: TentEditor }) {
   const [climate, setClimate] = useState<ClimateConfig>({ category: "fan", variant: "clip", running: true, output: 60 });
   const [growOptions, setGrowOptions] = useState({ led: "panel", pot: "nursery", diameter: 30, height: 30, fill: 80, output: 70 });
   const [towerLevels, setTowerLevels] = useState(6);
@@ -238,7 +238,7 @@ export function DigitalTwin({ data, selection, onSelect, onAction, view, onViewC
     <div className="gn-scene-help">{help}</div>
     {view === "farm" && selectedBinding && selectedTooltip && <div className="gn-context-panel">
       <div className="gn-context-target"><span>Selected</span><strong>{selectedTooltip.title}</strong><small>{selectedTooltip.detail}</small></div>
-      <div className="gn-radial" role="toolbar" aria-label={`${selectedTooltip.title} actions`}>{actionsForProfile(selectedBinding.profile).slice(0, 5).map((action) => { const Icon = actionIcon(action); return <button key={action} title={action} aria-label={action} onClick={() => onAction(action)}><Icon size={15} strokeWidth={1.8} /><span>{action}</span></button>; })}</div>
+      <div className="gn-radial" role="toolbar" aria-label={`${selectedTooltip.title} actions`}>{actionsForProfile(selectedBinding.profile).slice(0, 5).map((action) => { const Icon = actionIcon(action); return <button key={action} title={enabledActions.includes(action) ? action : `${action} (not implemented)`} aria-label={action} disabled={!enabledActions.includes(action)} onClick={() => onAction(action)}><Icon size={15} strokeWidth={1.8} /><span>{action}</span></button>; })}</div>
     </div>}
     </div>
   </div>;
