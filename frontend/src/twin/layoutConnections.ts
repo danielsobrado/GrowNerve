@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { portsFor, type ComponentPort } from "./componentCatalog";
+import { localToWorld } from "./placement/geometry";
 import type { LayoutItem, TentLayout, Vec3 } from "./tentLayout";
 
 const endpoint = z.object({ itemId: z.string().min(1).max(128), portId: z.string().min(1).max(64) }).strict();
@@ -46,13 +47,7 @@ export function removeConnection(layout: TentLayout, id: string): TentLayout {
   return { ...layout, connections };
 }
 
-export function portPosition({ item, port }: ResolvedEndpoint): Vec3 {
-  const [x, y, z] = port.position.map((value, axis) => value * item.size[axis]);
-  const angle = item.rotation * Math.PI / 180;
-  return [item.position[0] + Math.cos(angle) * x + Math.sin(angle) * z,
-    item.position[1] + y,
-    item.position[2] - Math.sin(angle) * x + Math.cos(angle) * z];
-}
+export const portPosition = ({ item, port }: ResolvedEndpoint): Vec3 => localToWorld(item, port.position);
 
 export function connectionGeometry(layout: TentLayout) {
   return (layout.connections ?? []).flatMap((connection) => {

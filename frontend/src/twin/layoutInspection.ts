@@ -1,19 +1,22 @@
-import { displayName, footprint, type TentLayout, type LayoutItem } from "./tentLayout";
+import { boxesIntersect } from "./placement/geometry";
+import { displayName, type TentLayout, type LayoutItem } from "./tentLayout";
 
-const EPSILON = 1e-6;
+/** Whether `item` rests on `support`, directly or through other objects. */
+function carriedBy(item: LayoutItem, support: LayoutItem, items: LayoutItem[]): boolean {
+  if (!item.parentId) return false;
+  if (item.parentId === support.id) return true;
+  const parent = items.find((entry) => entry.id === item.parentId);
+  return Boolean(parent && carriedBy(parent, support, items));
+}
+
+/** Ignores contact that is intended: a support and its load, or neighbours plugged into the same object. */
+export function collides(a: LayoutItem, b: LayoutItem, items: LayoutItem[]): boolean {
+  if (a.id === b.id || (a.socket && b.socket && a.parentId === b.parentId) || !boxesIntersect(a, b)) return false;
+  return !carriedBy(a, b, items) && !carriedBy(b, a, items);
+}
+
 export function layoutOverlaps(layout: TentLayout): [LayoutItem, LayoutItem][] {
-  const pairs: [LayoutItem, LayoutItem][] = [];
-  for (let i = 0; i < layout.items.length; i++) {
-    const a = layout.items[i], as = footprint(a);
-    for (let j = i + 1; j < layout.items.length; j++) {
-      const b = layout.items[j], bs = footprint(b);
-      if (Math.abs(a.position[0] - b.position[0]) < (as[0] + bs[0]) / 2 - EPSILON &&
-          Math.abs(a.position[2] - b.position[2]) < (as[2] + bs[2]) / 2 - EPSILON &&
-          a.position[1] + as[1] > b.position[1] + EPSILON &&
-          b.position[1] + bs[1] > a.position[1] + EPSILON) pairs.push([a, b]);
-    }
-  }
-  return pairs;
+  return layout.items.flatMap((a, index) => layout.items.slice(index + 1).filter((b) => collides(a, b, layout.items)).map((b): [LayoutItem, LayoutItem] => [a, b]));
 }
 
 function csvCell(value: string | number): string {

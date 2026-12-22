@@ -49,7 +49,7 @@ function FixtureLight({ item, castShadow, shaft, shadowMapSize }: { item: Layout
 }
 
 /** Real light is limited to the first few fixtures because each one costs a full shading pass. */
-export function FixtureLights({ items, quality }: { items: LayoutItem[]; quality: TwinPerformanceProfile }) {
+export function FixtureLights({ items, quality, beams }: { items: LayoutItem[]; quality: TwinPerformanceProfile; beams: boolean }) {
   return <>{items.filter((item) => item.kind.startsWith("led_")).slice(0, FIXTURE.maxLights).map((item, index) =>
-    <FixtureLight key={item.id} item={item} castShadow={quality.shadows && index < FIXTURE.shadowLights} shaft={quality.name !== "low-power"} shadowMapSize={quality.shadowMapSize} />)}</>;
+    <FixtureLight key={item.id} item={item} castShadow={quality.shadows && index < FIXTURE.shadowLights} shaft={beams && quality.name !== "low-power"} shadowMapSize={quality.shadowMapSize} />)}</>;
 }

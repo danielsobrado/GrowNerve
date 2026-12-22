@@ -13,7 +13,10 @@ import { RefinedGeometry, type RefinedModel } from "./models/RefinedGeometry";
 import { HydroponicTower } from "./models/HydroponicTower";
 import { GrowOptions } from "./models/GrowOptions";
 import { ClimateSystems, type ClimateConfig } from "./models/ClimateSystems";
-import { TentDesignerControls, TentDesignerScene } from "./TentDesigner";
+import { DesignerControls } from "./designer/DesignerControls";
+import { EquipmentLibrary } from "./designer/EquipmentLibrary";
+import { ViewportHud } from "./designer/ViewportHud";
+import { TentDesignerScene } from "./TentDesigner";
 import type { TentEditor } from "./tentEditor";
 import { type TwinPerformanceProfile, useTwinPerformanceProfile } from "./performance";
 import { actionsForProfile, entityKey, sceneBindings } from "./sceneState";
@@ -21,6 +24,8 @@ import { latestMeasurementsByChannel, readingByKey } from "./telemetry";
 import { createTwinRenderer, type TwinBackend } from "./rendering/createTwinRenderer";
 import { PostEffects } from "./rendering/PostEffects";
 import { Stage } from "./rendering/Stage";
+import { useDisposable } from "./rendering/useDisposable";
+import { createHaloMaterial } from "./shaders/overlays";
 import { TwinHud } from "./TwinHud";
 import { formatLength, useLengthUnit } from "../lib/units";
 import "./twin-hud.css";
@@ -94,11 +99,19 @@ function tooltipFor(data: FarmData, latest: LatestMeasurements, binding: SceneEn
   return { title: binding.profile.replaceAll("_", " "), detail: "Click to inspect" };
 }
 
+/** Dashed band under the hovered or selected entity. */
+function SelectionHalo({ selected }: { selected: boolean }) {
+  const halo = useMemo(createHaloMaterial, []);
+  useDisposable(halo.material);
+  useEffect(() => { halo.tint.value.set(selected ? "#f2d15b" : "#9be07f"); }, [halo, selected]);
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.45, 0]} scale={0.78} material={halo.material} raycast={() => null}><ringGeometry args={[0.7, 1, 96]} /></mesh>;
+}
+
 function Selectable({ binding, selected, onSelect, title, detail, children }: { binding: SceneEntity; selected: boolean; onSelect: (selection: Selection) => void; title: string; detail: string; children: React.ReactNode }) {
   const [hovered, setHovered] = useState(false);
   return <group position={binding.position} scale={binding.scale} onClick={(event) => { event.stopPropagation(); onSelect({ type: binding.entity_type, id: binding.entity_id }); }} onPointerOver={(event) => { event.stopPropagation(); setHovered(true); document.body.style.cursor = "pointer"; }} onPointerOut={() => { setHovered(false); document.body.style.cursor = "default"; }}>
     {children}
-    {(hovered || selected) && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.45, 0]}><ringGeometry args={[0.65, 0.78, 40]} /><meshBasicMaterial color={selected ? "#f2d15b" : "#9be07f"} transparent opacity={0.9} /></mesh>}
+    {(hovered || selected) && <SelectionHalo selected={selected} />}
     {hovered && <Html position={[0, 0.9, 0]} center className="gn-twin-tooltip"><strong>{title}</strong><span>{detail}</span></Html>}
   </group>;
 }
@@ -153,6 +166,7 @@ export function DigitalTwin({ data, selection, onSelect, onAction, enabledAction
   const [renderer, setRenderer] = useState<"starting" | TwinBackend>("starting");
   const [cutaway, setCutaway] = useState(false);
   const quality = useTwinPerformanceProfile();
+  const [libraryOpen, setLibraryOpen] = useState(!quality.touchOptimized);
   const latest = useMemo(() => latestMeasurementsByChannel(data), [data]);
   const selectedBinding = selection && sceneBindings(data).find((entry) => entry.entity_type === selection.type && entry.entity_id === selection.id);
   const selectedTooltip = selectedBinding ? tooltipFor(data, latest, selectedBinding) : undefined;
@@ -185,7 +199,7 @@ export function DigitalTwin({ data, selection, onSelect, onAction, enabledAction
       {climate.category === 'fan' || (climate.category === 'humidifier' && climate.variant === 'ultrasonic') ? <><button aria-pressed={climate.running} onClick={() => setClimate({ ...climate, running: !climate.running })}>{climate.running ? 'Pause animation' : 'Start animation'}</button><label>Animation <select aria-label="Animation intensity" value={climate.output} onChange={(event) => setClimate({ ...climate, output: Number(event.target.value) })}>{[0, 30, 60, 100].map((value) => <option key={value} value={value}>{value}%</option>)}</select></label></> : null}
       <span>Model preview{climate.category === 'irrigation' ? ' · 2 irrigation zones' : ''}</span>
     </div>}
-    {view === "designer" && <TentDesignerControls editor={tentEditor} />}
+    {view === "designer" && <DesignerControls editor={tentEditor} libraryOpen={libraryOpen} onToggleLibrary={() => setLibraryOpen((open) => !open)} />}
     <div className="gn-twin-wrap">
     <Canvas shadows={quality.shadows} gl={createRenderer} camera={{ position: data.scene_layouts[0]?.camera_position ?? [7, 6, 8], fov: 42 }} dpr={quality.dpr}>
       <ViewCamera view={view} farmPosition={data.scene_layouts[0]?.camera_position} />
@@ -202,7 +216,8 @@ export function DigitalTwin({ data, selection, onSelect, onAction, enabledAction
     </Canvas>
     <div className="gn-renderer-badge"><span />{rendererLabel} · {quality.name}</div>
     {view === "farm" && <><button className="gn-cutaway-toggle" aria-pressed={cutaway} onClick={() => setCutaway((value) => !value)}><Eye size={14} />{cutaway ? "Close reservoir" : "Look inside reservoir"}</button><TwinHud data={data} /></>}
-    <div className="gn-scene-help">{help}</div>
+    {view === "designer" && <><ViewportHud editor={tentEditor} />{libraryOpen && <EquipmentLibrary editor={tentEditor} onClose={() => setLibraryOpen(false)} />}</>}
+    {view !== "designer" && <div className="gn-scene-help">{help}</div>}
     {view === "farm" && selectedBinding && selectedTooltip && <div className="gn-context-panel">
       <div className="gn-context-target"><span>Selected</span><strong>{selectedTooltip.title}</strong><small>{selectedTooltip.detail}</small></div>
       <div className="gn-radial" role="toolbar" aria-label={`${selectedTooltip.title} actions`}>{actionsForProfile(selectedBinding.profile).slice(0, 5).map((action) => { const Icon = actionIcon(action); return <button key={action} title={enabledActions.includes(action) ? action : `${action} (not implemented)`} aria-label={action} disabled={!enabledActions.includes(action)} onClick={() => onAction(action)}><Icon size={15} strokeWidth={1.8} /><span>{action}</span></button>; })}</div>

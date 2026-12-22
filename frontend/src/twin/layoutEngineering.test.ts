@@ -5,7 +5,7 @@ import { dailyLightIntegral, layoutEngineering } from "./layoutEngineering";
 
 describe("component catalog", () => {
   it("contains the existing built-in equipment", () => {
-    expect(catalog).toHaveLength(23);
+    expect(catalog).toHaveLength(41);
     expect(catalog.find((entry) => entry.kind === "led_panel")?.size).toEqual([.58, .1, .38]);
   });
   it("rejects duplicate kinds and invalid dimensions", () => {
@@ -20,7 +20,7 @@ describe("component catalog", () => {
     expect(() => validateComponentCatalog({ version: 1, components: [entry] })).toThrow(/Invalid numeric range/);
     const layout = addItem(initialTentLayout(), "pot_nursery", "a");
     expect(() => addItem(layout, "pot_nursery", "a")).toThrow(/identity/);
-    expect(() => updateItem(layout, { ...layout.items[0], rotation: 45 })).toThrow(/rotation/);
+    expect(() => updateItem(layout, { ...layout.items[0], rotation: 40 })).toThrow(/rotation/);
   });
 });
 

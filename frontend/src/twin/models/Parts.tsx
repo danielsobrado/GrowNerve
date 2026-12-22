@@ -1,6 +1,6 @@
 import { RoundedBox } from "@react-three/drei";
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
-import { CatmullRomCurve3, Object3D, TubeGeometry, Vector3, type InstancedMesh } from "three";
+import { CatmullRomCurve3, Object3D, TubeGeometry, Vector3, type InstancedMesh, type Material } from "three";
 import { CC0Material, type Surface } from "../materials/CC0Material";
 import { useDisposable } from "../rendering/useDisposable";
 
@@ -8,8 +8,8 @@ export type Vec3 = [number, number, number];
 export interface Instance { position: Vec3; scale: Vec3; rotation?: Vec3 }
 
 /** Repeated hardware uses a single draw call per material. */
-export function Batch({ items, color, metalness = 0, roughness = 0.6, emissive = "#000000", intensity = 0, sphere = false, shadows = false, surface }: {
-  items: Instance[]; color: string; metalness?: number; roughness?: number; emissive?: string; intensity?: number; sphere?: boolean; shadows?: boolean; surface?: Surface;
+export function Batch({ items, color, metalness = 0, roughness = 0.6, emissive = "#000000", intensity = 0, sphere = false, shadows = false, surface, material }: {
+  items: Instance[]; color: string; metalness?: number; roughness?: number; emissive?: string; intensity?: number; sphere?: boolean; shadows?: boolean; surface?: Surface; material?: Material;
 }) {
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -25,10 +25,10 @@ export function Batch({ items, color, metalness = 0, roughness = 0.6, emissive =
     ref.current.instanceMatrix.needsUpdate = true;
     ref.current.computeBoundingSphere();
   }, [items]);
-  return <instancedMesh ref={ref} args={[undefined, undefined, items.length]} castShadow={shadows} receiveShadow>
+  return <instancedMesh ref={ref} args={[undefined, material, items.length]} castShadow={shadows} receiveShadow>
     {sphere ? <sphereGeometry args={[1, 16, 12]} /> : <boxGeometry />}
-    {surface ? <CC0Material surface={surface} color={color} metalness={metalness} roughness={roughness} grain={0.2} />
-      : <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} emissive={emissive} emissiveIntensity={intensity} />}
+    {!material && (surface ? <CC0Material surface={surface} color={color} metalness={metalness} roughness={roughness} grain={0.2} />
+      : <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} emissive={emissive} emissiveIntensity={intensity} />)}
   </instancedMesh>;
 }
 

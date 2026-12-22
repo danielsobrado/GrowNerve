@@ -39,7 +39,7 @@ vignette_strength: 0.32
 # Grow-light fixtures in the designer
 fixture_max_lights: 4
 fixture_shadow_lights: 1
-fixture_intensity_per_watt: 0.075
+fixture_intensity_per_watt: 0.045
 fixture_max_intensity: 45
 fixture_beam_angle_deg: 66
 fixture_shaft_spread: 1.7

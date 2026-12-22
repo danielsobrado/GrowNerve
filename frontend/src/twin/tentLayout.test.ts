@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { PROCEDURAL_MODELS } from './models/proceduralRegistry';
 import { addItem, catalog, defaultProps, duplicateItem, removeItem, initialTentLayout, layoutSummary, parseLayoutFile, parseTentLayout, placeItem, resizeTent, serializeLayoutFile, specsFor, updateItem, type LayoutItem } from './tentLayout';
 
 const item: LayoutItem = { id: 'pot', kind: 'pot_nursery', size: [.6, .4, .3], position: [3, -2, -3], rotation: 90, props: defaultProps('pot_nursery') };
 describe('tent layout constraints', () => {
-  it('has exported Blender modules for every catalog variant', () => {
+  it('has a 3D model for every catalog kind', () => {
     const modules = new Set<string>();
     for (const file of ['grow-options', 'climate-systems', 'layout-sensors']) {
       const bytes = readFileSync(`public/models/blender/${file}.glb`);
       const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString());
       for (const node of json.nodes) if (node.extras?.equipmentModule) modules.add(node.extras.equipmentModule);
     }
-    for (const entry of catalog.filter((entry) => /^(pot_|led_|fan_|humidifier_|irrigation_|sensor_)/.test(entry.kind))) expect(modules.has(entry.kind), entry.kind).toBe(true);
+    for (const { kind } of catalog) expect(modules.has(kind) || kind in PROCEDURAL_MODELS, kind).toBe(true);
   });
   it('snaps rotated bounds inside walls and clamps to the floor', () => {
     const placed = placeItem(item, [1, 1, 1], .1);

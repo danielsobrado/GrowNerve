@@ -1,11 +1,22 @@
 import { validateConnections, type LayoutConnection } from "./layoutConnections";
-import { catalog, specsFor } from "./componentCatalog";
+import { catalog, definitionFor, socketAccepts, specsFor, type ComponentSocket, type Mount } from "./componentCatalog";
+import { DESIGNER } from "./designerConfig";
+import { boxesIntersect, footprint, localToWorld, rotateOffset } from "./placement/geometry";
 export { catalog, specsFor } from "./componentCatalog";
+export { footprint } from "./placement/geometry";
 
 export type Vec3 = [number, number, number];
 export type Environment = "tent" | "outdoor";
 export type PropValue = string | number;
-export interface LayoutItem { id: string; kind: string; size: Vec3; position: Vec3; rotation: number; props: Record<string, PropValue> }
+export interface LayoutItem {
+  id: string; kind: string; size: Vec3; position: Vec3; rotation: number; props: Record<string, PropValue>;
+  /** Exact placement: snapped to an object or typed with the grid off, so grid changes leave it alone. */
+  free?: boolean;
+  /** Object this one stands on or plugs into; it follows that object. */
+  parentId?: string;
+  /** Socket of the parent that holds it. */
+  socket?: string;
+}
 /** `tent` holds the bounds of the growing space: a tent's inside, or an outdoor plot's footprint and height limit. */
 export interface TentLayout { version: 2; name: string; environment: Environment; tent: Vec3; grid: number; items: LayoutItem[]; connections?: LayoutConnection[] }
 
@@ -41,20 +52,20 @@ export function normalizeProps(kind: string, props: Record<string, unknown> | un
 export const gridOptions = [.05, .1, .25, .5, 1];
 export const spaceLimits: Record<Environment, { min: number; max: number; maxHeight: number }> = { tent: { min: .5, max: 10, maxHeight: 10 }, outdoor: { min: .5, max: 30, maxHeight: 10 } };
 export const initialTentLayout = (): TentLayout => ({ version: 2, name: "My grow", environment: "tent", tent: [2.4, 2.6, 2.4], grid: .1, items: [] });
+const WALL_CLEARANCE = .02;
 const clean = (n: number) => Math.round(n * 1e6) / 1e6 || 0;
-export function footprint(item: Pick<LayoutItem, "size" | "rotation">): Vec3 {
-  return item.rotation % 180 === 0 ? [...item.size] : [item.size[2], item.size[1], item.size[0]];
-}
 export function fits(item: LayoutItem, tent: Vec3): boolean {
   return footprint(item).every((size, axis) => size <= tent[axis] - .04 + 1e-6);
 }
+export const isValidRotation = (rotation: number) => Number.isInteger(rotation / DESIGNER.rotationStep) && rotation >= 0 && rotation < 360;
+
+/** Keeps an object inside the space, on the grid unless it was placed exactly. */
 export function placeItem(item: LayoutItem, tent: Vec3, grid: number): LayoutItem {
   const size = footprint(item);
-  const min: Vec3 = [-tent[0] / 2 + size[0] / 2 + .02, .02, -tent[2] / 2 + size[2] / 2 + .02];
-  const max: Vec3 = [tent[0] / 2 - size[0] / 2 - .02, tent[1] - size[1] - .02, tent[2] / 2 - size[2] / 2 - .02];
-  // Height is measured from the floor. The 2 cm wall clearance does not raise floor items.
-  min[1] = 0;
+  const min: Vec3 = [-tent[0] / 2 + size[0] / 2 + WALL_CLEARANCE, 0, -tent[2] / 2 + size[2] / 2 + WALL_CLEARANCE];
+  const max: Vec3 = [tent[0] / 2 - size[0] / 2 - WALL_CLEARANCE, tent[1] - size[1] - WALL_CLEARANCE, tent[2] / 2 - size[2] / 2 - WALL_CLEARANCE];
   const position = item.position.map((value, axis) => {
+    if (item.free) return clean(min[axis] <= max[axis] ? Math.max(min[axis], Math.min(max[axis], value)) : (min[axis] + max[axis]) / 2);
     const low = Math.ceil((min[axis] - 1e-8) / grid) * grid;
     const high = Math.floor((max[axis] + 1e-8) / grid) * grid;
     return clean(low <= high ? Math.max(low, Math.min(high, Math.round(value / grid) * grid)) : (min[axis] + max[axis]) / 2);
@@ -66,27 +77,101 @@ export function resizeTent(layout: TentLayout, tent: Vec3, environment: Environm
   const where = environment === "tent" ? "Tent" : "Plot";
   if (![tent[0], tent[2]].every((v) => Number.isFinite(v) && v >= limits.min && v <= limits.max) || !(Number.isFinite(tent[1]) && tent[1] >= limits.min && tent[1] <= limits.maxHeight)) throw new Error(`${where} width and depth must be ${limits.min}–${limits.max} m and height ${limits.min}–${limits.maxHeight} m.`);
   if (layout.items.some((item) => !fits(item, tent))) throw new Error(`An object is too large for this ${where.toLowerCase()}. Resize or remove it first.`);
-  return { ...layout, environment, tent, items: layout.items.map((item) => placeItem(item, tent, layout.grid)) };
+  const roots = layout.items.filter((item) => !item.parentId);
+  const placed = { ...layout, environment, tent, items: layout.items.map((item) => item.parentId ? item : placeItem(item, tent, layout.grid)) };
+  return roots.reduce(carryChildren, placed);
 }
+
+// ---- Attachment -------------------------------------------------------------------------
+
+export function socketPosition(parent: LayoutItem, socket: ComponentSocket, item: Pick<LayoutItem, "kind" | "size">): Vec3 {
+  const [x, y, z] = localToWorld(parent, socket.position);
+  return [clean(x), clean(Math.max(0, y - (definitionFor(item.kind)?.seat ?? 0) * item.size[1])), clean(z)];
+}
+
+/** Sockets of `parent` that fit `kind` and hold nothing yet. */
+export function freeSockets(layout: TentLayout, parent: LayoutItem, kind: string, movingId?: string): ComponentSocket[] {
+  const taken = new Set(layout.items.filter((entry) => entry.parentId === parent.id && entry.id !== movingId).map((entry) => entry.socket));
+  return (definitionFor(parent.kind)?.sockets ?? []).filter((socket) => socketAccepts(socket, kind) && !taken.has(socket.id));
+}
+
+/** Every object carried by `id`, directly or through other objects. */
+export function descendantIds(items: LayoutItem[], id: string): Set<string> {
+  const found = new Set<string>();
+  const visit = (parentId: string) => { for (const entry of items) if (entry.parentId === parentId && !found.has(entry.id)) { found.add(entry.id); visit(entry.id); } };
+  visit(id);
+  return found;
+}
+
+function detached(item: LayoutItem): LayoutItem {
+  const result = { ...item };
+  delete result.parentId;
+  delete result.socket;
+  return result;
+}
+
+/** Carries children along after their parent changed from `before` to its current state. */
+function carryChildren(layout: TentLayout, before: LayoutItem): TentLayout {
+  const parent = layout.items.find((entry) => entry.id === before.id);
+  if (!parent) return layout;
+  let next = layout;
+  for (const child of layout.items.filter((entry) => entry.parentId === parent.id)) {
+    const socket = definitionFor(parent.kind)?.sockets.find((entry) => entry.id === child.socket);
+    const turned = (parent.rotation - before.rotation + 360) % 360;
+    const [offsetX, offsetZ] = rotateOffset(child.position[0] - before.position[0], child.position[2] - before.position[2], turned);
+    const level = (child.position[1] - before.position[1]) / before.size[1];
+    const position: Vec3 = socket ? socketPosition(parent, socket, child) : [parent.position[0] + offsetX, parent.position[1] + level * parent.size[1], parent.position[2] + offsetZ];
+    const moved = placeItem({ ...child, free: true, position, rotation: (child.rotation + turned) % 360 }, layout.tent, layout.grid);
+    next = carryChildren({ ...next, items: next.items.map((entry) => entry.id === child.id ? moved : entry) }, child);
+  }
+  return next;
+}
+
 export function updateItem(layout: TentLayout, item: LayoutItem): TentLayout {
-  if (!catalog.some((entry) => entry.kind === item.kind) || !layout.items.some((entry) => entry.id === item.id && entry.kind === item.kind) || ![0, 90, 180, 270].includes(item.rotation)) throw new Error("Invalid equipment identity or rotation.");
+  if (!catalog.some((entry) => entry.kind === item.kind) || !layout.items.some((entry) => entry.id === item.id && entry.kind === item.kind) || !isValidRotation(item.rotation)) throw new Error("Invalid equipment identity or rotation.");
   if (item.size.length !== 3 || item.position.length !== 3 || !item.size.every((v) => Number.isFinite(v) && v >= .01 && v <= spaceLimits.outdoor.max) || !item.position.every(Number.isFinite)) throw new Error("Enter finite dimensions of at least 1 cm.");
   if (!fits(item, layout.tent)) throw new Error("This object is too large for the space at this rotation.");
   const next = { ...item, props: normalizeProps(item.kind, item.props) };
-  return { ...layout, items: layout.items.map((existing) => existing.id === item.id ? placeItem(next, layout.tent, layout.grid) : existing) };
+  const before = layout.items.find((entry) => entry.id === item.id)!;
+  return carryChildren({ ...layout, items: layout.items.map((existing) => existing.id === item.id ? placeItem(next, layout.tent, layout.grid) : existing) }, before);
 }
-function overlapsAny(layout: TentLayout, placed: LayoutItem): boolean {
-  const a = footprint(placed);
-  return layout.items.some((other) => {
-    const b = footprint(other);
-    return Math.abs(placed.position[0] - other.position[0]) < (a[0] + b[0]) / 2 + .02 && Math.abs(placed.position[2] - other.position[2]) < (a[2] + b[2]) / 2 + .02 && placed.position[1] < other.position[1] + b[1] && placed.position[1] + a[1] > other.position[1];
-  });
+const PLACEMENT_GAP = .02;
+const overlapsAny = (layout: TentLayout, placed: LayoutItem): boolean => layout.items.some((other) => boxesIntersect(placed, other, PLACEMENT_GAP));
+
+/** Quarter turn that makes an object on each wall face into the space. */
+export const WALLS = [
+  { axis: 2, side: -1, rotation: 0 }, { axis: 0, side: -1, rotation: 90 }, { axis: 0, side: 1, rotation: 270 }, { axis: 2, side: 1, rotation: 180 },
+] as const;
+export type Wall = typeof WALLS[number];
+
+/** Presses an object flat against a wall, keeping its position along that wall. */
+export function againstWall(item: LayoutItem, wall: Wall, tent: Vec3): LayoutItem {
+  const turned = { ...item, rotation: wall.rotation, free: true };
+  const position = [...item.position] as Vec3;
+  position[wall.axis] = wall.side * (tent[wall.axis] / 2 - footprint(turned)[wall.axis] / 2 - WALL_CLEARANCE);
+  return { ...turned, position };
 }
-/** Finds a vacant snapped location without moving existing objects, scanning from a corner or nearest to `near`. */
+
+const defaultMount = (kind: string, environment: Environment): Mount => {
+  const mounts = definitionFor(kind)?.mounts ?? ["floor"];
+  return environment === "outdoor" && mounts[0] === "wall" ? mounts.find((mount) => mount !== "wall") ?? "floor" : mounts[0];
+};
+
+/** Finds a vacant location without moving existing objects, scanning from a corner or nearest to `near`. */
 function withFreeSpot(layout: TentLayout, item: LayoutItem, near?: Vec3): TentLayout {
   if (!item.id.trim() || layout.items.some((existing) => existing.id === item.id)) throw new Error("Duplicate or empty object identity.");
-  if (layout.items.length >= 100) throw new Error("This layout supports up to 100 objects.");
+  if (layout.items.length >= DESIGNER.maxItems) throw new Error(`This layout supports up to ${DESIGNER.maxItems} objects.`);
   if (!fits(item, layout.tent)) throw new Error("Enlarge the space before adding this object.");
+  if (defaultMount(item.kind, layout.environment) === "wall") {
+    for (const wall of WALLS) {
+      const along = layout.tent[wall.axis === 0 ? 2 : 0];
+      for (let offset = 0; offset <= along / 2; offset += layout.grid) for (const side of offset ? [-1, 1] : [1]) {
+        const position: Vec3 = [side * offset, item.position[1], side * offset];
+        const placed = placeItem(againstWall({ ...item, position }, wall, layout.tent), layout.tent, layout.grid);
+        if (!overlapsAny(layout, placed)) return { ...layout, items: [...layout.items, placed] };
+      }
+    }
+  }
   const candidates: Vec3[] = [];
   for (let z = -layout.tent[2] / 2; z <= layout.tent[2] / 2; z += layout.grid) {
     for (let x = -layout.tent[0] / 2; x <= layout.tent[0] / 2; x += layout.grid) candidates.push([x, item.position[1], z]);
@@ -98,18 +183,91 @@ function withFreeSpot(layout: TentLayout, item: LayoutItem, near?: Vec3): TentLa
   }
   throw new Error("No free grid space. Move existing objects or enlarge the space.");
 }
-export function addItem(layout: TentLayout, kind: string, id: string): TentLayout {
-  const entry = catalog.find((candidate) => candidate.kind === kind);
+/** An unplaced object with catalog size and defaults, at the height its default mount implies. */
+export function createItem(layout: TentLayout, kind: string, id: string): LayoutItem {
+  const entry = definitionFor(kind);
   if (!entry) throw new Error("Unknown equipment type.");
-  return withFreeSpot(layout, { id, kind, size: [...entry.size], position: [0, kind.startsWith('led_') ? layout.tent[1] - .2 : 0, 0], rotation: 0, props: defaultProps(kind) });
+  const mount = defaultMount(kind, layout.environment);
+  const top = layout.tent[1] - entry.size[1];
+  const height = mount === "ceiling" ? top - DESIGNER.ceilingClearance : mount === "wall" ? Math.min(DESIGNER.wallMountHeight, top) : 0;
+  return { id, kind, size: [...entry.size], position: [0, Math.max(0, height), 0], rotation: 0, props: defaultProps(kind) };
 }
+
+/** Plugs an object into the first free matching socket of `parent`, if there is one. */
+export function attachToSocket(layout: TentLayout, item: LayoutItem, parent: LayoutItem): LayoutItem | undefined {
+  const socket = freeSockets(layout, parent, item.kind, item.id)[0];
+  if (!socket) return undefined;
+  const seated = placeItem({ ...item, free: true, parentId: parent.id, socket: socket.id, rotation: parent.rotation, position: socketPosition(parent, socket, item) }, layout.tent, layout.grid);
+  return fits(seated, layout.tent) ? seated : undefined;
+}
+
+function append(layout: TentLayout, item: LayoutItem): TentLayout {
+  if (!item.id.trim() || layout.items.some((existing) => existing.id === item.id)) throw new Error("Duplicate or empty object identity.");
+  if (layout.items.length >= DESIGNER.maxItems) throw new Error(`This layout supports up to ${DESIGNER.maxItems} objects.`);
+  return { ...layout, items: [...layout.items, item] };
+}
+
+/** Adds an object to a free socket of `parentId` when it fits there, otherwise to free space. */
+export function addItem(layout: TentLayout, kind: string, id: string, parentId?: string): TentLayout {
+  const item = createItem(layout, kind, id);
+  const parent = layout.items.find((entry) => entry.id === parentId);
+  const seated = parent && attachToSocket(layout, item, parent);
+  return seated ? append(layout, seated) : withFreeSpot(layout, item);
+}
+
+/** Adds an object exactly where the pointer placed it. */
+export function insertItem(layout: TentLayout, item: LayoutItem): TentLayout {
+  if (!fits(item, layout.tent)) throw new Error("Enlarge the space before adding this object.");
+  return append(layout, placeItem({ ...item, props: normalizeProps(item.kind, item.props) }, layout.tent, layout.grid));
+}
+
+const copyOf = (source: LayoutItem, id: string): LayoutItem => ({ ...source, id, size: [...source.size], position: [...source.position], props: { ...source.props } });
+
 export function duplicateItem(layout: TentLayout, sourceId: string, id: string): TentLayout {
   const source = layout.items.find((entry) => entry.id === sourceId);
   if (!source) throw new Error("Select an object to duplicate.");
-  return withFreeSpot(layout, { ...source, id, size: [...source.size], position: [...source.position], props: { ...source.props } }, source.position);
+  const parent = layout.items.find((entry) => entry.id === source.parentId);
+  const seated = parent && source.socket ? attachToSocket(layout, copyOf(source, id), parent) : undefined;
+  if (seated) return append(layout, seated);
+  const copy = detached(copyOf(source, id));
+  // A copy that cannot share its original's support starts from the floor.
+  if (source.parentId) copy.position[1] = 0;
+  delete copy.free;
+  return withFreeSpot(layout, copy, source.position);
 }
+
+export interface RepeatPattern { columns: number; rows: number; gapX: number; gapZ: number }
+
+/** Lays out a grid of copies from the source outward. Fails as a whole if any copy would leave the space or collide. */
+export function repeatItem(layout: TentLayout, sourceId: string, pattern: RepeatPattern, nextId: () => string): TentLayout {
+  const source = layout.items.find((entry) => entry.id === sourceId);
+  if (!source) throw new Error("Select an object to repeat.");
+  const counts = [pattern.columns, pattern.rows], limit = DESIGNER.repeat.maxPerAxis;
+  if (counts.some((count) => !Number.isInteger(count) || count < 1 || count > limit)) throw new Error(`Use 1 to ${limit} copies per direction.`);
+  if (![pattern.gapX, pattern.gapZ].every((gap) => Number.isFinite(gap) && gap >= 0)) throw new Error("Gaps cannot be negative.");
+  const [width, , depth] = footprint(source);
+  // Grow away from the nearer wall so a source in any corner fills the space.
+  const directions = [source.position[0] > 0 ? -1 : 1, source.position[2] > 0 ? -1 : 1];
+  let next = layout;
+  for (let row = 0; row < pattern.rows; row++) for (let column = 0; column < pattern.columns; column++) {
+    if (!row && !column) continue;
+    const target: Vec3 = [source.position[0] + directions[0] * column * (width + pattern.gapX), source.position[1], source.position[2] + directions[1] * row * (depth + pattern.gapZ)];
+    const copy = { ...copyOf(source, nextId()), position: target, free: true };
+    delete copy.socket;
+    const placed = placeItem(copy, layout.tent, layout.grid);
+    if (placed.position.some((value, axis) => Math.abs(value - target[axis]) > 1e-6)) throw new Error("The pattern does not fit. Use fewer copies or a smaller gap.");
+    if (next.items.some((other) => other.id !== source.parentId && boxesIntersect(placed, other))) throw new Error("The pattern would overlap other objects.");
+    next = append(next, placed);
+  }
+  return next;
+}
+
+/** Removes an object. Anything it carried drops to the floor. */
 export function removeItem(layout: TentLayout, id: string): TentLayout {
-  return { ...layout, items: layout.items.filter((entry) => entry.id !== id), ...(layout.connections ? { connections: layout.connections.filter((link) => link.from.itemId !== id && link.to.itemId !== id) } : {}) };
+  const loads = layout.items.filter((entry) => entry.parentId === id);
+  const dropped = { ...layout, items: layout.items.filter((entry) => entry.id !== id).map((entry) => entry.parentId === id ? { ...detached(entry), position: [entry.position[0], 0, entry.position[2]] as Vec3 } : entry) };
+  const { items } = loads.reduce(carryChildren, dropped);
+  return { ...layout, items, ...(layout.connections ? { connections: layout.connections.filter((link) => link.from.itemId !== id && link.to.itemId !== id) } : {}) };
 }
 
 // ---- Persistence, export and import -----------------------------------------------------
@@ -125,18 +283,37 @@ export function validateLayout(input: unknown): TentLayout {
   if (!value || typeof value !== "object" || (value.version !== 1 && value.version !== 2)) throw new Error('Unsupported layout version');
   const environment: Environment = value.version === 1 ? "tent" : value.environment as Environment;
   if (environment !== "tent" && environment !== "outdoor") throw new Error('Invalid layout environment');
-  if (!vector(value.tent) || typeof value.grid !== "number" || !gridOptions.includes(value.grid) || !Array.isArray(value.items) || value.items.length > 100) throw new Error('Invalid saved layout');
+  if (!vector(value.tent) || typeof value.grid !== "number" || !gridOptions.includes(value.grid) || !Array.isArray(value.items) || value.items.length > DESIGNER.maxItems) throw new Error('Invalid saved layout');
   const name = value.version === 1 ? initialTentLayout().name : value.name;
   if (typeof name !== "string" || name.length > 80) throw new Error('Invalid layout name');
   const ids = new Set<string>();
   const items = value.items.map((item): LayoutItem => {
-    if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) || typeof item.kind !== "string" || !catalog.some((entry) => entry.kind === item.kind) || !vector(item.size) || item.size.some((n) => n < .01 || n > spaceLimits.outdoor.max) || !vector(item.position) || typeof item.rotation !== "number" || ![0, 90, 180, 270].includes(item.rotation)) throw new Error('Invalid saved object');
+    if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id) || typeof item.kind !== "string" || !catalog.some((entry) => entry.kind === item.kind) || !vector(item.size) || item.size.some((n) => n < .01 || n > spaceLimits.outdoor.max) || !vector(item.position) || typeof item.rotation !== "number" || !isValidRotation(item.rotation)) throw new Error('Invalid saved object');
     ids.add(item.id);
     if (item.props !== undefined && (typeof item.props !== "object" || Array.isArray(item.props) || item.props === null)) throw new Error('Invalid saved object');
-    return { id: item.id, kind: item.kind, size: item.size, position: item.position, rotation: item.rotation, props: normalizeProps(item.kind, item.props) };
+    if ((item.free !== undefined && typeof item.free !== "boolean") || [item.parentId, item.socket].some((value) => value !== undefined && typeof value !== "string")) throw new Error('Invalid saved object');
+    return {
+      id: item.id, kind: item.kind, size: item.size, position: item.position, rotation: item.rotation, props: normalizeProps(item.kind, item.props),
+      ...(item.free ? { free: true } : {}), ...(item.parentId ? { parentId: item.parentId } : {}), ...(item.parentId && item.socket ? { socket: item.socket } : {}),
+    };
   });
+  validateAttachments(items);
   const connections = value.connections === undefined ? undefined : validateConnections(value.connections, items);
   return resizeTent({ version: 2, name, environment, tent: value.tent, grid: value.grid, items, ...(connections ? { connections } : {}) }, value.tent, environment);
+}
+
+function validateAttachments(items: LayoutItem[]): void {
+  const occupied = new Set<string>();
+  for (const item of items) {
+    if (!item.parentId) continue;
+    const parent = items.find((entry) => entry.id === item.parentId);
+    if (!parent || parent.id === item.id || descendantIds(items, item.id).has(parent.id)) throw new Error("Invalid object attachment");
+    if (!item.socket) continue;
+    const socket = definitionFor(parent.kind)?.sockets.find((entry) => entry.id === item.socket);
+    const key = `${parent.id}/${item.socket}`;
+    if (!socket || !socketAccepts(socket, item.kind) || occupied.has(key)) throw new Error("Invalid object attachment");
+    occupied.add(key);
+  }
 }
 
 export const LAYOUT_FILE_FORMAT = "grownerve.layout";

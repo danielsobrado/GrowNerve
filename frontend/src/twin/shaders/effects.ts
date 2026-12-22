@@ -97,3 +97,12 @@ export function createAirflowMaterial() {
   material.opacityNode = smoothstep(0.18, 0.7, streak).mul(float(1).sub(uv().y).pow(1.3)).mul(smoothstep(0, 0.08, uv().y)).mul(speed.clamp(0.15, 1)).mul(0.5);
   return { material, speed };
 }
+
+/** Status LED with a slow breathing pulse, offset by position so neighbours do not blink in unison. */
+export function createStatusMaterial(tint = "#7dff9a") {
+  const material = new MeshStandardNodeMaterial({ roughness: 0.3 });
+  const beat = sin(time.mul(2.2).add(positionWorld.x.mul(5)).add(positionWorld.z.mul(7))).mul(0.5).add(0.5);
+  material.colorNode = color("#0b2413");
+  material.emissiveNode = color(tint).mul(beat.pow(2).mul(2.6).add(0.4));
+  return material;
+}

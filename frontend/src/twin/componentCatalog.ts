@@ -18,21 +18,43 @@ const port = z.object({
   capacity: z.number().int().min(1).max(32),
 }).strict();
 export type ComponentPort = z.infer<typeof port>;
+const mount = z.enum(["floor", "surface", "wall", "ceiling"]);
+export type Mount = z.infer<typeof mount>;
+const socket = z.object({
+  id: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  /** Component kinds or whole categories that fit. */
+  accepts: z.array(z.string().min(1)).min(1),
+  position: z.tuple([coordinate, z.number().finite().min(0).max(1), coordinate]),
+}).strict();
+export type ComponentSocket = z.infer<typeof socket>;
+const sensing = z.object({ shape: z.enum(["sphere", "cone", "beam"]), range: z.number().finite().positive().max(10) }).strict();
+export type ComponentSensing = z.infer<typeof sensing>;
 const component = z.object({
   kind: z.string().regex(/^[a-z][a-z0-9_]*$/),
   name: z.string().min(1),
   size: z.tuple([dimension, dimension, dimension]),
-  category: z.enum(["container", "lighting", "air", "climate", "irrigation", "sensor", "assembly", "plant", "controller"]),
+  category: z.enum(["container", "lighting", "air", "climate", "irrigation", "sensor", "assembly", "plant", "controller", "support"]),
+  /** Where it can be installed; the first entry is the default. */
+  mounts: z.array(mount).min(1).default(["floor", "surface"]),
+  /** Normalized heights of level tops that carry other objects. */
+  surfaces: z.array(z.number().finite().min(0).max(1)).max(8).default([]),
+  sockets: z.array(socket).max(32).default([]),
+  /** Fraction of its height that sinks into a socket. */
+  seat: z.number().finite().min(0).max(.95).default(0),
+  sensing: sensing.optional(),
   properties: z.array(property).min(1),
   ports: z.array(port).max(32).default([]),
 }).strict();
 const schema = z.object({ version: z.literal(1), components: z.array(component).min(1) }).strict();
+
+export type ComponentDefinition = z.infer<typeof component>;
 
 export function validateComponentCatalog(input: unknown) {
   const { components } = schema.parse(input);
   if (new Set(components.map((entry) => entry.kind)).size !== components.length) throw new Error("Duplicate component kind");
   for (const entry of components) {
     if (new Set(entry.ports.map((value) => value.id)).size !== entry.ports.length) throw new Error("Duplicate component port: " + entry.kind);
+    if (new Set(entry.sockets.map((value) => value.id)).size !== entry.sockets.length) throw new Error("Duplicate component socket: " + entry.kind);
     const keys = new Set<string>();
     for (const spec of entry.properties) {
       if (keys.has(spec.key)) throw new Error("Duplicate property: " + spec.key);
@@ -43,12 +65,16 @@ export function validateComponentCatalog(input: unknown) {
     }
     if (entry.properties[0].key !== "label" || entry.properties[0].type !== "text") throw new Error("Missing component name field: " + entry.kind);
   }
+  for (const target of components.flatMap((entry) => entry.sockets).flatMap((value) => value.accepts)) if (!components.some((other) => other.kind === target || other.category === target)) throw new Error("Unknown socket target: " + target);
   return components;
 }
 
 export const catalog = validateComponentCatalog(source);
 
 const byKind = new Map(catalog.map((entry) => [entry.kind, entry]));
+export const definitionFor = (kind: string): ComponentDefinition | undefined => byKind.get(kind);
 export const specsFor = (kind: string): PropSpec[] => byKind.get(kind)?.properties ?? [];
+
+export const socketAccepts = (socket: ComponentSocket, kind: string): boolean => socket.accepts.includes(kind) || socket.accepts.includes(byKind.get(kind)?.category ?? "");
 
 export const portsFor = (kind: string): ComponentPort[] => byKind.get(kind)?.ports ?? [];

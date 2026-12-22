@@ -1,7 +1,10 @@
-import { Box, Copy, Crosshair, Maximize2, Move, RotateCcw, RotateCw, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Box, Copy, Crosshair, Grid3x3, Maximize2, Move, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { fromMeters, lengthStep, toMeters, useLengthUnit } from "../lib/units";
-import type { TentEditor } from "./tentEditor";
-import { catalog, displayName, footprint, itemName, layoutSummary, spaceLimits, specsFor, updateItem, type LayoutItem, type PropSpec, type PropValue, type Vec3 } from "./tentLayout";
+import { DESIGNER } from "./designerConfig";
+import { parReading } from "./photometry";
+import type { Alignment, TentEditor } from "./tentEditor";
+import { catalog, descendantIds, displayName, footprint, freeSockets, itemName, layoutSummary, spaceLimits, specsFor, updateItem, type LayoutItem, type PropSpec, type PropValue, type Vec3 } from "./tentLayout";
 import { LayoutConnections } from "./LayoutConnections";
 import { LayoutFloorPlan } from "./LayoutFloorPlan";
 import { EngineeringCalculators } from "./EngineeringCalculators";
@@ -104,6 +107,43 @@ function LayoutOverview({ editor }: { editor: TentEditor }) {
   </>;
 }
 
+const ALIGNMENTS: [Alignment, string][] = [["left", "Left wall"], ["center-x", "Centre X"], ["right", "Right wall"], ["back", "Back wall"], ["center-z", "Centre Z"], ["front", "Front"]];
+
+/** A typed coordinate follows the grid while grid snapping is on, and leaves any socket. */
+function typedPosition(item: LayoutItem, axis: number, value: number, grid: boolean): LayoutItem {
+  const next = { ...item, position: changeVector(item.position, axis, value) };
+  delete next.socket;
+  if (grid && !item.parentId) delete next.free; else next.free = true;
+  return next;
+}
+
+/** What carries the object, and where else it could plug in. */
+function AttachmentSection({ editor, item }: { editor: TentEditor; item: LayoutItem }) {
+  const { items } = editor.layout;
+  const parent = items.find((entry) => entry.id === item.parentId);
+  const carried = descendantIds(items, item.id);
+  const hosts = items.filter((entry) => entry.id !== item.id && entry.id !== item.parentId && !carried.has(entry.id) && freeSockets(editor.layout, entry, item.kind, item.id).length > 0);
+  const reading = item.kind === "sensor_par" ? parReading(editor.layout, item) : undefined;
+  if (!parent && !hosts.length && !carried.size && !reading) return null;
+  return <section>
+    <h3>{reading ? "Reading and attachment" : "Attachment"}</h3>
+    {reading && <p className="gn-object-keys">{reading.absolute ? `About ${Math.round(reading.value)} µmol/m²/s of direct light here.` : `${Math.round(reading.value * 100)}% of the brightest spot at this height. Set photon efficacy on every fixture for a real value.`} Estimated from the layout, not measured.</p>}
+    {parent && <p className="gn-object-keys">{item.socket ? "Plugged into" : "Standing on"} {displayName(parent)}. It moves with that object. <button className="gn-object-link" onClick={editor.detach}>Detach to floor</button></p>}
+    {carried.size > 0 && <p className="gn-object-keys">Carries {carried.size} object{carried.size === 1 ? "" : "s"}.</p>}
+    {hosts.length > 0 && <div className="gn-object-fields"><label>Plug into<select aria-label="Plug into" value="" onChange={(event) => { if (event.target.value) editor.attach(event.target.value); }}><option value="">Choose</option>{hosts.map((entry) => <option key={entry.id} value={entry.id}>{displayName(entry)}</option>)}</select><span /></label></div>}
+  </section>;
+}
+
+function RepeatSection({ editor }: { editor: TentEditor }) {
+  const [columns, setColumns] = useState(2), [rows, setRows] = useState(1), [gap, setGap] = useState(DESIGNER.repeat.defaultGap);
+  const counter = (label: string, value: number, change: (value: number) => void) => <label>{label}<input aria-label={label} type="number" min={1} max={DESIGNER.repeat.maxPerAxis} value={value} onChange={(event) => change(Math.max(1, Math.min(DESIGNER.repeat.maxPerAxis, Math.round(event.target.valueAsNumber) || 1)))} /><span /></label>;
+  return <section>
+    <h3>Repeat</h3>
+    <div className="gn-object-fields">{counter("Repeat columns", columns, setColumns)}{counter("Repeat rows", rows, setRows)}<LengthInput label="Repeat gap" value={gap} min={0} max={5} onChange={setGap} /></div>
+    <button className="gn-button gn-repeat" disabled={columns * rows < 2} onClick={() => editor.repeat({ columns, rows, gapX: gap, gapZ: gap })}><Grid3x3 size={15} />Fill {columns} × {rows}</button>
+  </section>;
+}
+
 /** Inspector content for the tent layout view: everything about the selected layout object. */
 export function TentObjectPanel({ editor }: { editor: TentEditor }) {
   const unit = useLengthUnit();
@@ -127,8 +167,10 @@ export function TentObjectPanel({ editor }: { editor: TentEditor }) {
     </section>
     <section>
       <h3>Position</h3>
-      <div className="gn-object-fields">{['X position', 'Elevation', 'Z position'].map((label, axis) => <LengthInput key={label} label={label} value={item.position[axis]} min={axis === 1 ? 0 : -spaceLimits.outdoor.max / 2} max={axis === 1 ? spaceLimits.outdoor.maxHeight : spaceLimits.outdoor.max / 2} onChange={(value) => commit((current) => updateItem(current, { ...item, position: changeVector(item.position, axis, value) }))} />)}</div>
+      <div className="gn-object-fields">{['X position', 'Elevation', 'Z position'].map((label, axis) => <LengthInput key={label} label={label} value={item.position[axis]} min={axis === 1 ? 0 : -spaceLimits.outdoor.max / 2} max={axis === 1 ? spaceLimits.outdoor.maxHeight : spaceLimits.outdoor.max / 2} onChange={(value) => commit((current) => updateItem(current, typedPosition(item, axis, value, editor.snap.grid)))} />)}</div>
+      <div className="gn-object-modes is-compact" role="group" aria-label="Align in space">{ALIGNMENTS.map(([alignment, label]) => <button key={alignment} onClick={() => editor.align(alignment)}>{label}</button>)}</div>
     </section>
+    <AttachmentSection editor={editor} item={item} />
     <section>
       <h3>Size</h3>
       <div className="gn-object-fields">{['Width', 'Height', 'Depth'].map((label, axis) => <LengthInput key={label} label={`Object ${label.toLowerCase()}`} value={item.size[axis]} max={spaceLimits.outdoor.max} onChange={(value) => commit((current) => updateItem(current, { ...item, size: changeVector(item.size, axis, value) }))} />)}</div>
@@ -137,17 +179,19 @@ export function TentObjectPanel({ editor }: { editor: TentEditor }) {
     <section>
       <h3>Rotation · {item.rotation}°</h3>
       <div className="gn-object-modes">
-        <button onClick={() => editor.rotate(-90)} aria-label="Rotate -90°"><RotateCcw size={15} />−90°</button>
+        <button onClick={() => editor.rotate(-DESIGNER.rotationStep)} aria-label={`Rotate -${DESIGNER.rotationStep}°`}><RotateCcw size={15} />−{DESIGNER.rotationStep}°</button>
+        <button onClick={() => editor.rotate(DESIGNER.rotationStep)} aria-label={`Rotate ${DESIGNER.rotationStep}°`}><RotateCw size={15} />{DESIGNER.rotationStep}°</button>
         <button onClick={() => editor.rotate(90)}><RotateCw size={15} />Rotate 90°</button>
       </div>
     </section>
+    <RepeatSection editor={editor} />
     <section>
       <h3>Object</h3>
       <div className="gn-object-actions">
         <button className="gn-button" onClick={editor.duplicate}><Copy size={15} />Duplicate object</button>
         <button className="gn-button danger" onClick={editor.remove}><Trash2 size={15} />Remove object</button>
       </div>
-      <p className="gn-object-keys">Shortcuts: G move · S resize · R rotate · Ctrl+D duplicate · Del remove · Esc deselect</p>
+      <p className="gn-object-keys">Shortcuts: arrows nudge (Alt for 1 cm) · Page Up/Down raise or lower · G move · S resize · R rotate (Shift for 15°) · Ctrl+D duplicate · Ctrl+Z undo · Del remove · Esc deselect</p>
     </section>
   </div>;
 }

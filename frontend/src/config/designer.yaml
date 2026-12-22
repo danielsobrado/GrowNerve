@@ -1,0 +1,26 @@
+# Tent designer behaviour. Lengths are metres, angles are degrees.
+rotation_step: 15
+quarter_turn: 90
+snap_tolerance: 0.045
+socket_radius: 0.16
+wall_mount_height: 1.2
+ceiling_clearance: 0.1
+max_items: 100
+history_limit: 50
+
+# Keyboard nudging: one grid step, or this distance with Alt held
+fine_nudge: 0.01
+
+# Repeat tool
+repeat_max_per_axis: 10
+repeat_default_gap: 0.1
+
+# Light map
+light_map_cells: 40
+light_map_height: 0.3
+light_source_samples: 4
+light_map_refresh_ms: 120
+
+# Overlays
+airflow_reach_per_m3h: 0.006
+airflow_max_reach: 2.4

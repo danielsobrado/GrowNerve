@@ -15,7 +15,11 @@ test('resizes a tent and objects, snaps placement, undoes and restores saved lay
     await expect(page.locator('canvas')).toHaveAttribute('data-tent-layout', /"version":2/, { timeout: 60_000 });
   };
   await openTwin();
-  await page.getByRole('button', { name: 'Add to tent' }).click();
+  const library = page.getByRole('complementary', { name: 'Equipment library' });
+  const openLibrary = async () => { if (!(await library.isVisible())) await page.getByRole('button', { name: 'Equipment', exact: true }).click(); };
+  const closeLibrary = async () => { if (await library.isVisible()) await page.getByRole('button', { name: 'Close equipment library' }).click(); };
+  const add = async (name: string) => { await openLibrary(); await library.getByRole('button', { name: `Add ${name}`, exact: true }).click(); await closeLibrary(); };
+  await add('Nursery pot');
   const edit = async (label: string, value: string) => { await page.getByLabel(label, { exact: true }).fill(value); await page.getByLabel(label, { exact: true }).press('Enter'); };
   await edit('Object width', '45');
   await edit('Object height', '40');
@@ -48,10 +52,8 @@ test('resizes a tent and objects, snaps placement, undoes and restores saved lay
   await expect(page.locator('canvas')).toHaveAttribute('data-tent-layout', /"tent":\[3,2.6,2\]/);
   await page.getByLabel('Snap grid').selectOption('0.25');
   await expect(page.getByLabel('X position', { exact: true })).toHaveValue('50');
-  await page.getByLabel('Add equipment type').selectOption('fan_clip');
-  await page.getByRole('button', { name: 'Add to tent' }).click();
-  await page.getByLabel('Add equipment type').selectOption('sensor_ph');
-  await page.getByRole('button', { name: 'Add to tent' }).click();
+  await add('Clip fan');
+  await add('pH probe');
   await page.getByRole('button', { name: 'Place on grid' }).click();
   const canvas = page.locator('canvas');
   const rect = await canvas.boundingBox();
@@ -64,5 +66,56 @@ test('resizes a tent and objects, snaps placement, undoes and restores saved lay
   await page.reload();
   await openTwin();
   await expect(page.locator('canvas')).toHaveAttribute('data-tent-layout', saved!);
+  expect(errors).toEqual([]);
+});
+
+test('places from the library, plugs plants into a reservoir and carries them along', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Pointer hover placement needs a mouse.');
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // Tall enough to keep the whole floor on screen without scrolling between pointer moves.
+  await page.setViewportSize({ width: 1500, height: 1250 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Load pilot example' }).click();
+  await page.locator('.gn-sidebar').getByRole('button', { name: '3D Twin', exact: true }).click();
+  await page.getByRole('button', { name: 'Tent layout', exact: true }).click();
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-tent-layout', /"version":2/, { timeout: 60_000 });
+  type Item = { id: string; kind: string; position: number[]; parentId?: string; socket?: string };
+  const items = async (): Promise<Item[]> => JSON.parse((await canvas.getAttribute('data-tent-layout'))!).items;
+  const box = (await canvas.boundingBox())!;
+  const camera = new PerspectiveCamera(42, box.width / box.height, .1, 1000);
+  camera.position.set(4, 3.5, 5); camera.lookAt(0, 1.3, 0); camera.updateMatrixWorld();
+  const screen = (x: number, y: number, z: number) => { const point = new Vector3(x, y, z).project(camera); return [box.x + (point.x + 1) * box.width / 2, box.y + (1 - point.y) * box.height / 2] as const; };
+
+  await page.getByRole('button', { name: 'Place DWC reservoir', exact: true }).click();
+  await page.mouse.move(...screen(.4, 0, .4), { steps: 4 });
+  await page.mouse.click(...screen(.4, 0, .4));
+  await expect.poll(async () => (await items()).map((item) => item.kind)).toEqual(['reservoir']);
+  const tank = (await items())[0];
+  expect(tank.position[0]).toBeCloseTo(.4, 1);
+
+  // With the reservoir selected, the library's plus button fills its net cups.
+  await page.getByRole('button', { name: 'Add Lettuce plant', exact: true }).click();
+  await expect.poll(async () => (await items())[1]?.socket).toBe('cup_1');
+  const before = (await items())[1];
+  expect(before.parentId).toBe(tank.id);
+
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...screen(tank.position[0] + .2, .2, tank.position[2] + .32));
+  await page.mouse.down();
+  await page.mouse.move(...screen(tank.position[0] - .3, .2, tank.position[2] + .32), { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(async () => (await items())[0].position[0]).toBeLessThan(tank.position[0] - .1);
+  const after = await items();
+  expect(after[1].position[0] - after[0].position[0]).toBeCloseTo(before.position[0] - tank.position[0], 3);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await items())[0].position[0]).toBeCloseTo(tank.position[0], 3);
+  for (const overlay of ['Light map', 'Airflow', 'Sensor coverage', 'Labels']) await page.getByRole('button', { name: overlay, exact: true }).click();
+  await page.getByLabel('Start from a template').selectOption('tomato_pots');
+  await expect.poll(async () => (await items()).length, { timeout: 60_000 }).toBeGreaterThan(10);
+  await page.screenshot({ path: testInfo.outputPath('designer-template.png'), timeout: 60_000 });
   expect(errors).toEqual([]);
 });

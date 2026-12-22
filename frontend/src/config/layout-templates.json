@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "lettuce_dwc",
+      "name": "Lettuce DWC tent",
+      "description": "3 × 3 ft deep water culture with four heads and full water monitoring",
+      "environment": "tent",
+      "tent": [0.92, 1.8, 0.92],
+      "items": [
+        { "key": "tank", "kind": "reservoir", "position": [0, 0, 0] },
+        { "kind": "plant", "in": "tank" }, { "kind": "plant", "in": "tank" }, { "kind": "plant", "in": "tank" }, { "kind": "plant", "in": "tank" },
+        { "kind": "sensor_ph", "in": "tank" }, { "kind": "sensor_ec", "in": "tank" }, { "kind": "sensor_temp", "in": "tank" }, { "kind": "sensor_level", "in": "tank" },
+        { "kind": "led_panel", "position": [0, 1.4, 0], "props": { "output": 60, "efficacy": 2.7 } },
+        { "kind": "sensor_air", "position": [0, 1.0, -0.39] },
+        { "kind": "sensor_leak", "position": [0.38, 0, 0.38] }
+      ]
+    },
+    {
+      "id": "tomato_pots",
+      "name": "Tomato pots",
+      "description": "Four fruiting vines in fabric pots with drip feed, dosing and carbon-filtered exhaust",
+      "environment": "tent",
+      "tent": [1.5, 2.2, 1.5],
+      "items": [
+        { "key": "pot_a", "kind": "pot_fabric", "position": [-0.35, 0, -0.35], "props": { "medium": "coco", "fill": 90 } },
+        { "key": "pot_b", "kind": "pot_fabric", "position": [0.35, 0, -0.35], "props": { "medium": "coco", "fill": 90 } },
+        { "key": "pot_c", "kind": "pot_fabric", "position": [-0.35, 0, 0.18], "props": { "medium": "coco", "fill": 90 } },
+        { "key": "pot_d", "kind": "pot_fabric", "position": [0.35, 0, 0.18], "props": { "medium": "coco", "fill": 90 } },
+        { "kind": "plant_tomato", "in": "pot_a", "props": { "stage": "harvest" } }, { "kind": "plant_tomato", "in": "pot_b" },
+        { "kind": "plant_tomato", "in": "pot_c" }, { "kind": "plant_tomato", "in": "pot_d", "props": { "stage": "harvest" } },
+        { "kind": "sensor_soil", "in": "pot_c" }, { "kind": "sensor_soil", "in": "pot_d" },
+        { "kind": "led_multi_bar", "position": [0, 1.85, 0], "props": { "watts": 480, "output": 80, "spectrum": "bloom", "efficacy": 2.8 } },
+        { "kind": "carbon_filter", "position": [-0.55, 1.75, -0.4] },
+        { "kind": "fan_tower", "position": [0.6, 0, 0.6], "rotation": 180 },
+        { "kind": "dosing_pump", "position": [0, 1.5, -0.66] },
+        { "kind": "sensor_co2", "position": [0.4, 1.4, -0.71] },
+        { "kind": "sensor_camera", "position": [-0.67, 1.5, 0.4], "rotation": 90 }
+      ]
+    },
+    {
+      "id": "vertical_rack",
+      "name": "Vertical herb rack",
+      "description": "Seedlings, NFT channels and basil on one rack with a light over each shelf",
+      "environment": "tent",
+      "tent": [1.5, 2.2, 1.2],
+      "items": [
+        { "key": "rack", "kind": "shelf_rack", "position": [0, 0, -0.2], "size": [1.3, 1.8, 0.45] },
+        { "kind": "seedling_tray", "on": "rack", "position": [-0.3, 0.162, -0.2] }, { "kind": "seedling_tray", "on": "rack", "position": [0.3, 0.162, -0.2] },
+        { "key": "channel", "kind": "nft_channel", "on": "rack", "position": [0, 0.702, -0.2] },
+        { "kind": "plant_basil", "in": "channel", "size": [0.18, 0.24, 0.18] }, { "kind": "plant_basil", "in": "channel", "size": [0.18, 0.24, 0.18] },
+        { "kind": "plant_basil", "in": "channel", "size": [0.18, 0.24, 0.18] }, { "kind": "plant_basil", "in": "channel", "size": [0.18, 0.24, 0.18] },
+        { "kind": "plant_basil", "in": "channel", "size": [0.18, 0.24, 0.18] }, { "kind": "plant_basil", "in": "channel", "size": [0.18, 0.24, 0.18] },
+        { "key": "pot", "kind": "pot_ceramic", "on": "rack", "position": [-0.4, 1.242, -0.2], "size": [0.2, 0.18, 0.2] }, { "kind": "plant_strawberry", "in": "pot", "size": [0.3, 0.2, 0.3] },
+        { "key": "pot_2", "kind": "pot_ceramic", "on": "rack", "position": [0.4, 1.242, -0.2], "size": [0.2, 0.18, 0.2] }, { "kind": "plant_strawberry", "in": "pot_2", "size": [0.3, 0.2, 0.3], "props": { "stage": "harvest" } },
+        { "kind": "led_bar", "on": "rack", "position": [0, 0.58, -0.2], "size": [1.1, 0.06, 0.07], "props": { "watts": 60, "output": 70, "spectrum": "veg", "efficacy": 2.6 } },
+        { "kind": "led_bar", "on": "rack", "position": [0, 1.13, -0.2], "size": [1.1, 0.06, 0.07], "props": { "watts": 60, "output": 90, "efficacy": 2.6 } },
+        { "kind": "led_bar", "on": "rack", "position": [0, 1.68, -0.2], "size": [1.1, 0.06, 0.07], "props": { "watts": 60, "output": 100, "spectrum": "bloom", "efficacy": 2.6 } },
+        { "kind": "fan_clip", "position": [-0.5, 0, 0.35], "rotation": 135 }, { "kind": "controller", "position": [0.69, 1.2, 0.2], "rotation": 270 }
+      ]
+    },
+    {
+      "id": "outdoor_bench",
+      "name": "Outdoor bench garden",
+      "description": "Two benches of potted strawberries and basil with a hydroponic tower",
+      "environment": "outdoor",
+      "tent": [4, 3, 3],
+      "items": [
+        { "key": "left", "kind": "grow_table", "position": [-1, 0, -0.6] }, { "key": "right", "kind": "grow_table", "position": [-1, 0, 0.6] },
+        { "key": "p1", "kind": "pot_ceramic", "on": "left", "position": [-1.4, 0.7, -0.6] }, { "key": "p2", "kind": "pot_ceramic", "on": "left", "position": [-1, 0.7, -0.6] }, { "key": "p3", "kind": "pot_ceramic", "on": "left", "position": [-0.6, 0.7, -0.6] },
+        { "key": "p4", "kind": "pot_nursery", "on": "right", "position": [-1.4, 0.7, 0.6] }, { "key": "p5", "kind": "pot_nursery", "on": "right", "position": [-1, 0.7, 0.6] }, { "key": "p6", "kind": "pot_nursery", "on": "right", "position": [-0.6, 0.7, 0.6] },
+        { "kind": "plant_strawberry", "in": "p1", "props": { "stage": "harvest" } }, { "kind": "plant_strawberry", "in": "p2" }, { "kind": "plant_strawberry", "in": "p3", "props": { "stage": "harvest" } },
+        { "kind": "plant_basil", "in": "p4" }, { "kind": "plant_basil", "in": "p5" }, { "kind": "plant_basil", "in": "p6" },
+        { "kind": "sensor_soil", "in": "p5" },
+        { "kind": "tower", "position": [0.9, 0, 0], "size": [0.7, 1.7, 0.63], "props": { "levels": 4 } },
+        { "kind": "irrigation_drip", "position": [0.9, 0, 1] }
+      ]
+    }
+  ]
+}
