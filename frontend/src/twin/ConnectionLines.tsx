@@ -1,7 +1,8 @@
-import { useMemo, useEffect } from "react";
+import { useMemo } from "react";
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import { connectionGeometry } from "./layoutConnections";
 import type { TentLayout } from "./tentLayout";
+import { useDisposable } from "./rendering/useDisposable";
 
 const COLORS = { water: "#42a5f5", air: "#b6e6ec", data: "#f5c451" };
 
@@ -15,6 +16,6 @@ export function ConnectionLines({ layout }: { layout: TentLayout }) {
       return { medium, geometry };
     });
   }, [layout]);
-  useEffect(() => () => geometry.forEach((entry) => entry.geometry.dispose()), [geometry]);
+  useDisposable(...geometry.map((entry) => entry.geometry));
   return <>{geometry.map(({ medium, geometry }) => <lineSegments key={medium} geometry={geometry} raycast={() => null}><lineBasicMaterial color={COLORS[medium]} depthTest={false} transparent opacity={.8} /></lineSegments>)}</>;
 }

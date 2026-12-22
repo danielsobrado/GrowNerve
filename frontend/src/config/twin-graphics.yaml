@@ -1,0 +1,37 @@
+# Look of the 3D twin. Colours are sRGB hex, lengths are metres.
+exposure: 1.0
+
+# Studio backdrop shared by every view
+backdrop_horizon: "#2c3531"
+backdrop_zenith: "#070b09"
+floor_color: "#3d423f"
+floor_fade_start: 3
+floor_fade_end: 13
+
+# Lighting rig
+environment_intensity: 0.55
+key_color: "#fff3e0"
+key_intensity: 2.6
+fill_color: "#cfe2ee"
+fill_intensity: 0.55
+rim_color: "#e2f1ff"
+rim_intensity: 0.7
+sky_color: "#e8f1ea"
+ground_color: "#2b2e2c"
+hemisphere_intensity: 0.45
+shadow_softness: 5
+outdoor_key_intensity: 3.4
+outdoor_key_color: "#ffe9c4"
+outdoor_sky_color: "#a9cdf2"
+outdoor_ground_color: "#3c4a2b"
+outdoor_hemisphere_intensity: 0.9
+
+# Post-processing
+ao_radius: 0.22
+ao_strength: 0.85
+ao_fade_start: 9
+ao_fade_end: 15
+bloom_strength: 0.28
+bloom_radius: 0.55
+bloom_threshold: 1.05
+vignette_strength: 0.32

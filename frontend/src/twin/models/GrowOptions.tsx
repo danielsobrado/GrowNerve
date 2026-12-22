@@ -2,6 +2,7 @@ import { useGLTF } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { Mesh, MeshStandardMaterial, Object3D } from "three";
+import { useDisposable } from "../rendering/useDisposable";
 
 export interface GrowOptionsConfig { led: string; pot: string; diameter: number; height: number; fill: number; output: number }
 
@@ -29,7 +30,7 @@ export function GrowOptions({ led, pot, diameter, height, fill, output }: GrowOp
     };
     return { light: copy(`led_${led}`), pot: copy(`pot_${pot}`), soil: copy("soil"), owned };
   }, [scene, led, pot]);
-  useEffect(() => () => models.owned.forEach((material) => material.dispose()), [models]);
+  useDisposable(useMemo(() => ({ dispose: () => models.owned.forEach((material) => material.dispose()) }), [models]));
   useEffect(() => { models.owned.forEach((material) => { material.emissiveIntensity = output / 100 * 2; }); }, [models, output]);
   useEffect(() => {
     canvas.dataset.growOptions = JSON.stringify({ led, pot, diameter, height, fill, output });

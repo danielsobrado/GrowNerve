@@ -1,4 +1,4 @@
-import { useGLTF, TransformControls, OrbitControls, Environment, Html } from "@react-three/drei";
+import { useGLTF, TransformControls, OrbitControls, Html } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Copy, Crosshair, Download, Maximize2, Move, RotateCw, Trash2, Upload, X, type LucideIcon } from "lucide-react";
@@ -8,10 +8,12 @@ import { HydroponicTower } from "./models/HydroponicTower";
 import type { TwinPerformanceProfile } from "./performance";
 import { catalog, displayName, footprint, gridOptions, itemName, placeItem, resizeTent, spaceLimits, updateItem, type Environment as SpaceEnvironment, type LayoutItem, type Vec3 } from "./tentLayout";
 import type { TentEditor } from "./tentEditor";
+import { Stage } from "./rendering/Stage";
 import { ConnectionLines } from "./ConnectionLines";
 import { LengthInput } from "./TentObjectPanel";
 import { formatLength, fromMeters, useLengthUnit } from "../lib/units";
 import "./tent-designer.css";
+import { useDisposable } from "./rendering/useDisposable";
 
 type Editor = TentEditor;
 
@@ -190,11 +192,8 @@ function OutdoorPlot({ width, height, depth }: { width: number; height: number; 
     geometry.setAttribute('position', new Float32BufferAttribute([-w, y, -d, w, y, -d, w, y, -d, w, y, d, w, y, d, -w, y, d, -w, y, d, -w, y, -d], 3));
     return geometry;
   }, [width, depth]);
-  useEffect(() => () => outline.dispose(), [outline]);
-  const ground = Math.max(width, depth) * 3 + 6;
+  useDisposable(outline);
   return <>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.002, 0]} receiveShadow><planeGeometry args={[ground, ground]} /><meshStandardMaterial color="#27331f" roughness={1} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .001, 0]} receiveShadow><planeGeometry args={[width, depth]} /><meshStandardMaterial color="#3b2f22" roughness={1} /></mesh>
     <lineSegments geometry={outline}><lineBasicMaterial color="#f2d15b" transparent opacity={.7} /></lineSegments>
     {/* Faint posts mark the height limit at the corners. */}
     {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => <mesh key={`${x}${z}`} position={[x * width / 2, height / 2, z * depth / 2]}><boxGeometry args={[.02, height, .02]} /><meshBasicMaterial color="#f2d15b" transparent opacity={.18} depthWrite={false} /></mesh>)}
@@ -208,7 +207,7 @@ function SnapGrid({ width, depth, step }: { width: number; depth: number; step: 
     for (let n = Math.ceil(-depth / 2 / step); n <= Math.floor(depth / 2 / step); n++) vertices.push(-width / 2, .006, n * step, width / 2, .006, n * step);
     const result = new BufferGeometry(); result.setAttribute('position', new Float32BufferAttribute(vertices, 3)); return result;
   }, [width, depth, step]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  useDisposable(geometry);
   return <lineSegments geometry={geometry}><lineBasicMaterial color="#84a975" /></lineSegments>;
 }
 
@@ -251,14 +250,11 @@ export function TentDesignerScene({ editor, quality }: { editor: Editor; quality
   }, []);
   return <>
     {outdoor ? <>
-      <color attach="background" args={["#16222a"]} />
-      <hemisphereLight args={["#cfe3ff", "#2b3a22", .9]} /><directionalLight position={[6, 10, 3]} intensity={3.4} color="#fff4de" castShadow={quality.shadows} />
-      <Suspense fallback={null}><Environment files={`${import.meta.env.BASE_URL}textures/cc0/studio_small_09_1k.hdr`} environmentIntensity={.6} /></Suspense>
+      <Stage quality={quality} span={span} plot={{ width: layout.tent[0], depth: layout.tent[2] }} />
       <OutdoorPlot width={layout.tent[0]} height={layout.tent[1]} depth={layout.tent[2]} />
     </> : <>
-      <color attach="background" args={["#142019"]} />
-      <ambientLight intensity={.8} /><directionalLight position={[3, 6, 4]} intensity={3} castShadow={quality.shadows} />
-      <Suspense fallback={null}><Environment files={`${import.meta.env.BASE_URL}textures/cc0/studio_small_09_1k.hdr`} environmentIntensity={.8} /><group position={[0, layout.tent[1] * .4725 / .9725, 0]} scale={[layout.tent[0] / .98, layout.tent[1] / .9725, layout.tent[2] / .98]}><GrowTent quality={quality} /></group></Suspense>
+      <Stage quality={quality} span={span} />
+      <Suspense fallback={null}><group position={[0, layout.tent[1] * .4725 / .9725, 0]} scale={[layout.tent[0] / .98, layout.tent[1] / .9725, layout.tent[2] / .98]}><GrowTent quality={quality} /></group></Suspense>
     </>}
     {layout.items.filter((item) => item.kind.startsWith('led_')).slice(0, MAX_LED_LIGHTS).map((item) => <FixtureLight key={item.id} item={item} />)}
     <ConnectionLines layout={layout} />

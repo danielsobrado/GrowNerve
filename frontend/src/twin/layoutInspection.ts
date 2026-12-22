@@ -19,7 +19,7 @@ export function layoutOverlaps(layout: TentLayout): [LayoutItem, LayoutItem][] {
 function csvCell(value: string | number): string {
   let text = String(value);
   // Prevent spreadsheet formula execution on imported labels.
-  if (typeof value === "string" && /^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
+  if (typeof value === "string" && /^[\s\p{Cc}]*[=+@-]/u.test(text)) text = "'" + text;
   return '"' + text.replaceAll('"', '""') + '"';
 }
 

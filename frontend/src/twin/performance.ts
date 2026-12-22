@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { parseYamlScalars } from "../lib/yamlScalars";
 import performanceConfigYaml from "../config/twin-performance.yaml?raw";
 
 export type TwinPerformanceProfileName = "desktop" | "tablet" | "mobile" | "low-power";
@@ -11,6 +12,8 @@ export interface TwinPerformanceProfile {
   geometryScale: number;
   shadows: boolean;
   antialias: boolean;
+  ambientOcclusion: boolean;
+  bloom: boolean;
   touchOptimized: boolean;
 }
 
@@ -30,32 +33,7 @@ export interface TwinDeviceCapabilities {
   coarsePointer: boolean;
 }
 
-const scalarMap = (yaml: string): Map<string, string> => new Map(
-  yaml
-    .split(/\r?\n/)
-    .map((line) => line.split("#", 1)[0].trim())
-    .filter(Boolean)
-    .map((line) => {
-      const separator = line.indexOf(":");
-      if (separator < 1) throw new Error(`Invalid twin performance config line: ${line}`);
-      return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()];
-    }),
-);
-
-const configValues = scalarMap(performanceConfigYaml);
-
-const numberValue = (key: string): number => {
-  const value = Number(configValues.get(key));
-  if (!Number.isFinite(value)) throw new Error(`Invalid numeric twin performance value: ${key}`);
-  return value;
-};
-
-const booleanValue = (key: string): boolean => {
-  const value = configValues.get(key);
-  if (value === "true") return true;
-  if (value === "false") return false;
-  throw new Error(`Invalid boolean twin performance value: ${key}`);
-};
+const { number: numberValue, boolean: booleanValue } = parseYamlScalars(performanceConfigYaml, "twin performance");
 
 const profile = (prefix: "desktop" | "tablet" | "mobile" | "low_power") => ({
   dpr: [numberValue(`${prefix}_dpr_min`), numberValue(`${prefix}_dpr_max`)] as [number, number],
@@ -64,6 +42,8 @@ const profile = (prefix: "desktop" | "tablet" | "mobile" | "low_power") => ({
   geometryScale: numberValue(`${prefix}_geometry_scale`),
   shadows: booleanValue(`${prefix}_shadows`),
   antialias: booleanValue(`${prefix}_antialias`),
+  ambientOcclusion: booleanValue(`${prefix}_ambient_occlusion`),
+  bloom: booleanValue(`${prefix}_bloom`),
 });
 
 export const TWIN_PERFORMANCE_CONFIG: TwinPerformanceConfig = {

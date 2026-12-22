@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { DoubleSide, ExtrudeGeometry, Shape, type Group } from "three";
 import { RoundedBox } from "@react-three/drei";
 import type { TwinPerformanceProfile } from "../performance";
@@ -7,13 +7,14 @@ import { CC0Material } from "../materials/CC0Material";
 import { Fasteners, RootBundle, TentLining, HoseCollar } from "./FineDetails";
 import { createLettuceGeometry } from "./lettuceGeometry";
 import { Batch, Casing, Ring, Tube, type Instance } from "./Parts";
+import { useDisposable } from "../rendering/useDisposable";
 
 type QualityProps = { quality: TwinPerformanceProfile };
 const range = (count: number) => Array.from({ length: count }, (_, index) => index);
 
 export function LettucePlant({ quality, attention, occupied, seed }: QualityProps & { attention: boolean; occupied: boolean; seed: number }) {
   const geometry = useMemo(() => createLettuceGeometry(quality.geometryScale, attention, 0), [quality.geometryScale, attention]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  useDisposable(geometry);
   const slots = useMemo<Instance[]>(() => range(20).map((i) => {
     const angle = i * Math.PI / 10;
     return { position: [Math.sin(angle) * 0.19, -0.23, Math.cos(angle) * 0.19], scale: [0.021, 0.23, 0.022], rotation: [0, angle, 0] };
@@ -139,7 +140,7 @@ export function CirculationFan({ quality, running, output = 100 }: QualityProps 
     shape.closePath();
     return new ExtrudeGeometry(shape, { depth: 0.025, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 3, steps: 1, curveSegments: 18 });
   }, []);
-  useEffect(() => () => blade.dispose(), [blade]);
+  useDisposable(blade);
   useFrame((_, delta) => { if (running && rotor.current) rotor.current.rotation.z -= Math.min(delta, 0.05) * 14 * Math.max(0, Math.min(1, output / 100)); });
   const spokes = useMemo<Instance[]>(() => range(12).map((i) => ({ position: [0, 0, 0.165], rotation: [0, 0, i * Math.PI / 6], scale: [1.1, 0.012, 0.014] })), []);
   return <group rotation={[0, 0.7, 0]}>

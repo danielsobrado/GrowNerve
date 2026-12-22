@@ -1,7 +1,8 @@
 import { RoundedBox } from "@react-three/drei";
-import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { CatmullRomCurve3, Object3D, TubeGeometry, Vector3, type InstancedMesh } from "three";
 import { CC0Material, type Surface } from "../materials/CC0Material";
+import { useDisposable } from "../rendering/useDisposable";
 
 export type Vec3 = [number, number, number];
 export interface Instance { position: Vec3; scale: Vec3; rotation?: Vec3 }
@@ -46,7 +47,7 @@ export function Tube({ points, radius = 0.012, color = "#28362f", metalness = 0,
   const geometry = useMemo(() => new TubeGeometry(
     new CatmullRomCurve3((JSON.parse(key) as Vec3[]).map((point) => new Vector3(...point))), segments, radius, 6, false,
   ), [key, radius, segments]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  useDisposable(geometry);
   return <mesh geometry={geometry} castShadow><meshStandardMaterial color={color} metalness={metalness} roughness={0.45} /></mesh>;
 }
 

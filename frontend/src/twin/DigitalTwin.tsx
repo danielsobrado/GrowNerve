@@ -1,13 +1,13 @@
-import { Environment, Html, OrbitControls } from "@react-three/drei";
+import { Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import {
   AlertTriangle, Camera, CircleEllipsis, ClipboardPlus, Droplets, Eye, FlaskConical,
   Gauge, History, Plus, Power, Scissors, Settings, SlidersHorizontal, Wrench,
 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
-import { ACESFilmicToneMapping, WebGLRenderer, type WebGLRendererParameters } from "three";
+import type { WebGLRendererParameters } from "three";
 import type { EntityType, FarmData, SceneEntity } from "../domain/model";
-import { CC0Material, TextureResolution } from "./materials/CC0Material";
+import { TextureResolution } from "./materials/CC0Material";
 import { AirPump, CirculationFan, Controller, DwcReservoir, GrowLight, GrowTent, LettucePlant } from "./models/GrowModels";
 import { RefinedGeometry, type RefinedModel } from "./models/RefinedGeometry";
 import { HydroponicTower } from "./models/HydroponicTower";
@@ -18,6 +18,9 @@ import type { TentEditor } from "./tentEditor";
 import { type TwinPerformanceProfile, useTwinPerformanceProfile } from "./performance";
 import { actionsForProfile, entityKey, sceneBindings } from "./sceneState";
 import { latestMeasurementsByChannel, readingByKey } from "./telemetry";
+import { createTwinRenderer, type TwinBackend } from "./rendering/createTwinRenderer";
+import { PostEffects } from "./rendering/PostEffects";
+import { Stage } from "./rendering/Stage";
 import { TwinHud } from "./TwinHud";
 import { formatLength, useLengthUnit } from "../lib/units";
 import "./twin-hud.css";
@@ -105,27 +108,8 @@ function Scene({ data, latest, quality, selection, onSelect, cutaway }: { data: 
   if (!layout) return null;
   const device = (binding: SceneEntity) => data.devices.find((entry) => entry.id === binding.entity_id);
   return <>
-    <color attach="background" args={["#101b16"]} />
-    <Suspense fallback={null}><Environment files={`${import.meta.env.BASE_URL}textures/cc0/studio_small_09_1k.hdr`} environmentIntensity={1.1} /></Suspense>
-    <ambientLight intensity={0.4} />
-    <hemisphereLight args={["#f1f3e9", "#38463e", 0.9]} />
-    <directionalLight position={[-4, 4, -2]} intensity={1.1} color="#dce9ef" />
-    <directionalLight
-      position={[5, 7, 4]}
-      intensity={2.75}
-      color="#fff8ee"
-      castShadow={quality.shadows}
-      shadow-mapSize-width={quality.shadowMapSize}
-      shadow-mapSize-height={quality.shadowMapSize}
-      shadow-normalBias={0.035}
-      shadow-camera-left={-5}
-      shadow-camera-right={5}
-      shadow-camera-top={5}
-      shadow-camera-bottom={-5}
-      shadow-camera-far={20}
-    />
+    <Stage quality={quality} span={5} floorY={-0.035} />
     <pointLight position={[0, 2.65, 0]} intensity={data.devices.find((entry) => entry.type === "light")?.state ? 5 : 0} color="#fff8ef" />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.035, 0]} receiveShadow><planeGeometry args={[40, 40]} /><CC0Material surface="concrete" repeat={[20, 20]} color="#303a34" roughness={1} grain={0.14} /></mesh>
     {sceneBindings(data).map((binding, index) => {
       const key = entityKey(binding.entity_type, binding.entity_id), selected = selection && entityKey(selection.type, selection.id) === key;
       const equipment = device(binding), tooltip = tooltipFor(data, latest, binding);
@@ -166,31 +150,18 @@ export function DigitalTwin({ data, selection, onSelect, onAction, enabledAction
   const [climate, setClimate] = useState<ClimateConfig>({ category: "fan", variant: "clip", running: true, output: 60 });
   const [growOptions, setGrowOptions] = useState({ led: "panel", pot: "nursery", diameter: 30, height: 30, fill: 80, output: 70 });
   const [towerLevels, setTowerLevels] = useState(6);
-  const [renderer, setRenderer] = useState<"starting" | "webgpu" | "webgl">("starting");
+  const [renderer, setRenderer] = useState<"starting" | TwinBackend>("starting");
   const [cutaway, setCutaway] = useState(false);
   const quality = useTwinPerformanceProfile();
   const latest = useMemo(() => latestMeasurementsByChannel(data), [data]);
   const selectedBinding = selection && sceneBindings(data).find((entry) => entry.entity_type === selection.type && entry.entity_id === selection.id);
   const selectedTooltip = selectedBinding ? tooltipFor(data, latest, selectedBinding) : undefined;
   const createRenderer = useCallback(async (options: WebGLRendererParameters) => {
-    if (typeof navigator !== "undefined" && "gpu" in navigator) {
-      try {
-        const { WebGPURenderer } = await import("three/webgpu");
-        const webgpu = new WebGPURenderer({ canvas: options.canvas as HTMLCanvasElement, antialias: quality.antialias });
-        await webgpu.init();
-        webgpu.toneMapping = ACESFilmicToneMapping;
-        setRenderer("webgpu");
-        return webgpu;
-      } catch {
-        // A reported adapter can still fail initialization; use the explicit safe fallback.
-      }
-    }
-    setRenderer("webgl");
-    const webgl = new WebGLRenderer({ ...options, antialias: quality.antialias });
-    webgl.toneMapping = ACESFilmicToneMapping;
-    return webgl;
+    const { renderer: created, backend } = await createTwinRenderer(options, quality.antialias);
+    setRenderer(backend);
+    return created;
   }, [quality.antialias]);
-  const rendererLabel = renderer === "webgpu" ? "WebGPU · CC0 materials" : renderer === "webgl" ? "WebGL · CC0 materials" : "Starting renderer";
+  const rendererLabel = renderer === "webgpu" ? "WebGPU · node shaders" : renderer === "webgl" ? "WebGL 2 · node shaders" : "Starting renderer";
   const lengthUnit = useLengthUnit();
   const help = quality.touchOptimized ? "Drag to orbit · Pinch to zoom · Tap an object to inspect" : "Drag to orbit · Scroll to zoom · Click an object to inspect";
   return <div className="gn-model-viewer">
@@ -220,18 +191,14 @@ export function DigitalTwin({ data, selection, onSelect, onAction, enabledAction
       <ViewCamera view={view} farmPosition={data.scene_layouts[0]?.camera_position} />
       <TextureResolution.Provider value={quality.name === "desktop" ? 1024 : 512}>
         {view === "farm" ? <Scene data={data} latest={latest} quality={quality} selection={selection} onSelect={onSelect} cutaway={cutaway} /> : view === "designer" ? <TentDesignerScene editor={tentEditor} quality={quality} /> : <>
-          <color attach="background" args={["#15201b"]} />
-          <ambientLight intensity={0.65} />
-          <directionalLight position={[3, 5, 4]} intensity={3} castShadow={quality.shadows} shadow-normalBias={0.015} />
-          <directionalLight position={[-3, 3, -2]} intensity={1.4} color="#dde8f0" />
+          <Stage quality={quality} span={2.5} floorY={-0.01} />
           <Suspense fallback={null}>
-            <Environment files={`${import.meta.env.BASE_URL}textures/cc0/studio_small_09_1k.hdr`} environmentIntensity={0.8} />
             {view === "tower" ? <HydroponicTower levels={towerLevels} /> : view === "systems" ? <ClimateSystems {...climate} /> : <GrowOptions {...growOptions} />}
           </Suspense>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow><planeGeometry args={[20, 20]} /><CC0Material surface="concrete" repeat={[10, 10]} color="#344239" roughness={1} grain={0.12} /></mesh>
           <OrbitControls makeDefault minDistance={view === "tower" ? 1.2 : 0.6} maxDistance={12} maxPolarAngle={Math.PI / 2.02} target={[0, view === "systems" ? 0.22 : view === "equipment" ? 0.45 : (0.5 + towerLevels * 0.3) / 2, 0]} />
         </>}
       </TextureResolution.Provider>
+      {(quality.ambientOcclusion || quality.bloom) && <PostEffects quality={quality} />}
     </Canvas>
     <div className="gn-renderer-badge"><span />{rendererLabel} · {quality.name}</div>
     {view === "farm" && <><button className="gn-cutaway-toggle" aria-pressed={cutaway} onClick={() => setCutaway((value) => !value)}><Eye size={14} />{cutaway ? "Close reservoir" : "Look inside reservoir"}</button><TwinHud data={data} /></>}

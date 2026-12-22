@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { CatmullRomCurve3, DoubleSide, PlaneGeometry, TubeGeometry, Vector3, type BufferGeometry } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { TwinPerformanceProfile } from "../performance";
 import { CC0Material } from "../materials/CC0Material";
 import { Batch, Ring, type Vec3 } from "./Parts";
+import { useDisposable } from "../rendering/useDisposable";
 
 export function Fasteners({ positions, radius, rotation = [0, 0, 0] }: { positions: Vec3[]; radius: number; rotation?: Vec3 }) {
   return <group>{positions.map((position, i) => <group key={i} position={position} rotation={rotation}>
@@ -36,7 +37,7 @@ export function TentLining({ quality, position, rotation }: { quality: TwinPerfo
     result.computeVertexNormals();
     return result;
   }, [detail]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  useDisposable(geometry);
   return <mesh geometry={geometry} position={position} rotation={rotation} receiveShadow>
     <CC0Material surface="metal" repeat={[3, 3]} color="#e3e7df" roughness={0.65} metalness={0.48} grain={0.25} side={DoubleSide} />
   </mesh>;
@@ -65,6 +66,6 @@ export function RootBundle({ quality, position, seed }: { quality: TwinPerforman
     pieces.forEach((piece) => piece.dispose());
     return merged;
   }, [count, seed]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  useDisposable(geometry);
   return <mesh geometry={geometry} position={position}><meshStandardMaterial color="#e6d8ac" roughness={0.82} /></mesh>;
 }

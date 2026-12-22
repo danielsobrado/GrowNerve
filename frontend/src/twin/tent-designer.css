@@ -9,3 +9,10 @@
 .gn-model-viewer:has(.gn-tent-editor) > .gn-twin-wrap { min-height: 480px; }
 @media (pointer: coarse) { .gn-tent-editor input { min-height: 44px; } }
 .gn-tent-editor input[type="text"] { width: 180px; }
+/* The viewport stays on screen while a long inspector scrolls beside it. */
+@media (min-width: 781px) {
+  .gn-twin-layout:has(.gn-tent-editor) { align-items: start; }
+  .gn-twin-card:has(.gn-tent-editor) { position: sticky; top: 72px; height: calc(100vh - 88px); min-height: 620px; }
+  .gn-model-viewer:has(.gn-tent-editor),
+  .gn-model-viewer:has(.gn-tent-editor) > .gn-twin-wrap { min-height: 0; }
+}

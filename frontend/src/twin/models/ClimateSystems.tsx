@@ -2,6 +2,7 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, Group, Mesh, Object3D, Sprite, SpriteMaterial } from "three";
+import { useDisposable } from "../rendering/useDisposable";
 
 export interface ClimateConfig { category: "fan" | "humidifier" | "irrigation"; variant: string; running: boolean; output: number }
 
@@ -22,7 +23,7 @@ export function ClimateSystems({ category, variant, running, output }: ClimateCo
     }
     return new CanvasTexture(image);
   }, []);
-  useEffect(() => () => mistTexture.dispose(), [mistTexture]);
+  useDisposable(mistTexture);
   const models = useMemo(() => {
     const sources = new Map<string, Object3D>();
     scene.traverse((object) => { if (object.userData.equipmentModule) sources.set(object.userData.equipmentModule as string, object); });

@@ -1,0 +1,46 @@
+import { useThree } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo } from "react";
+import type { Node } from "three/webgpu";
+import type { TwinPerformanceProfile } from "../performance";
+import { backdropNode, createFloorMaterial, createGroundMaterial } from "../shaders/backdrop";
+import { GRAPHICS } from "./graphicsConfig";
+import { StudioEnvironment } from "./StudioEnvironment";
+import { useDisposable } from "./useDisposable";
+
+function Backdrop({ horizon, zenith }: { horizon?: string; zenith?: string }) {
+  const scene = useThree((state) => state.scene) as unknown as { backgroundNode: Node | null };
+  useEffect(() => {
+    scene.backgroundNode = backdropNode(horizon, zenith);
+    return () => { scene.backgroundNode = null; };
+  }, [scene, horizon, zenith]);
+  return null;
+}
+
+/** Shared backdrop, ground and lighting. `span` is the size in metres that shadows must cover. */
+export function Stage({ quality, span = 4, floorY = 0, plot }: { quality: TwinPerformanceProfile; span?: number; floorY?: number; plot?: { width: number; depth: number } }) {
+  const { backdrop, lighting, outdoor } = GRAPHICS;
+  const key = plot ? outdoor.key : lighting.key, hemisphere = plot ? outdoor.hemisphere : lighting.hemisphere;
+  const reach = Math.max(1, span / 4);
+  const width = plot?.width, depth = plot?.depth;
+  const ground = useMemo(() => {
+    const fade = { start: backdrop.fadeStart * reach, end: backdrop.fadeEnd * reach };
+    return width && depth ? createGroundMaterial({ width, depth }, fade) : createFloorMaterial(fade);
+  }, [backdrop, reach, width, depth]);
+  useDisposable(ground);
+  const extent = span * 0.9;
+  return <>
+    <Backdrop horizon={plot ? "#5f7f8f" : undefined} zenith={plot ? "#101c28" : undefined} />
+    <Suspense fallback={null}><StudioEnvironment intensity={lighting.environment} /></Suspense>
+    <hemisphereLight args={[hemisphere.sky, hemisphere.ground, hemisphere.intensity]} />
+    <directionalLight
+      key={`${quality.shadowMapSize}/${extent}`}
+      position={[span * 0.9, span * 1.6, span * 0.8]} intensity={key.intensity} color={key.color}
+      castShadow={quality.shadows} shadow-mapSize-width={quality.shadowMapSize} shadow-mapSize-height={quality.shadowMapSize}
+      shadow-normalBias={0.02} shadow-bias={-0.0002} shadow-radius={lighting.shadowSoftness}
+      shadow-camera-left={-extent} shadow-camera-right={extent} shadow-camera-top={extent} shadow-camera-bottom={-extent} shadow-camera-near={0.1} shadow-camera-far={span * 5}
+    />
+    <directionalLight position={[-span, span * 0.8, span * 0.5]} intensity={lighting.fill.intensity} color={lighting.fill.color} />
+    <directionalLight position={[-span * 0.4, span * 0.7, -span]} intensity={lighting.rim.intensity} color={lighting.rim.color} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, floorY, 0]} receiveShadow material={ground}><circleGeometry args={[backdrop.fadeEnd * reach, 64]} /></mesh>
+  </>;
+}
