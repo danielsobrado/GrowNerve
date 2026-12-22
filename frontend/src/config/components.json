@@ -360,6 +360,16 @@
           "default": "full"
         },
         {
+          "key": "beam",
+          "label": "Beam angle",
+          "type": "number",
+          "unit": "°",
+          "min": 20,
+          "max": 160,
+          "step": 5,
+          "default": 120
+        },
+        {
           "key": "photoperiod",
           "label": "Light hours per day",
           "type": "number",
@@ -454,6 +464,16 @@
             ]
           ],
           "default": "full"
+        },
+        {
+          "key": "beam",
+          "label": "Beam angle",
+          "type": "number",
+          "unit": "°",
+          "min": 20,
+          "max": 160,
+          "step": 5,
+          "default": 120
         },
         {
           "key": "photoperiod",
@@ -559,6 +579,16 @@
             ]
           ],
           "default": "full"
+        },
+        {
+          "key": "beam",
+          "label": "Beam angle",
+          "type": "number",
+          "unit": "°",
+          "min": 20,
+          "max": 160,
+          "step": 5,
+          "default": 120
         },
         {
           "key": "photoperiod",

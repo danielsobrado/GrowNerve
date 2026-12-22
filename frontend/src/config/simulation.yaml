@@ -1,0 +1,64 @@
+# Physical model behind the designer's light, air and climate results. SI units unless the name says otherwise.
+debounce_ms: 300
+low_power_scale: 0.4
+
+# Light: photon tracing
+light_max_cells: 28000
+light_batches: 10
+light_photons_per_batch: 30000
+light_max_bounces: 90
+assumed_efficacy_umol_j: 2.6
+default_beam_angle_deg: 120
+wall_reflectance: 0.9
+floor_reflectance: 0.35
+equipment_reflectance: 0.45
+ground_reflectance: 0.2
+leaf_scattering: 0.18
+leaf_area_density: 7
+support_transmission: 0.55
+
+# Clear-sky sun for outdoor plots
+sun_extraterrestrial_ppfd: 2700
+sun_clear_transmission: 0.72
+sun_diffuse_share: 0.14
+
+# Air: incompressible flow on a staggered grid
+air_max_cells: 15000
+air_min_cell: 0.05
+air_steps: 450
+air_steps_per_update: 30
+air_pressure_iterations: 28
+air_max_time_step: 0.12
+air_leaf_drag: 0.25
+air_support_drag: 0.12
+air_still_speed: 0.1
+air_vent_height: 0.3
+
+# Climate: heat, vapour and CO2 balance
+leakage_air_changes_per_hour: 1.5
+wall_heat_transfer: 3.6
+leaf_width: 0.06
+stomatal_conductance_day: 0.3
+stomatal_conductance_night: 0.03
+stomatal_half_light_ppfd: 120
+photosynthesis_max: 14
+photosynthesis_half_light_ppfd: 300
+photosynthesis_half_co2_ppm: 350
+dark_respiration: 0.9
+leaf_absorptance: 0.82
+
+# Starting room conditions, editable in the simulation panel
+room_temperature: 22
+room_humidity: 50
+room_co2: 420
+sun_hour: 12
+sun_latitude: 25
+sun_day_of_year: 172
+
+# Display
+slice_height: 0.3
+particle_count: 1400
+particle_trail: 8
+particle_trail_step_seconds: 0.11
+particle_life_seconds: 5
+particle_playback_rate: 1

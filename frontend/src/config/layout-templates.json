@@ -11,7 +11,9 @@
         { "key": "tank", "kind": "reservoir", "position": [0, 0, 0] },
         { "kind": "plant", "in": "tank" }, { "kind": "plant", "in": "tank" }, { "kind": "plant", "in": "tank" }, { "kind": "plant", "in": "tank" },
         { "kind": "sensor_ph", "in": "tank" }, { "kind": "sensor_ec", "in": "tank" }, { "kind": "sensor_temp", "in": "tank" }, { "kind": "sensor_level", "in": "tank" },
-        { "kind": "led_panel", "position": [0, 1.4, 0], "props": { "output": 60, "efficacy": 2.7 } },
+        { "kind": "led_panel", "position": [0, 1.1, 0], "props": { "output": 35, "efficacy": 2.7 } },
+        { "kind": "fan_inline", "position": [0, 1.24, -0.27], "props": { "airflow": 180, "speed": 50 } },
+        { "kind": "fan_clip", "position": [-0.33, 0.72, -0.3], "size": [0.2, 0.28, 0.13], "rotation": 45, "props": { "airflow": 120, "speed": 60 } },
         { "kind": "sensor_air", "position": [0, 1.0, -0.39] },
         { "kind": "sensor_leak", "position": [0.38, 0, 0.38] }
       ]
@@ -31,6 +33,7 @@
         { "kind": "plant_tomato", "in": "pot_c" }, { "kind": "plant_tomato", "in": "pot_d", "props": { "stage": "harvest" } },
         { "kind": "sensor_soil", "in": "pot_c" }, { "kind": "sensor_soil", "in": "pot_d" },
         { "kind": "led_multi_bar", "position": [0, 1.85, 0], "props": { "watts": 480, "output": 80, "spectrum": "bloom", "efficacy": 2.8 } },
+        { "kind": "fan_inline", "position": [0.5, 1.64, -0.4], "props": { "airflow": 360, "speed": 70 } },
         { "kind": "carbon_filter", "position": [-0.55, 1.75, -0.4] },
         { "kind": "fan_tower", "position": [0.6, 0, 0.6], "rotation": 180 },
         { "kind": "dosing_pump", "position": [0, 1.5, -0.66] },
@@ -56,7 +59,7 @@
         { "kind": "led_bar", "on": "rack", "position": [0, 0.58, -0.2], "size": [1.1, 0.06, 0.07], "props": { "watts": 60, "output": 70, "spectrum": "veg", "efficacy": 2.6 } },
         { "kind": "led_bar", "on": "rack", "position": [0, 1.13, -0.2], "size": [1.1, 0.06, 0.07], "props": { "watts": 60, "output": 90, "efficacy": 2.6 } },
         { "kind": "led_bar", "on": "rack", "position": [0, 1.68, -0.2], "size": [1.1, 0.06, 0.07], "props": { "watts": 60, "output": 100, "spectrum": "bloom", "efficacy": 2.6 } },
-        { "kind": "fan_clip", "position": [-0.5, 0, 0.35], "rotation": 135 }, { "kind": "controller", "position": [0.69, 1.2, 0.2], "rotation": 270 }
+        { "kind": "fan_clip", "position": [-0.5, 0, 0.35], "rotation": 135 }, { "kind": "fan_inline", "position": [0.5, 0, 0.35], "rotation": 180, "props": { "airflow": 240, "speed": 50 } }, { "kind": "controller", "position": [0.69, 1.2, 0.2], "rotation": 270 }
       ]
     },
     {
