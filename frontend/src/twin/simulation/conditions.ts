@@ -1,9 +1,9 @@
 import { definitionFor } from "../componentCatalog";
 import { cropFor } from "../cropCatalog";
 import { localToWorld } from "../placement/geometry";
-import { displayName, type LayoutItem, type TentLayout, type Vec3 } from "../tentLayout";
-import type { AirResult } from "./airSolver";
-import { relativeHumidity, vapourDeficit } from "./climate";
+import { descendantIds, displayName, type LayoutItem, type TentLayout, type Vec3 } from "../tentLayout";
+import type { AirResult, PlantClimate } from "./airSolver";
+import { dewPoint, exchangeFor, relativeHumidity, vapourDeficit } from "./climate";
 import { sampleField } from "./grid";
 import type { LightResult } from "./lightSolver";
 import type { Simulation } from "./useSimulation";
@@ -64,30 +64,47 @@ const at = (simulation: Simulation, quantities: Quantity[], point: Vec3): Readin
   return value === undefined ? [] : [{ label: QUANTITIES[quantity].label, value: formatQuantity(quantity, value) }];
 });
 
-/** Readings that come from more than one point in the air. */
-const SPECIAL_INSTRUMENTS: Record<string, (simulation: Simulation, layout: TentLayout, item: LayoutItem) => Reading[]> = {
-  sensor_leaf: (simulation, layout, item) => {
-    const target = plantUnder(layout, item), climate = target && simulation.air?.plants[target.id];
-    return climate ? [{ label: `Leaf temperature, ${displayName(target)}`, value: formatQuantity("temperature", climate.leafTemperature) }] : [];
+type Instrument = (simulation: Simulation, layout: TentLayout, item: LayoutItem) => Reading[];
+/** An instrument that reports on one plant, once the air around it is solved. */
+const onPlant = (find: (layout: TentLayout, item: LayoutItem) => LayoutItem | undefined, label: string, value: (climate: PlantClimate) => string): Instrument => (simulation, layout, item) => {
+  const target = find(layout, item), climate = target && simulation.air?.plants[target.id];
+  return climate ? [{ label: `${label}, ${displayName(target)}`, value: value(climate) }] : [];
+};
+const perHour = (grams: number) => `${grams.toFixed(1)} g/h`;
+const dewPointAt = ({ grid, temperature, vapour }: AirResult, point: Vec3) => dewPoint(sampleField(grid, temperature, point), sampleField(grid, vapour, point));
+
+/** Readings that come from more than one point in the air, or from another object. */
+const SPECIAL_INSTRUMENTS: Record<string, Instrument> = {
+  sensor_leaf: onPlant(plantUnder, "Leaf temperature", (climate) => formatQuantity("temperature", climate.leafTemperature)),
+  sensor_sapflow: onPlant(nearestPlant, "Sap flow", (climate) => perHour(climate.transpiration)),
+  sensor_gasexchange: onPlant(nearestPlant, "CO₂ uptake", (climate) => `${climate.uptake.toFixed(1)} µmol/s`),
+  sensor_canopy: (_, layout, item) => {
+    const target = plantUnder(layout, item), gap = target && item.position[1] - target.position[1] - target.size[1];
+    return target && gap! > 0 ? [{ label: `Gap to ${displayName(target)}`, value: `${Math.round(gap! * 100)} cm` }] : [];
+  },
+  sensor_dewpoint: ({ air }, _, item) => air ? [{ label: "Dew point", value: formatQuantity("temperature", dewPointAt(air, item.position)) }] : [],
+  // Leaves get wet when they are cooler than the dew point of the air around them.
+  sensor_wetness: ({ air }, layout, item) => {
+    if (!air) return [];
+    const target = nearestPlant(layout, item), surface = (target && air.plants[target.id]?.leafTemperature) ?? conditionAt({ air, running: false }, "temperature", item.position)!;
+    const margin = surface - dewPointAt(air, item.position);
+    return [{ label: "Leaf surface", value: margin > 0 ? `Dry, ${margin.toFixed(1)} °C above dew point` : "Wet, below dew point" }];
+  },
+  sensor_duct: ({ air }, layout) => air ? [{ label: "Air drawn out", value: `${Math.round(exchangeFor(layout).exhaust * 3600)} m³/h` }] : [],
+  sensor_scale: ({ air }, layout, item) => {
+    const carried = [...descendantIds(layout.items, item.id)].flatMap((id) => air?.plants[id] ?? []);
+    return carried.length ? [{ label: "Weight lost to water use", value: perHour(carried.reduce((sum, plant) => sum + plant.transpiration, 0)) }] : [];
+  },
+  sensor_level: (_, layout, item) => {
+    const tank = layout.items.find((entry) => entry.id === item.parentId), { volume, fill } = tank?.props ?? {};
+    return volume !== undefined && fill !== undefined ? [{ label: `Water in ${displayName(tank!)}`, value: `${(Number(volume) * Number(fill) / 100).toFixed(0)} L, ${fill} %` }] : [];
   },
   sensor_thermal: (simulation) => {
     const leaves = Object.values(simulation.air?.plants ?? {}).map((plant) => plant.leafTemperature);
     return leaves.length ? [{ label: "Coolest to warmest leaf", value: `${Math.min(...leaves).toFixed(1)}–${formatQuantity("temperature", Math.max(...leaves))}` }] : [];
   },
-  sensor_power: (simulation, layout) => simulation.air ? [{ label: "Power draw now", value: `${Math.round(electricalLoad(layout, simulation.air))} W` }] : [],
+  sensor_power: ({ air }) => air ? [{ label: "Power draw now", value: `${Math.round([...air.balance.devices.values()].reduce((sum, { power }) => sum + power, 0))} W` }] : [],
 };
-
-/** Thermostats and set points decide whether these devices draw power, which shows in what they add to the air. */
-function electricalLoad(layout: TentLayout, air: AirResult): number {
-  return layout.items.reduce((sum, item) => {
-    const output = air.balance.devices.get(item.id), rated = Number(item.props.watts ?? 0);
-    if (!output) return sum;
-    if (item.kind === "heater") return sum + output.heat;
-    if (item.kind === "air_conditioner") return sum + rated * -output.heat / Number(item.props.cooling);
-    if (item.kind === "dehumidifier") return sum + (Number(item.props.rate) ? rated * -output.vapour * 3600 / Number(item.props.rate) : 0);
-    return sum + rated * Number(item.props.output ?? item.props.speed ?? 100) / 100;
-  }, 0);
-}
 
 /** What an instrument, or a plant, experiences where it stands. */
 export function readingsFor(simulation: Simulation, layout: TentLayout, item: LayoutItem): Reading[] {
@@ -115,7 +132,10 @@ export function cropFit(simulation: Simulation, item: LayoutItem): CropFit {
   return { light: dli === undefined ? undefined : dli < guide.dli[0] ? "low" : "good", temperature: temperature === undefined ? undefined : judge(temperature, guide.temperature) };
 }
 
-function plantUnder(layout: TentLayout, sensor: LayoutItem): LayoutItem | undefined {
+function nearestPlant(layout: TentLayout, sensor: LayoutItem): LayoutItem | undefined {
   const distance = (plant: LayoutItem) => Math.hypot(plant.position[0] - sensor.position[0], plant.position[2] - sensor.position[2]);
-  return layout.items.filter((entry) => definitionFor(entry.kind)?.category === "plant" && entry.position[1] < sensor.position[1]).sort((a, b) => distance(a) - distance(b))[0];
+  return layout.items.filter((entry) => definitionFor(entry.kind)?.category === "plant").sort((a, b) => distance(a) - distance(b))[0];
+}
+function plantUnder(layout: TentLayout, sensor: LayoutItem): LayoutItem | undefined {
+  return nearestPlant({ ...layout, items: layout.items.filter((entry) => entry.position[1] < sensor.position[1]) }, sensor);
 }

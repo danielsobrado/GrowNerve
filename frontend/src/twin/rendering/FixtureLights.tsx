@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Float32BufferAttribute, Object3D } from "three";
+import { isLamp } from "../componentCatalog";
 import type { TwinPerformanceProfile } from "../performance";
 import { createLightShaftMaterial } from "../shaders/effects";
 import { SPECTRUM_COLORS } from "../spectrum";
@@ -53,6 +54,6 @@ function FixtureLight({ item, castShadow, shaft, shadowMapSize, exposure }: { it
 
 /** Real light is limited to the first few fixtures because each one costs a full shading pass. */
 export function FixtureLights({ items, quality, beams, exposure }: { items: LayoutItem[]; quality: TwinPerformanceProfile; beams: boolean; exposure: number }) {
-  return <>{items.filter((item) => item.kind.startsWith("led_")).slice(0, FIXTURE.maxLights).map((item, index) =>
+  return <>{items.filter((item) => isLamp(item.kind)).slice(0, FIXTURE.maxLights).map((item, index) =>
     <FixtureLight key={item.id} item={item} exposure={exposure} castShadow={quality.shadows && index < FIXTURE.shadowLights} shaft={beams && quality.name !== "low-power"} shadowMapSize={quality.shadowMapSize} />)}</>;
 }

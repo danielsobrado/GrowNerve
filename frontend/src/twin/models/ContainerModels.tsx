@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useDisposable } from "../rendering/useDisposable";
 import { createWaterMaterial } from "../shaders/effects";
 import { mediumMaterial } from "../shaders/surfaces";
+import { SeedlingTray } from "./SupportModels";
 import { Batch, Casing, Ring, Tube, type Instance, type Vec3 } from "./Parts";
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index);
@@ -105,5 +106,58 @@ export function NutrientTank({ fill }: { fill: number }) {
 export function TrellisPanel() {
   return <group>
     <Batch color="#9a7146" roughness={0.88} shadows items={[...[-0.48, -0.16, 0.16, 0.48].map((x): Instance => ({ position: [x, 0.9, 0], scale: [0.024, 1.8, 0.02] })), ...range(8).map((i): Instance => ({ position: [0, 0.14 + i * 0.225, 0.014], scale: [1, 0.018, 0.012] }))]} />
+  </group>;
+}
+
+export function GrowBag({ medium }: { medium: string }) {
+  return <group>
+    <mesh position={[0, 0.07, 0]} scale={[1, 0.42, 1]} rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow><capsuleGeometry args={[0.175, 0.61, 12, 40]} /><meshStandardMaterial color="#e8ebe4" roughness={0.42} /></mesh>
+    <Batch color="#4f8a45" roughness={0.45} items={[-0.16, 0.16].map((x): Instance => ({ position: [x, 0.07, 0], scale: [0.035, 0.151, 0.355] }))} />
+    {[-0.307, 0, 0.307].map((x) => <RoundMedium key={x} medium={medium} radius={0.075} position={[x, 0.147, 0]} />)}
+  </group>;
+}
+
+export function WindowBox({ medium, fill }: { medium: string; fill: number }) {
+  return <group>
+    <Batch color="#a9552f" roughness={0.85} surface="concrete" shadows items={[...[-0.098, 0.098].map((z): Instance => ({ position: [0, 0.1, z], scale: [0.78, 0.19, 0.018] })), ...[-0.382, 0.382].map((x): Instance => ({ position: [x, 0.1, 0], scale: [0.018, 0.19, 0.2] })), { position: [0, 0.012, 0], scale: [0.78, 0.02, 0.2] }]} />
+    <Batch color="#bb6238" roughness={0.85} surface="concrete" shadows items={[...[-0.1, 0.1].map((z): Instance => ({ position: [0, 0.188, z], scale: [0.8, 0.024, 0.026] })), ...[-0.387, 0.387].map((x): Instance => ({ position: [x, 0.188, 0], scale: [0.026, 0.024, 0.22] }))]} />
+    <Medium medium={medium} size={[0.75, 0.18]} position={[0, 0.03 + 0.15 * fill / 100, 0]} />
+  </group>;
+}
+
+export function BarrelPlanter({ medium, fill }: { medium: string; fill: number }) {
+  const count = 22, staves = range(count).map((i): Instance => { const a = i * Math.PI * 2 / count; return { position: [Math.cos(a) * 0.285, 0.21, Math.sin(a) * 0.285], scale: [0.026, 0.42, 0.079], rotation: [0, -a, 0] }; });
+  return <group>
+    <Batch items={staves} color="#8d6038" roughness={0.9} surface="concrete" shadows />
+    {[0.07, 0.33].map((y) => <mesh key={y} position={[0, y, 0]} castShadow><cylinderGeometry args={[0.306, 0.306, 0.032, 60, 1, true]} /><meshStandardMaterial color="#4a5049" metalness={0.8} roughness={0.45} side={2} /></mesh>)}
+    <RoundMedium medium={medium} radius={0.277} position={[0, 0.06 + 0.34 * fill / 100, 0]} />
+  </group>;
+}
+
+const PLANTER_TIERS = [0, 0.273, 0.546];
+
+/** Three stacked tiers of four pockets, with a last pot on top. Pockets match the catalog sockets. */
+export function StackedPlanter({ medium }: { medium: string }) {
+  return <group>
+    {PLANTER_TIERS.map((y) => <group key={y} position={[0, y, 0]}>
+      <mesh position={[0, 0.13, 0]} castShadow><cylinderGeometry args={[0.13, 0.11, 0.27, 40]} /><meshStandardMaterial color="#b5633d" roughness={0.8} /></mesh>
+      {range(4).map((i) => <group key={i} rotation={[0, i * Math.PI / 2, 0]} position={[0, 0, 0]}><group position={[0.15, 0, 0]}>
+        <mesh position={[0, 0.115, 0]} castShadow receiveShadow><cylinderGeometry args={[0.07, 0.042, 0.15, 32]} /><meshStandardMaterial color="#c26d45" roughness={0.8} /></mesh>
+        <RoundMedium medium={medium} radius={0.062} position={[0, 0.1915, 0]} />
+      </group></group>)}
+    </group>)}
+    <mesh position={[0, 0.93, 0]} castShadow><cylinderGeometry args={[0.14, 0.1, 0.24, 40]} /><meshStandardMaterial color="#c26d45" roughness={0.8} /></mesh>
+    <RoundMedium medium={medium} radius={0.128} position={[0, 1.0515, 0]} />
+  </group>;
+}
+
+/** Heated base with a clear vented lid over the seedlings. */
+export function Propagator({ cells, sprouted }: { cells: number; sprouted: number }) {
+  return <group>
+    <Casing size={[0.6, 0.06, 0.4]} position={[0, 0.03, 0]} color="#22302a" radius={0.014} />
+    <group position={[0, 0.045, 0]} scale={[1, 1, 1.25]}><SeedlingTray cells={cells} sprouted={sprouted} /></group>
+    <mesh position={[0, 0.155, 0]}><boxGeometry args={[0.57, 0.19, 0.37]} /><meshPhysicalMaterial color="#e4f4f0" transparent opacity={0.16} roughness={0.05} clearcoat={1} depthWrite={false} side={2} /></mesh>
+    <Batch color="#dcebe6" items={[...[-0.186, 0.186].map((z): Instance => ({ position: [0, 0.25, z], scale: [0.575, 0.006, 0.006] })), ...[-0.286, 0.286].map((x): Instance => ({ position: [x, 0.25, 0], scale: [0.006, 0.006, 0.375] }))]} />
+    {[-0.14, 0.14].map((x) => <mesh key={x} position={[x, 0.254, 0]}><cylinderGeometry args={[0.028, 0.028, 0.012, 32]} /><meshStandardMaterial color="#22302a" roughness={0.5} /></mesh>)}
   </group>;
 }

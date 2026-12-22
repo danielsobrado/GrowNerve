@@ -1,3 +1,4 @@
+import { isLamp } from "../componentCatalog";
 import { beamExponent, fixtureFlux } from "../simulation/lightSolver";
 import { SPECTRUM_COLORS } from "../spectrum";
 import type { TentLayout } from "../tentLayout";
@@ -10,7 +11,7 @@ export { fixtureFlux } from "../simulation/lightSolver";
 /** Flux per steradian straight below a cosine-lobe fixture. */
 export const onAxisIntensity = (flux: number, beamAngle: number) => flux * (beamExponent(beamAngle) + 1) / (2 * Math.PI);
 
-const runningFixtures = (layout: TentLayout) => layout.items.filter((item) => item.kind.startsWith("led_") && fixtureFlux(item) > 0);
+const runningFixtures = (layout: TentLayout) => layout.items.filter((item) => isLamp(item.kind) && fixtureFlux(item) > 0);
 
 /** Render irradiance per µmol/m²/s. Bright tents are stopped down part of the way, as a camera would. */
 export function lightExposure(layout: TentLayout): number {

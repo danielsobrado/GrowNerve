@@ -88,7 +88,9 @@
           "id": "rim",
           "accepts": [
             "sensor_soil",
-            "sensor_npk"
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
           ],
           "position": [
             0.3,
@@ -185,7 +187,9 @@
           "id": "rim",
           "accepts": [
             "sensor_soil",
-            "sensor_npk"
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
           ],
           "position": [
             0.3,
@@ -282,7 +286,9 @@
           "id": "rim",
           "accepts": [
             "sensor_soil",
-            "sensor_npk"
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
           ],
           "position": [
             0.3,
@@ -1150,7 +1156,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             -0.36,
@@ -1166,7 +1173,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             -0.18,
@@ -1182,7 +1190,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             0,
@@ -1198,7 +1207,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             0.18,
@@ -1214,7 +1224,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             0.36,
@@ -2506,7 +2517,9 @@
           "id": "probe",
           "accepts": [
             "sensor_soil",
-            "sensor_npk"
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
           ],
           "position": [
             0,
@@ -2603,7 +2616,9 @@
           "id": "rim",
           "accepts": [
             "sensor_soil",
-            "sensor_npk"
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
           ],
           "position": [
             0.3,
@@ -2760,7 +2775,9 @@
           "id": "probe",
           "accepts": [
             "sensor_soil",
-            "sensor_npk"
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
           ],
           "position": [
             0.48,
@@ -3282,7 +3299,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             -0.2,
@@ -3298,7 +3316,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             0,
@@ -3314,7 +3333,8 @@
             "sensor_temp",
             "sensor_level",
             "sensor_do",
-            "sensor_orp"
+            "sensor_orp",
+            "sensor_turbidity"
           ],
           "position": [
             0.2,
@@ -4961,6 +4981,2355 @@
       },
       "measures": [
         "ppfd"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "grow_bag",
+      "name": "Grow bag",
+      "size": [
+        0.96,
+        0.15,
+        0.36
+      ],
+      "category": "container",
+      "mounts": [
+        "floor",
+        "surface"
+      ],
+      "sockets": [
+        {
+          "id": "site_1",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            -0.32,
+            0.92,
+            0
+          ]
+        },
+        {
+          "id": "site_2",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.92,
+            0
+          ]
+        },
+        {
+          "id": "site_3",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0.32,
+            0.92,
+            0
+          ]
+        },
+        {
+          "id": "probe",
+          "accepts": [
+            "sensor_soil",
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
+          ],
+          "position": [
+            0.17,
+            0.92,
+            0
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "volume",
+          "label": "Volume",
+          "type": "number",
+          "unit": "L",
+          "min": 0.1,
+          "max": 2000,
+          "step": 0.1,
+          "default": 40
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "type": "select",
+          "options": [
+            [
+              "soil",
+              "Soil"
+            ],
+            [
+              "coco",
+              "Coco coir"
+            ],
+            [
+              "peat",
+              "Peat mix"
+            ],
+            [
+              "perlite",
+              "Perlite"
+            ],
+            [
+              "clay",
+              "Clay pebbles"
+            ],
+            [
+              "rockwool",
+              "Rockwool"
+            ]
+          ],
+          "default": "coco"
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "window_box",
+      "name": "Window box",
+      "size": [
+        0.8,
+        0.2,
+        0.22
+      ],
+      "category": "container",
+      "mounts": [
+        "surface",
+        "wall",
+        "floor"
+      ],
+      "sockets": [
+        {
+          "id": "site_1",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            -0.36,
+            0.86,
+            0
+          ]
+        },
+        {
+          "id": "site_2",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            -0.12,
+            0.86,
+            0
+          ]
+        },
+        {
+          "id": "site_3",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0.12,
+            0.86,
+            0
+          ]
+        },
+        {
+          "id": "site_4",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0.36,
+            0.86,
+            0
+          ]
+        },
+        {
+          "id": "probe",
+          "accepts": [
+            "sensor_soil",
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
+          ],
+          "position": [
+            0,
+            0.86,
+            0.25
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "volume",
+          "label": "Volume",
+          "type": "number",
+          "unit": "L",
+          "min": 0.1,
+          "max": 2000,
+          "step": 0.1,
+          "default": 22
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "type": "select",
+          "options": [
+            [
+              "soil",
+              "Soil"
+            ],
+            [
+              "coco",
+              "Coco coir"
+            ],
+            [
+              "peat",
+              "Peat mix"
+            ],
+            [
+              "perlite",
+              "Perlite"
+            ],
+            [
+              "clay",
+              "Clay pebbles"
+            ],
+            [
+              "rockwool",
+              "Rockwool"
+            ]
+          ],
+          "default": "soil"
+        },
+        {
+          "key": "fill",
+          "label": "Fill level",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 80
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "barrel_planter",
+      "name": "Half-barrel planter",
+      "size": [
+        0.62,
+        0.42,
+        0.62
+      ],
+      "category": "container",
+      "mounts": [
+        "floor"
+      ],
+      "sockets": [
+        {
+          "id": "center",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.86,
+            0
+          ]
+        },
+        {
+          "id": "probe",
+          "accepts": [
+            "sensor_soil",
+            "sensor_npk",
+            "sensor_tensiometer",
+            "sensor_soil_ph"
+          ],
+          "position": [
+            0.3,
+            0.86,
+            0
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "volume",
+          "label": "Volume",
+          "type": "number",
+          "unit": "L",
+          "min": 0.1,
+          "max": 2000,
+          "step": 0.1,
+          "default": 80
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "type": "select",
+          "options": [
+            [
+              "soil",
+              "Soil"
+            ],
+            [
+              "coco",
+              "Coco coir"
+            ],
+            [
+              "peat",
+              "Peat mix"
+            ],
+            [
+              "perlite",
+              "Perlite"
+            ],
+            [
+              "clay",
+              "Clay pebbles"
+            ],
+            [
+              "rockwool",
+              "Rockwool"
+            ]
+          ],
+          "default": "soil"
+        },
+        {
+          "key": "fill",
+          "label": "Fill level",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 80
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "stacked_planter",
+      "name": "Stacked tower planter",
+      "size": [
+        0.44,
+        1.05,
+        0.44
+      ],
+      "category": "container",
+      "mounts": [
+        "floor",
+        "surface"
+      ],
+      "sockets": [
+        {
+          "id": "top",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.98,
+            0
+          ]
+        },
+        {
+          "id": "pocket_1_1",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0.36,
+            0.18,
+            0
+          ]
+        },
+        {
+          "id": "pocket_1_2",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.18,
+            0.36
+          ]
+        },
+        {
+          "id": "pocket_1_3",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            -0.36,
+            0.18,
+            0
+          ]
+        },
+        {
+          "id": "pocket_1_4",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.18,
+            -0.36
+          ]
+        },
+        {
+          "id": "pocket_2_1",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0.36,
+            0.44,
+            0
+          ]
+        },
+        {
+          "id": "pocket_2_2",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.44,
+            0.36
+          ]
+        },
+        {
+          "id": "pocket_2_3",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            -0.36,
+            0.44,
+            0
+          ]
+        },
+        {
+          "id": "pocket_2_4",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.44,
+            -0.36
+          ]
+        },
+        {
+          "id": "pocket_3_1",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0.36,
+            0.7,
+            0
+          ]
+        },
+        {
+          "id": "pocket_3_2",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.7,
+            0.36
+          ]
+        },
+        {
+          "id": "pocket_3_3",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            -0.36,
+            0.7,
+            0
+          ]
+        },
+        {
+          "id": "pocket_3_4",
+          "accepts": [
+            "plant"
+          ],
+          "position": [
+            0,
+            0.7,
+            -0.36
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "volume",
+          "label": "Volume",
+          "type": "number",
+          "unit": "L",
+          "min": 0.1,
+          "max": 2000,
+          "step": 0.1,
+          "default": 45
+        },
+        {
+          "key": "medium",
+          "label": "Medium",
+          "type": "select",
+          "options": [
+            [
+              "soil",
+              "Soil"
+            ],
+            [
+              "coco",
+              "Coco coir"
+            ],
+            [
+              "peat",
+              "Peat mix"
+            ],
+            [
+              "perlite",
+              "Perlite"
+            ],
+            [
+              "clay",
+              "Clay pebbles"
+            ],
+            [
+              "rockwool",
+              "Rockwool"
+            ]
+          ],
+          "default": "soil"
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "propagator",
+      "name": "Heated propagator",
+      "size": [
+        0.6,
+        0.26,
+        0.4
+      ],
+      "category": "container",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 500,
+          "step": 1,
+          "default": 20
+        },
+        {
+          "key": "cells",
+          "label": "Cells",
+          "type": "number",
+          "min": 6,
+          "max": 200,
+          "step": 1,
+          "default": 40
+        },
+        {
+          "key": "sprouted",
+          "label": "Germinated",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 70
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "lamp_hps",
+      "name": "HPS lamp and reflector",
+      "size": [
+        0.6,
+        0.24,
+        0.42
+      ],
+      "category": "lighting",
+      "mounts": [
+        "ceiling"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 2000,
+          "step": 1,
+          "default": 600
+        },
+        {
+          "key": "output",
+          "label": "Dimmer",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        },
+        {
+          "key": "spectrum",
+          "label": "Spectrum",
+          "type": "select",
+          "options": [
+            [
+              "full",
+              "Full spectrum"
+            ],
+            [
+              "veg",
+              "Vegetative (blue-rich)"
+            ],
+            [
+              "bloom",
+              "Bloom (red-rich)"
+            ],
+            [
+              "white",
+              "White 3000–4000 K"
+            ],
+            [
+              "hps",
+              "High-pressure sodium"
+            ]
+          ],
+          "default": "hps"
+        },
+        {
+          "key": "beam",
+          "label": "Beam angle",
+          "type": "number",
+          "unit": "°",
+          "min": 20,
+          "max": 160,
+          "step": 5,
+          "default": 110
+        },
+        {
+          "key": "photoperiod",
+          "label": "Light hours per day",
+          "type": "number",
+          "unit": "h",
+          "min": 0,
+          "max": 24,
+          "step": 0.5,
+          "default": 18
+        },
+        {
+          "key": "efficacy",
+          "label": "Photon efficacy (0 = unknown)",
+          "type": "number",
+          "unit": "µmol/J",
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "default": 1.7
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "led_strip",
+      "name": "LED strip light",
+      "size": [
+        1,
+        0.03,
+        0.03
+      ],
+      "category": "lighting",
+      "mounts": [
+        "ceiling"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 2000,
+          "step": 1,
+          "default": 18
+        },
+        {
+          "key": "diodes",
+          "label": "Diode count",
+          "type": "number",
+          "min": 0,
+          "max": 10000,
+          "step": 1,
+          "default": 120
+        },
+        {
+          "key": "output",
+          "label": "Dimmer",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        },
+        {
+          "key": "spectrum",
+          "label": "Spectrum",
+          "type": "select",
+          "options": [
+            [
+              "full",
+              "Full spectrum"
+            ],
+            [
+              "veg",
+              "Vegetative (blue-rich)"
+            ],
+            [
+              "bloom",
+              "Bloom (red-rich)"
+            ],
+            [
+              "white",
+              "White 3000–4000 K"
+            ]
+          ],
+          "default": "white"
+        },
+        {
+          "key": "beam",
+          "label": "Beam angle",
+          "type": "number",
+          "unit": "°",
+          "min": 20,
+          "max": 160,
+          "step": 5,
+          "default": 120
+        },
+        {
+          "key": "photoperiod",
+          "label": "Light hours per day",
+          "type": "number",
+          "unit": "h",
+          "min": 0,
+          "max": 24,
+          "step": 0.5,
+          "default": 18
+        },
+        {
+          "key": "efficacy",
+          "label": "Photon efficacy (0 = unknown)",
+          "type": "number",
+          "unit": "µmol/J",
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "default": 0
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "led_highbay",
+      "name": "LED high bay",
+      "size": [
+        0.34,
+        0.24,
+        0.34
+      ],
+      "category": "lighting",
+      "mounts": [
+        "ceiling"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 2000,
+          "step": 1,
+          "default": 150
+        },
+        {
+          "key": "diodes",
+          "label": "Diode count",
+          "type": "number",
+          "min": 0,
+          "max": 10000,
+          "step": 1,
+          "default": 240
+        },
+        {
+          "key": "output",
+          "label": "Dimmer",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 100
+        },
+        {
+          "key": "spectrum",
+          "label": "Spectrum",
+          "type": "select",
+          "options": [
+            [
+              "full",
+              "Full spectrum"
+            ],
+            [
+              "veg",
+              "Vegetative (blue-rich)"
+            ],
+            [
+              "bloom",
+              "Bloom (red-rich)"
+            ],
+            [
+              "white",
+              "White 3000–4000 K"
+            ]
+          ],
+          "default": "white"
+        },
+        {
+          "key": "beam",
+          "label": "Beam angle",
+          "type": "number",
+          "unit": "°",
+          "min": 20,
+          "max": 160,
+          "step": 5,
+          "default": 90
+        },
+        {
+          "key": "photoperiod",
+          "label": "Light hours per day",
+          "type": "number",
+          "unit": "h",
+          "min": 0,
+          "max": 24,
+          "step": 0.5,
+          "default": 18
+        },
+        {
+          "key": "efficacy",
+          "label": "Photon efficacy (0 = unknown)",
+          "type": "number",
+          "unit": "µmol/J",
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "default": 0
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "fan_pedestal",
+      "name": "Pedestal fan",
+      "size": [
+        0.44,
+        1.2,
+        0.4
+      ],
+      "category": "air",
+      "mounts": [
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 500,
+          "step": 1,
+          "default": 50
+        },
+        {
+          "key": "airflow",
+          "label": "Airflow",
+          "type": "number",
+          "unit": "m³/h",
+          "min": 0,
+          "max": 6000,
+          "step": 10,
+          "default": 1200
+        },
+        {
+          "key": "speed",
+          "label": "Speed",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 60
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "fan_exhaust",
+      "name": "Shutter exhaust fan",
+      "size": [
+        0.4,
+        0.4,
+        0.16
+      ],
+      "category": "air",
+      "mounts": [
+        "wall"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 500,
+          "step": 1,
+          "default": 45
+        },
+        {
+          "key": "airflow",
+          "label": "Airflow",
+          "type": "number",
+          "unit": "m³/h",
+          "min": 0,
+          "max": 6000,
+          "step": 10,
+          "default": 900
+        },
+        {
+          "key": "speed",
+          "label": "Speed",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "radiator",
+      "name": "Hot-water radiator",
+      "size": [
+        0.9,
+        0.55,
+        0.12
+      ],
+      "category": "climate",
+      "mounts": [
+        "wall",
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "heating",
+          "label": "Heat output",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 6000,
+          "step": 50,
+          "default": 1200
+        },
+        {
+          "key": "setpoint",
+          "label": "Set point",
+          "type": "number",
+          "unit": "°C",
+          "min": 5,
+          "max": 35,
+          "step": 0.5,
+          "default": 20
+        }
+      ],
+      "ports": [
+        {
+          "id": "water_in",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            -0.5,
+            0.1,
+            0
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "water_out",
+          "medium": "water",
+          "direction": "out",
+          "position": [
+            0.5,
+            0.1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "evaporative_cooler",
+      "name": "Evaporative cooler",
+      "size": [
+        0.42,
+        0.85,
+        0.34
+      ],
+      "category": "climate",
+      "mounts": [
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 1000,
+          "step": 1,
+          "default": 80
+        },
+        {
+          "key": "airflow",
+          "label": "Airflow",
+          "type": "number",
+          "unit": "m³/h",
+          "min": 0,
+          "max": 10000,
+          "step": 10,
+          "default": 900
+        },
+        {
+          "key": "setpoint",
+          "label": "Set point",
+          "type": "number",
+          "unit": "°C",
+          "min": 10,
+          "max": 35,
+          "step": 0.5,
+          "default": 24
+        },
+        {
+          "key": "tank",
+          "label": "Tank",
+          "type": "number",
+          "unit": "L",
+          "min": 0,
+          "max": 200,
+          "step": 0.5,
+          "default": 20
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "heat_mat",
+      "name": "Seedling heat mat",
+      "size": [
+        0.6,
+        0.012,
+        0.3
+      ],
+      "category": "climate",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "surfaces": [
+        1
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 500,
+          "step": 1,
+          "default": 40
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "irrigation_sprinkler",
+      "name": "Riser sprinkler",
+      "size": [
+        0.16,
+        0.6,
+        0.16
+      ],
+      "category": "irrigation",
+      "mounts": [
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "emitters",
+          "label": "Emitters",
+          "type": "number",
+          "min": 1,
+          "max": 500,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "key": "flow",
+          "label": "Flow per emitter",
+          "type": "number",
+          "unit": "L/h",
+          "min": 0,
+          "max": 2000,
+          "step": 1,
+          "default": 60
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 500,
+          "step": 1,
+          "default": 0
+        }
+      ],
+      "ports": [
+        {
+          "id": "water_supply",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            0,
+            0.02,
+            0.5
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "ro_filter",
+      "name": "Reverse osmosis filter",
+      "size": [
+        0.42,
+        0.42,
+        0.16
+      ],
+      "category": "irrigation",
+      "mounts": [
+        "wall",
+        "surface",
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "flow",
+          "label": "Pure water output",
+          "type": "number",
+          "unit": "L/h",
+          "min": 0,
+          "max": 1000,
+          "step": 0.5,
+          "default": 15
+        },
+        {
+          "key": "recovery",
+          "label": "Recovery",
+          "type": "number",
+          "unit": "%",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "default": 40
+        }
+      ],
+      "ports": [
+        {
+          "id": "water_in",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            -0.5,
+            0.85,
+            0
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "water_out",
+          "medium": "water",
+          "direction": "out",
+          "position": [
+            0.5,
+            0.85,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "rain_barrel",
+      "name": "Rain barrel",
+      "size": [
+        0.6,
+        0.95,
+        0.6
+      ],
+      "category": "irrigation",
+      "mounts": [
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "volume",
+          "label": "Volume",
+          "type": "number",
+          "unit": "L",
+          "min": 0.1,
+          "max": 2000,
+          "step": 0.1,
+          "default": 200
+        },
+        {
+          "key": "fill",
+          "label": "Fill level",
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 80
+        }
+      ],
+      "ports": [
+        {
+          "id": "water_supply",
+          "medium": "water",
+          "direction": "out",
+          "position": [
+            0,
+            0.12,
+            0.5
+          ],
+          "capacity": 1
+        },
+        {
+          "id": "water_return",
+          "medium": "water",
+          "direction": "in",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "potting_bench",
+      "name": "Potting bench",
+      "size": [
+        1.1,
+        1.3,
+        0.55
+      ],
+      "category": "support",
+      "mounts": [
+        "floor"
+      ],
+      "surfaces": [
+        0.17,
+        0.66
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "load",
+          "label": "Rated load",
+          "type": "number",
+          "unit": "kg",
+          "min": 1,
+          "max": 1000,
+          "step": 1,
+          "default": 80
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "trolley",
+      "name": "Harvest trolley",
+      "size": [
+        0.8,
+        0.95,
+        0.5
+      ],
+      "category": "support",
+      "mounts": [
+        "floor"
+      ],
+      "surfaces": [
+        0.2,
+        0.53,
+        0.86
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "load",
+          "label": "Rated load",
+          "type": "number",
+          "unit": "kg",
+          "min": 1,
+          "max": 1000,
+          "step": 1,
+          "default": 120
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "trellis_arch",
+      "name": "Trellis arch",
+      "size": [
+        1.3,
+        2.1,
+        0.5
+      ],
+      "category": "support",
+      "mounts": [
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "load",
+          "label": "Rated load",
+          "type": "number",
+          "unit": "kg",
+          "min": 1,
+          "max": 1000,
+          "step": 1,
+          "default": 40
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "gateway",
+      "name": "Wireless gateway",
+      "size": [
+        0.2,
+        0.2,
+        0.13
+      ],
+      "category": "controller",
+      "mounts": [
+        "wall",
+        "surface",
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 8
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_in",
+          "medium": "data",
+          "direction": "in",
+          "position": [
+            0,
+            0,
+            0.5
+          ],
+          "capacity": 24
+        }
+      ]
+    },
+    {
+      "kind": "touch_panel",
+      "name": "Touch control panel",
+      "size": [
+        0.26,
+        0.18,
+        0.03
+      ],
+      "category": "controller",
+      "mounts": [
+        "wall",
+        "surface"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 10
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_in",
+          "medium": "data",
+          "direction": "in",
+          "position": [
+            0,
+            0,
+            0.5
+          ],
+          "capacity": 12
+        }
+      ]
+    },
+    {
+      "kind": "ups_battery",
+      "name": "Battery backup",
+      "size": [
+        0.16,
+        0.32,
+        0.36
+      ],
+      "category": "controller",
+      "mounts": [
+        "floor",
+        "surface"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 500,
+          "step": 1,
+          "default": 15
+        },
+        {
+          "key": "capacity",
+          "label": "Stored energy",
+          "type": "number",
+          "unit": "Wh",
+          "min": 50,
+          "max": 20000,
+          "step": 10,
+          "default": 900
+        }
+      ],
+      "ports": []
+    },
+    {
+      "kind": "alarm_beacon",
+      "name": "Alarm beacon",
+      "size": [
+        0.1,
+        0.18,
+        0.1
+      ],
+      "category": "controller",
+      "mounts": [
+        "wall",
+        "ceiling",
+        "surface",
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "watts",
+          "label": "Power draw",
+          "type": "number",
+          "unit": "W",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 5
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_in",
+          "medium": "data",
+          "direction": "in",
+          "position": [
+            0,
+            0,
+            0.5
+          ],
+          "capacity": 4
+        }
+      ]
+    },
+    {
+      "kind": "sensor_canopy",
+      "name": "Canopy height sensor",
+      "size": [
+        0.07,
+        0.07,
+        0.07
+      ],
+      "category": "sensor",
+      "mounts": [
+        "ceiling",
+        "wall",
+        "surface"
+      ],
+      "sensing": {
+        "shape": "beam",
+        "range": 1.2
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "range_max",
+          "label": "Full scale",
+          "type": "number",
+          "unit": "cm",
+          "min": 1,
+          "max": 1000,
+          "step": 1,
+          "default": 400
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_dewpoint",
+      "name": "Dew point sensor",
+      "size": [
+        0.05,
+        0.22,
+        0.05
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "wall",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.6
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_duct",
+      "name": "Duct airflow meter",
+      "size": [
+        0.18,
+        0.2,
+        0.16
+      ],
+      "category": "sensor",
+      "mounts": [
+        "wall",
+        "surface",
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "range_max",
+          "label": "Full scale",
+          "type": "number",
+          "unit": "m³/h",
+          "min": 1,
+          "max": 20000,
+          "step": 1,
+          "default": 1500
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_sapflow",
+      "name": "Sap flow sensor",
+      "size": [
+        0.05,
+        0.12,
+        0.04
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_gasexchange",
+      "name": "Leaf gas exchange clamp",
+      "size": [
+        0.07,
+        0.16,
+        0.16
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.15
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_tensiometer",
+      "name": "Soil tensiometer",
+      "size": [
+        0.05,
+        0.36,
+        0.05
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.12
+      },
+      "seat": 0.5,
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "range_max",
+          "label": "Full scale",
+          "type": "number",
+          "unit": "kPa",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 90
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_soil_ph",
+      "name": "Soil pH probe",
+      "size": [
+        0.05,
+        0.26,
+        0.05
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.12
+      },
+      "seat": 0.5,
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_turbidity",
+      "name": "Turbidity probe",
+      "size": [
+        0.046,
+        0.3,
+        0.046
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.12
+      },
+      "seat": 0.58,
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "range_max",
+          "label": "Full scale",
+          "type": "number",
+          "unit": "NTU",
+          "min": 1,
+          "max": 10000,
+          "step": 1,
+          "default": 1000
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_uv",
+      "name": "UV index sensor",
+      "size": [
+        0.06,
+        0.05,
+        0.06
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "cone",
+        "range": 0.6
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_dust",
+      "name": "Particle sensor",
+      "size": [
+        0.1,
+        0.12,
+        0.05
+      ],
+      "category": "sensor",
+      "mounts": [
+        "wall",
+        "surface",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.8
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "range_max",
+          "label": "Full scale",
+          "type": "number",
+          "unit": "µg/m³",
+          "min": 1,
+          "max": 10000,
+          "step": 1,
+          "default": 1000
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_voc",
+      "name": "Air quality sensor",
+      "size": [
+        0.09,
+        0.12,
+        0.04
+      ],
+      "category": "sensor",
+      "mounts": [
+        "wall",
+        "surface",
+        "floor"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.8
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_motion",
+      "name": "Motion sensor",
+      "size": [
+        0.07,
+        0.1,
+        0.055
+      ],
+      "category": "sensor",
+      "mounts": [
+        "wall",
+        "ceiling",
+        "surface"
+      ],
+      "sensing": {
+        "shape": "cone",
+        "range": 2.5
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_door",
+      "name": "Door contact",
+      "size": [
+        0.08,
+        0.08,
+        0.02
+      ],
+      "category": "sensor",
+      "mounts": [
+        "wall",
+        "surface"
+      ],
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_insect",
+      "name": "Insect trap camera",
+      "size": [
+        0.16,
+        0.34,
+        0.16
+      ],
+      "category": "sensor",
+      "mounts": [
+        "surface",
+        "floor",
+        "ceiling"
+      ],
+      "sensing": {
+        "shape": "sphere",
+        "range": 0.4
+      },
+      "properties": [
+        {
+          "key": "label",
+          "label": "Name",
+          "type": "text",
+          "maxLength": 60,
+          "default": ""
+        },
+        {
+          "key": "megapixels",
+          "label": "Resolution",
+          "type": "number",
+          "unit": "MP",
+          "min": 0.3,
+          "max": 100,
+          "step": 0.1,
+          "default": 5
+        }
+      ],
+      "ports": [
+        {
+          "id": "data_out",
+          "medium": "data",
+          "direction": "out",
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "capacity": 1
+        }
+      ]
+    },
+    {
+      "kind": "sensor_rain",
+      "name": "Rain gauge",
+      "size": [
+        0.17,
+        0.3,
+        0.17
+      ],
+      "category": "sensor",
+      "mounts": [
+        "floor",
+        "surface"
       ],
       "properties": [
         {

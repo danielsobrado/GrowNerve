@@ -84,3 +84,43 @@ export function SeedlingTray({ cells, sprouted }: { cells: number; sprouted: num
     {sprouts.length > 0 && <Batch key={`sprouts-${sprouts.length}`} items={sprouts} color="#86bf4e" roughness={0.55} sphere shadows />}
   </group>;
 }
+
+const TIMBER = "#a3764a";
+
+/** Timber bench with a lower shelf, a back board and a tool rail. */
+export function PottingBench() {
+  return <group>
+    <Batch color={TIMBER} roughness={0.88} surface="concrete" shadows items={[
+      ...corners(0.51, 0.235).map(([x, z]): Instance => ({ position: [x, z < 0 ? 0.65 : 0.42, z], scale: [0.055, z < 0 ? 1.3 : 0.84, 0.055] })),
+      ...range(5).map((i): Instance => ({ position: [0, 0.846, -0.22 + i * 0.11], scale: [1.1, 0.024, 0.104] })),
+      ...range(5).map((i): Instance => ({ position: [0, 0.209, -0.2 + i * 0.1], scale: [1, 0.022, 0.085] })),
+      { position: [0, 1.0, -0.225], scale: [1, 0.09, 0.02] }, { position: [0, 1.23, -0.225], scale: [1.08, 0.09, 0.022] },
+    ]} />
+    <Batch color="#59645f" metalness={0.85} roughness={0.35} items={range(6).map((i): Instance => ({ position: [-0.4 + i * 0.16, 1.2, -0.2], scale: [0.008, 0.008, 0.04] }))} />
+  </group>;
+}
+
+const TROLLEY_DECKS = [0.19, 0.5035, 0.817];
+
+export function HarvestTrolley() {
+  return <group>
+    <Batch color="#cfd6d2" metalness={0.45} roughness={0.5} shadows items={[
+      ...corners(0.375, 0.225).map(([x, z]): Instance => ({ position: [x, x < 0 ? 0.51 : 0.45, z], scale: [0.022, x < 0 ? 0.86 : 0.74, 0.022] })),
+      ...TROLLEY_DECKS.map((y): Instance => ({ position: [0, y - 0.007, 0], scale: [0.76, 0.014, 0.46] })),
+      { position: [-0.385, 0.935, 0], scale: [0.026, 0.026, 0.48] },
+    ]} />
+    {corners(0.35, 0.2).map(([x, z]) => <mesh key={`${x}/${z}`} position={[x, 0.045, z]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.045, 0.045, 0.026, 28]} /><meshStandardMaterial color="#1b211e" roughness={0.7} /></mesh>)}
+  </group>;
+}
+
+/** Garden arch whose sides carry climbing crops. */
+export function TrellisArch() {
+  const radius = 0.62, spring = 1.46;
+  return <group>
+    {[-0.23, 0.23].map((z) => <Tube key={z} radius={0.014} color="#2c3a33" metalness={0.6} segments={60} points={[[-radius, 0, z], [-radius, spring / 2, z], [-radius, spring, z], ...range(5).map((i): Vec3 => { const a = Math.PI * (1 - (i + 1) / 6); return [Math.cos(a) * radius, spring + Math.sin(a) * radius, z]; }), [radius, spring, z], [radius, spring / 2, z], [radius, 0, z]]} />)}
+    <Batch color="#3a4b42" metalness={0.5} roughness={0.45} shadows items={[
+      ...[-radius, radius].flatMap((x) => range(7).map((i): Instance => ({ position: [x, 0.18 + i * 0.21, 0], scale: [0.01, 0.01, 0.46] }))),
+      ...range(7).map((i): Instance => { const a = Math.PI * (i + 1) / 8; return { position: [Math.cos(a) * radius, spring + Math.sin(a) * radius, 0], scale: [0.01, 0.01, 0.46] }; }),
+    ]} />
+  </group>;
+}

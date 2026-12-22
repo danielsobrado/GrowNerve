@@ -346,6 +346,13 @@ Each entry in `config/crops.json` becomes a catalog component. To add a crop, ad
 
 Light guides marked `published` (lettuce, tomato, pepper, cucumber, strawberry) follow Michigan State University Extension's Urban Ag Series, part 2; where that table says only "more than", the listed good level is that figure. Every other guide value, and all physiology, is a typical estimate for the crop type and should be replaced with cultivar data where it matters.
 
+### Devices and instruments in the simulation
+
+- An air conditioner is a coil at `cooling_coil_temperature`: its capacity is shared between cooling the air and condensing vapour the coil cannot hold.
+- An evaporative cooler brings air part of the way (`evaporative_pad_effectiveness`) to its wet-bulb state, so it cools well only when the air is dry.
+- Every device reports the electricity it draws at the solved balance, which the energy meter adds up.
+- Instruments report simulated values where the model has them: canopy gap, dew point, leaf wetness, sap flow, CO₂ uptake, exhaust airflow, water level and weight lost to water use. Sensors for quantities outside the model (soil, nutrients, gases, particles, UV, motion, doors, insects, rain) can be placed and wired but show no reading.
+
 ### Simulation
 
 `simulation/` solves light, air and climate in a web worker whenever something physical in the layout changes. Constants are in `config/simulation.yaml`. Room conditions and the sun settings belong to the session, not to the layout file.
@@ -355,7 +362,7 @@ Light guides marked `published` (lettuce, tomato, pepper, cucumber, strawberry) 
 | Light | Monte Carlo photon tracing from each fixture's watts, dimmer, efficacy and beam angle, with reflection off lining and equipment and absorption with depth in foliage | Wavelength, mirror-like reflection, exact equipment shapes (boxes are used) |
 | Outdoor light | Clear-sky sun and diffuse sky for a latitude, day and solar time | Clouds, surrounding buildings |
 | Air | Incompressible flow on a staggered grid with fans, buoyancy, leaf drag and exhaust with passive floor vents | Turbulence below the cell size, ducts, fan curves |
-| Climate | Steady heat, vapour and CO₂ balance with light-driven transpiration and photosynthesis per crop, plus heaters, air conditioners, dehumidifiers, misting and CO₂ injectors working towards their set points; the air solver adds the spatial pattern | Warm-up over time, on-off cycling, drying by the air conditioner, measured cultivar data, evaporation from pots and tanks |
+| Climate | Steady heat, vapour and CO₂ balance with light-driven transpiration and photosynthesis per crop, plus heaters, air conditioners, dehumidifiers, misting and CO₂ injectors working towards their set points; the air solver adds the spatial pattern | Warm-up over time, on-off cycling, cooling coils whose temperature varies with load, measured cultivar data, evaporation from pots and tanks |
 
 A fixture without a photon efficacy runs on the configured assumption and the panel says so. Air and climate are solved for closed tents only. Plant constants are estimates per crop. The results have been checked against analytic cases in `simulation.test.ts`, not against a real tent, so treat them as planning estimates.
 

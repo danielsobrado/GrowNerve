@@ -215,3 +215,144 @@ export function WeatherStation() {
     <mesh position={[0, 1.595, 0]}><sphereGeometry args={[0.004, 8, 6]} /><meshStandardMaterial color="#1d2521" /></mesh>
   </group>;
 }
+
+/** Ultrasonic ranger with its two transducers facing down. */
+export function CanopySensor() {
+  return <group>
+    <Casing size={[0.07, 0.045, 0.07]} position={[0, 0.0475, 0]} color="#22302a" radius={0.008} />
+    {[-0.016, 0.016].map((x) => <group key={x} position={[x, 0, 0]}>
+      <mesh position={[0, 0.014, 0]}><cylinderGeometry args={[0.0145, 0.0145, 0.026, 28]} /><meshStandardMaterial color="#cdd5d1" metalness={0.92} roughness={0.22} /></mesh>
+      <mesh position={[0, 0.0008, 0]} rotation={[Math.PI / 2, 0, 0]}><circleGeometry args={[0.0115, 28]} /><meshStandardMaterial color="#0b100e" roughness={0.9} /></mesh>
+    </group>)}
+    <StatusLight position={[0, 0.05, 0.0355]} />
+  </group>;
+}
+
+/** Chilled mirror under a stack of radiation shields. */
+export function DewPointSensor() {
+  return <group>
+    {range(6).map((i) => <mesh key={i} position={[0, 0.085 + i * 0.018, 0]} castShadow><cylinderGeometry args={[0.018, 0.025, 0.009, 32]} /><meshStandardMaterial color="#f3f5f3" roughness={0.5} /></mesh>)}
+    <mesh position={[0, 0.13, 0]}><cylinderGeometry args={[0.009, 0.009, 0.12, 20]} /><meshStandardMaterial color="#8d9893" metalness={0.7} roughness={0.35} /></mesh>
+    <mesh position={[0, 0.036, 0]} castShadow><cylinderGeometry args={[0.013, 0.02, 0.072, 28]} /><meshStandardMaterial color="#2d5f86" roughness={0.45} /></mesh>
+    <mesh position={[0, 0.2, 0]}><sphereGeometry args={[0.018, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#f3f5f3" roughness={0.5} /></mesh>
+  </group>;
+}
+
+export function DuctMeter() {
+  return <group>
+    <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.08, 0.08, 0.14, 48, 1, true]} /><meshStandardMaterial color="#cbd3cf" metalness={0.88} roughness={0.3} side={2} /></mesh>
+    {[-0.068, 0.068].map((z) => <Ring key={z} radius={0.082} tube={0.005} position={[0, 0.08, z]} color="#9aa5a0" segments={48} />)}
+    <Batch color="#8d9893" metalness={0.85} items={range(4).map((i): Instance => ({ position: [0, 0.08, 0], scale: [0.156, 0.003, 0.02], rotation: [0, 0, i * Math.PI / 4] }))} />
+    <Casing size={[0.07, 0.036, 0.06]} position={[0, 0.18, 0]} color="#22302a" radius={0.008} />
+    <mesh position={[0, 0.182, 0.0308]}><planeGeometry args={[0.046, 0.018]} /><meshStandardMaterial color="#04130c" emissive="#9be07f" emissiveIntensity={0.8} /></mesh>
+  </group>;
+}
+
+/** Heated and reference needles strapped to a stem. */
+export function SapFlowSensor() {
+  return <group>
+    <mesh position={[0, 0.06, 0]} castShadow><cylinderGeometry args={[0.02, 0.02, 0.09, 32, 1, false, 0.5, 5.3]} /><meshStandardMaterial color="#d7dcd9" metalness={0.5} roughness={0.35} side={2} /></mesh>
+    {[0.03, 0.09].map((y) => <Ring key={y} radius={0.0205} tube={0.002} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} color="#1d2521" metalness={0} />)}
+    <Batch color="#e2702d" items={[0.046, 0.074].map((y): Instance => ({ position: [0.012, y, 0.013], scale: [0.02, 0.006, 0.006] }))} />
+    <Tube points={[[0.02, 0.046, 0.012], [0.026, 0.02, 0.012], [0.018, 0.002, 0.012]]} radius={0.0022} color="#151b18" />
+  </group>;
+}
+
+/** Cuvette that closes on one leaf, on a small tripod. */
+export function GasExchangeClamp() {
+  return <group>
+    {range(3).map((i) => { const a = i * Math.PI * 2 / 3; return <Tube key={i} points={[[0, 0.07, -0.03], [Math.cos(a) * 0.032, 0.002, -0.03 + Math.sin(a) * 0.04]]} radius={0.0028} color="#aab4af" metalness={0.8} segments={4} />; })}
+    <Casing size={[0.04, 0.05, 0.08]} position={[0, 0.095, -0.035]} color="#e9ecea" radius={0.008} />
+    {[0.112, 0.13].map((y) => <group key={y} position={[0, y, 0.035]}><mesh castShadow><cylinderGeometry args={[0.03, 0.03, 0.007, 36]} /><meshStandardMaterial color="#26302b" roughness={0.5} /></mesh><Batch color="#26302b" items={[{ position: [0, 0, -0.045], scale: [0.02, 0.006, 0.05] }]} /></group>)}
+    <mesh position={[0, 0.142, 0.035]}><cylinderGeometry args={[0.022, 0.024, 0.018, 36]} /><meshPhysicalMaterial color="#dff1ee" transparent opacity={0.45} roughness={0.05} clearcoat={1} /></mesh>
+    <StatusLight position={[0, 0.121, -0.035]} />
+  </group>;
+}
+
+export function Tensiometer() {
+  return <group>
+    <mesh position={[0, 0.03, 0]} castShadow><capsuleGeometry args={[0.011, 0.04, 6, 24]} /><meshStandardMaterial color="#efe9dc" roughness={0.95} /></mesh>
+    <mesh position={[0, 0.17, 0]}><cylinderGeometry args={[0.0095, 0.0095, 0.23, 24]} /><meshPhysicalMaterial color="#a9d7ea" transparent opacity={0.6} roughness={0.08} clearcoat={1} /></mesh>
+    <mesh position={[0, 0.3, 0]} castShadow><cylinderGeometry args={[0.013, 0.011, 0.04, 24]} /><meshStandardMaterial color="#1d2521" roughness={0.55} /></mesh>
+    <group position={[0, 0.265, 0.016]}><mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.024, 0.024, 0.014, 36]} /><meshStandardMaterial color="#c9b26a" metalness={0.8} roughness={0.3} /></mesh><mesh position={[0, 0, 0.0075]}><circleGeometry args={[0.0205, 32]} /><meshStandardMaterial color="#f5f6f2" roughness={0.5} /></mesh><mesh position={[0.004, 0.005, 0.008]} rotation={[0, 0, -0.7]}><planeGeometry args={[0.0016, 0.018]} /><meshStandardMaterial color="#c3281c" /></mesh></group>
+    <mesh position={[0, 0.34, 0]}><cylinderGeometry args={[0.016, 0.016, 0.04, 6]} /><meshStandardMaterial color="#3f8f4d" roughness={0.5} /></mesh>
+  </group>;
+}
+
+export function SoilPhProbe() {
+  return <group>
+    <mesh position={[0, 0.025, 0]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.008, 0.05, 24]} /><meshStandardMaterial color="#cdd5d1" metalness={0.92} roughness={0.22} /></mesh>
+    <mesh position={[0, 0.11, 0]} castShadow><cylinderGeometry args={[0.008, 0.008, 0.12, 24]} /><meshStandardMaterial color="#cdd5d1" metalness={0.92} roughness={0.22} /></mesh>
+    <mesh position={[0, 0.215, 0]} castShadow><cylinderGeometry args={[0.024, 0.017, 0.09, 36]} /><meshStandardMaterial color="#d9a52f" roughness={0.45} /></mesh>
+    <mesh position={[0, 0.2605, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.02, 32]} /><meshStandardMaterial color="#04130c" emissive="#ffd86a" emissiveIntensity={0.7} /></mesh>
+  </group>;
+}
+
+/** Slotted optical head: light crosses the gap and dims with suspended matter. */
+export function TurbidityProbe() {
+  return <group>
+    <Batch color="#1d2521" shadows items={[-0.011, 0.011].map((x): Instance => ({ position: [x, 0.02, 0], scale: [0.009, 0.04, 0.022] }))} />
+    <mesh position={[-0.0062, 0.018, 0]} rotation={[0, Math.PI / 2, 0]}><circleGeometry args={[0.0045, 18]} /><meshStandardMaterial color="#2a0808" emissive="#ff5a3a" emissiveIntensity={2} /></mesh>
+    <mesh position={[0, 0.13, 0]} castShadow><cylinderGeometry args={[0.0165, 0.0165, 0.18, 32]} /><meshStandardMaterial color="#26302b" roughness={0.5} /></mesh>
+    <mesh position={[0, 0.245, 0]} castShadow><cylinderGeometry args={[0.02, 0.0175, 0.05, 32]} /><meshStandardMaterial color="#7a5a3a" roughness={0.42} /></mesh>
+    <mesh position={[0, 0.285, 0]}><cylinderGeometry args={[0.006, 0.011, 0.03, 20]} /><meshStandardMaterial color="#1d2521" roughness={0.7} /></mesh>
+  </group>;
+}
+
+export function UvSensor() {
+  return <group>
+    <mesh position={[0, 0.013, 0]} castShadow><cylinderGeometry args={[0.028, 0.03, 0.026, 40]} /><meshStandardMaterial color="#26302b" roughness={0.45} /></mesh>
+    <mesh position={[0, 0.028, 0]}><cylinderGeometry args={[0.02, 0.024, 0.008, 40]} /><meshStandardMaterial color="#cbd3cf" metalness={0.85} roughness={0.28} /></mesh>
+    <mesh position={[0, 0.031, 0]}><sphereGeometry args={[0.0165, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshPhysicalMaterial color="#8a6bff" transparent opacity={0.7} roughness={0.05} clearcoat={1} /></mesh>
+  </group>;
+}
+
+export function ParticleSensor() {
+  return <group>
+    <Casing size={[0.1, 0.12, 0.045]} position={[0, 0.06, 0]} color="#e9ecea" radius={0.01} />
+    <mesh position={[0.018, 0.042, 0.0228]}><circleGeometry args={[0.022, 32]} /><meshStandardMaterial color="#101613" roughness={0.8} /></mesh>
+    {range(3).map((i) => <Ring key={i} radius={0.007 + i * 0.007} tube={0.0009} position={[0.018, 0.042, 0.0235]} color="#59645f" />)}
+    <Batch color="#101613" items={range(5).map((i): Instance => ({ position: [-0.03, 0.026 + i * 0.008, 0.0228], scale: [0.022, 0.003, 0.001] }))} />
+    <mesh position={[0, 0.094, 0.0229]}><planeGeometry args={[0.066, 0.022]} /><meshStandardMaterial color="#04130c" emissive="#7fe0ff" emissiveIntensity={0.8} /></mesh>
+  </group>;
+}
+
+export function MotionSensor() {
+  return <group>
+    <Casing size={[0.066, 0.1, 0.032]} position={[0, 0.05, -0.01]} color="#f3f5f3" radius={0.01} />
+    <mesh position={[0, 0.056, 0.004]} rotation={[Math.PI / 2, 0, 0]}><sphereGeometry args={[0.024, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshPhysicalMaterial color="#e6ebe6" roughness={0.35} transparent opacity={0.92} flatShading /></mesh>
+    <StatusLight position={[0, 0.018, 0.0065]} />
+  </group>;
+}
+
+/** Reed switch beside its magnet. */
+export function DoorContact() {
+  return <group>
+    <Casing size={[0.034, 0.08, 0.018]} position={[-0.022, 0.04, 0]} color="#f3f5f3" radius={0.005} />
+    <Casing size={[0.018, 0.055, 0.015]} position={[0.03, 0.04, 0]} color="#f3f5f3" radius={0.004} />
+    <Batch color="#a9b3ae" metalness={0.8} items={[-0.028, 0.028].map((y): Instance => ({ position: [-0.022, 0.04 + y, 0.0092], scale: [0.008, 0.008, 0.001] }))} />
+    <StatusLight position={[-0.022, 0.04, 0.009]} />
+  </group>;
+}
+
+/** Yellow sticky card watched by a camera under a rain hood. */
+export function InsectTrap() {
+  return <group>
+    <mesh position={[0, 0.012, 0]} castShadow><cylinderGeometry args={[0.065, 0.075, 0.024, 40]} /><meshStandardMaterial color="#26302b" roughness={0.5} /></mesh>
+    <Batch color="#aab4af" metalness={0.8} items={[-0.062, 0.062].map((x): Instance => ({ position: [x, 0.16, -0.02], scale: [0.006, 0.28, 0.006] }))} />
+    <Batch color="#f4d21f" roughness={0.35} shadows items={[{ position: [0, 0.15, -0.02], scale: [0.11, 0.19, 0.002] }]} />
+    <Batch color="#1a1512" items={range(16).map((i): Instance => ({ position: [-0.045 + (i * 0.618 % 1) * 0.09, 0.07 + (i * 0.755 % 1) * 0.16, -0.0186], scale: [0.004, 0.0025, 0.0015], rotation: [0, 0, i * 1.7] }))} />
+    <mesh position={[0, 0.318, 0]} castShadow><coneGeometry args={[0.08, 0.044, 40]} /><meshStandardMaterial color="#3f6b4a" roughness={0.55} /></mesh>
+    <Casing size={[0.034, 0.03, 0.03]} position={[0, 0.28, 0.045]} color="#1d2521" radius={0.006} />
+  </group>;
+}
+
+export function RainGauge() {
+  return <group>
+    <mesh position={[0, 0.2, 0]} castShadow><cylinderGeometry args={[0.083, 0.07, 0.2, 48, 1, true]} /><meshStandardMaterial color="#f3f5f3" roughness={0.45} side={2} /></mesh>
+    <mesh position={[0, 0.245, 0]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.078, 0.08, 48, 1, true]} /><meshStandardMaterial color="#1d2521" roughness={0.6} side={2} /></mesh>
+    <mesh position={[0, 0.07, 0]} castShadow><cylinderGeometry args={[0.07, 0.07, 0.07, 48]} /><meshStandardMaterial color="#26302b" roughness={0.55} /></mesh>
+    <Batch color="#101613" items={range(12).map((i): Instance => { const a = i * Math.PI / 6; return { position: [Math.cos(a) * 0.07, 0.07, Math.sin(a) * 0.07], scale: [0.003, 0.04, 0.012], rotation: [0, -a, 0] }; })} />
+    {range(3).map((i) => { const a = i * Math.PI * 2 / 3; return <mesh key={i} position={[Math.cos(a) * 0.05, 0.018, Math.sin(a) * 0.05]}><cylinderGeometry args={[0.006, 0.006, 0.036, 14]} /><meshStandardMaterial color="#aab4af" metalness={0.8} roughness={0.35} /></mesh>; })}
+  </group>;
+}

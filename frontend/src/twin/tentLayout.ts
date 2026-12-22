@@ -1,5 +1,5 @@
 import { validateConnections, type LayoutConnection } from "./layoutConnections";
-import { catalog, definitionFor, socketAccepts, specsFor, type ComponentSocket, type Mount } from "./componentCatalog";
+import { catalog, definitionFor, isLamp, socketAccepts, specsFor, type ComponentSocket, type Mount } from "./componentCatalog";
 import { DESIGNER } from "./designerConfig";
 import { boxesIntersect, footprint, localToWorld, rotateOffset } from "./placement/geometry";
 export { catalog, specsFor } from "./componentCatalog";
@@ -343,7 +343,7 @@ export function layoutSummary(layout: TentLayout): LayoutSummary {
     counts.set(itemName(item.kind), (counts.get(itemName(item.kind)) ?? 0) + 1);
     const w = typeof item.props.watts === "number" ? item.props.watts : 0;
     totalWatts += w;
-    if (item.kind.startsWith("led_")) {
+    if (isLamp(item.kind)) {
       leds++;
       const draw = w * (Number(item.props.output) / 100);
       lightWatts += draw;

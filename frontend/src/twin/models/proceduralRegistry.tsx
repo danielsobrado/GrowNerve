@@ -4,11 +4,11 @@ import { CarbonFilter, DosingPump, TowerFan, WaterChiller } from "./ClimateModel
 import { AirPump, Controller, DwcReservoir, LettucePlant } from "./GrowModels";
 import { HydroponicTower } from "./HydroponicTower";
 import { crops } from "../cropCatalog";
-import { CoirSlab, DutchBucket, EbbFlowTray, HangingBasket, KratkyJar, LivingWall, NutrientTank, RaisedBed, TrellisPanel } from "./ContainerModels";
-import { AirConditioner, CeilingFan, Co2Injector, Dehumidifier, GrowBulb, Heater, MistingLine, PowerStrip, TrackSpot, TubeLight, UvSterilizer, ValveManifold, WallFan, WaterPump } from "./DeviceModels";
+import { BarrelPlanter, CoirSlab, DutchBucket, EbbFlowTray, GrowBag, HangingBasket, KratkyJar, LivingWall, NutrientTank, Propagator, RaisedBed, StackedPlanter, TrellisPanel, WindowBox } from "./ContainerModels";
+import { AirConditioner, AlarmBeacon, BatteryBackup, CeilingFan, Co2Injector, Dehumidifier, EvaporativeCooler, Gateway, GrowBulb, HeatMat, Heater, HighBay, HpsLamp, LedStrip, MistingLine, OsmosisFilter, PedestalFan, PowerStrip, Radiator, RainBarrel, RiserSprinkler, ShutterFan, TouchPanel, TrackSpot, TubeLight, UvSterilizer, ValveManifold, WallFan, WaterPump } from "./DeviceModels";
 import { PlantModel } from "./PlantModel";
-import { Anemometer, Co2Sensor, EnergyMeter, FlowSensor, GasSensor, GrowCamera, LeafSensor, LeakSensor, NpkProbe, OrpProbe, OxygenProbe, PressureSensor, SmokeDetector, SoilProbe, Spectrometer, StemSensor, ThermalCamera, WeatherStation, WeighingPlatform, WetnessSensor } from "./SensorModels";
-import { GrowTable, NftChannel, SeedlingTray, ShelfRack } from "./SupportModels";
+import { Anemometer, CanopySensor, Co2Sensor, DewPointSensor, DoorContact, DuctMeter, EnergyMeter, FlowSensor, GasExchangeClamp, GasSensor, GrowCamera, InsectTrap, LeafSensor, LeakSensor, MotionSensor, NpkProbe, OrpProbe, OxygenProbe, ParticleSensor, PressureSensor, RainGauge, SapFlowSensor, SmokeDetector, SoilPhProbe, SoilProbe, Spectrometer, StemSensor, Tensiometer, ThermalCamera, TurbidityProbe, UvSensor, WeatherStation, WeighingPlatform, WetnessSensor } from "./SensorModels";
+import { GrowTable, HarvestTrolley, NftChannel, PottingBench, SeedlingTray, ShelfRack, TrellisArch } from "./SupportModels";
 
 interface ModelContext { props: Record<string, string | number>; quality: TwinPerformanceProfile }
 
@@ -56,6 +56,44 @@ export const PROCEDURAL_MODELS: ModelRegistry = {
   uv_sterilizer: () => <UvSterilizer />,
   valve_manifold: ({ props }) => <ValveManifold zones={Number(props.zones)} />,
   power_strip: ({ props }) => <PowerStrip outlets={Number(props.outlets)} />,
+  grow_bag: ({ props }) => <GrowBag medium={String(props.medium)} />,
+  window_box: ({ props }) => <WindowBox medium={String(props.medium)} fill={Number(props.fill)} />,
+  barrel_planter: ({ props }) => <BarrelPlanter medium={String(props.medium)} fill={Number(props.fill)} />,
+  stacked_planter: ({ props }) => <StackedPlanter medium={String(props.medium)} />,
+  propagator: ({ props }) => <Propagator cells={Number(props.cells)} sprouted={Number(props.sprouted)} />,
+  lamp_hps: ({ props }) => <HpsLamp output={Number(props.output)} />,
+  led_strip: (context) => <LedStrip {...lamp(context)} />,
+  led_highbay: (context) => <HighBay {...lamp(context)} />,
+  fan_pedestal: ({ props }) => <PedestalFan speed={Number(props.speed)} />,
+  fan_exhaust: ({ props }) => <ShutterFan speed={Number(props.speed)} />,
+  radiator: () => <Radiator />,
+  evaporative_cooler: () => <EvaporativeCooler />,
+  heat_mat: () => <HeatMat />,
+  irrigation_sprinkler: () => <RiserSprinkler />,
+  ro_filter: () => <OsmosisFilter />,
+  rain_barrel: () => <RainBarrel />,
+  potting_bench: () => <PottingBench />,
+  trolley: () => <HarvestTrolley />,
+  trellis_arch: () => <TrellisArch />,
+  gateway: () => <Gateway />,
+  touch_panel: () => <TouchPanel />,
+  ups_battery: () => <BatteryBackup />,
+  alarm_beacon: () => <AlarmBeacon />,
+  sensor_canopy: () => <CanopySensor />,
+  sensor_dewpoint: () => <DewPointSensor />,
+  sensor_duct: () => <DuctMeter />,
+  sensor_sapflow: () => <SapFlowSensor />,
+  sensor_gasexchange: () => <GasExchangeClamp />,
+  sensor_tensiometer: () => <Tensiometer />,
+  sensor_soil_ph: () => <SoilPhProbe />,
+  sensor_turbidity: () => <TurbidityProbe />,
+  sensor_uv: () => <UvSensor />,
+  sensor_dust: () => <ParticleSensor />,
+  sensor_voc: () => <GasSensor color="#4f8fd0" />,
+  sensor_motion: () => <MotionSensor />,
+  sensor_door: () => <DoorContact />,
+  sensor_insect: () => <InsectTrap />,
+  sensor_rain: () => <RainGauge />,
   sensor_orp: () => <OrpProbe />,
   sensor_pressure: () => <PressureSensor />,
   sensor_npk: () => <NpkProbe />,

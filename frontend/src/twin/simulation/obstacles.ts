@@ -9,9 +9,9 @@ export interface Block { id: string; kind: BlockKind; center: Vec3; half: Vec3; 
 
 const DECK_THICKNESS = 0.02;
 /** Shapes that fill only part of their bounding box. */
-const FILL: Partial<Record<string, number>> = { tower: 0.45, carbon_filter: 0.89, fan_clip: 0.7, fan_inline: 0.8, fan_wall: 0.7, fan_ceiling: 0.2, led_bulb: 0.6, hanging_basket: 0.8 };
+const FILL: Partial<Record<string, number>> = { tower: 0.45, carbon_filter: 0.89, fan_clip: 0.7, fan_inline: 0.8, fan_wall: 0.7, fan_ceiling: 0.2, led_bulb: 0.6, hanging_basket: 0.8, fan_pedestal: 0.4, stacked_planter: 0.7, barrel_planter: 0.88, rain_barrel: 0.88 };
 /** Too thin to matter next to a solver cell. */
-const PROBES = new Set(["sensor_ph", "sensor_ec", "sensor_temp", "sensor_level", "sensor_do", "sensor_soil", "sensor_orp", "sensor_npk", "sensor_airspeed", "sensor_wetness", "sensor_stem", "sensor_weather", "trellis_panel", "mister"]);
+const PROBES = new Set(["sensor_ph", "sensor_ec", "sensor_temp", "sensor_level", "sensor_do", "sensor_soil", "sensor_orp", "sensor_npk", "sensor_airspeed", "sensor_wetness", "sensor_stem", "sensor_weather", "trellis_panel", "mister", "trellis_arch", "irrigation_sprinkler", "led_strip", "heat_mat", "sensor_dewpoint", "sensor_sapflow", "sensor_tensiometer", "sensor_soil_ph", "sensor_turbidity", "sensor_insect"]);
 
 /** Reduces equipment to the boxes the solvers see. */
 export function blocksFor(items: LayoutItem[]): Block[] {

@@ -88,8 +88,13 @@ const plantComponent = ({ kind, name, size, cultivar, stage }: Crop) => ({
 /** Equipment comes from its own file; every crop becomes a component too. */
 export const catalog = validateComponentCatalog({ version: source.version, components: [...source.components, ...crops.map(plantComponent)] });
 
+const EXHAUST_FANS = new Set(["fan_inline", "fan_exhaust"]);
 const byKind = new Map(catalog.map((entry) => [entry.kind, entry]));
 export const definitionFor = (kind: string): ComponentDefinition | undefined => byKind.get(kind);
+/** Every kind of grow light, whatever its technology. */
+export const isLamp = (kind: string): boolean => byKind.get(kind)?.category === "lighting";
+/** Fans that move air out of the tent rather than around it. */
+export const isExhaust = (kind: string): boolean => EXHAUST_FANS.has(kind);
 export const specsFor = (kind: string): PropSpec[] => byKind.get(kind)?.properties ?? [];
 
 export const socketAccepts = (socket: ComponentSocket, kind: string): boolean => socket.accepts.includes(kind) || socket.accepts.includes(byKind.get(kind)?.category ?? "");

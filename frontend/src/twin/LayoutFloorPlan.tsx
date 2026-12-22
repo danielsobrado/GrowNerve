@@ -1,3 +1,4 @@
+import { isLamp } from "./componentCatalog";
 import { connectionGeometry } from "./layoutConnections";
 import { displayName, footprint, type TentLayout } from "./tentLayout";
 
@@ -12,7 +13,7 @@ export function LayoutFloorPlan({ layout, onSelect }: { layout: TentLayout; onSe
       const [x, , z] = item.position;
       return <g key={item.id} role="button" tabIndex={0} aria-label={displayName(item)} onClick={() => onSelect(item.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); onSelect(item.id); } }}>
         <title>{displayName(item)} · elevation {item.position[1]} m</title>
-        <rect x={x - w / 2} y={z - d / 2} width={w} height={d} fill={item.kind.startsWith("led_") ? "#e3ce7a" : "#8ec6a0"} fillOpacity={.36} stroke="#bad7bd" strokeWidth={padding * .06} />
+        <rect x={x - w / 2} y={z - d / 2} width={w} height={d} fill={isLamp(item.kind) ? "#e3ce7a" : "#8ec6a0"} fillOpacity={.36} stroke="#bad7bd" strokeWidth={padding * .06} />
       </g>;
     })}
   </svg>;

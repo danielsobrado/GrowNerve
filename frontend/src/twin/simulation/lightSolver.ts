@@ -1,3 +1,4 @@
+import { isLamp } from "../componentCatalog";
 import { rotateOffset } from "../placement/geometry";
 import type { LayoutItem, TentLayout, Vec3 } from "../tentLayout";
 import { SIMULATION, type SimulationSettings } from "./config";
@@ -117,7 +118,7 @@ export class LightSolver {
     this.closed = layout.environment === "tent";
     this.half = [layout.tent[0] / 2, layout.tent[2] / 2];
     this.height = layout.tent[1];
-    const fixtures = settings.lightsOn ? layout.items.filter((item) => item.kind.startsWith("led_") && Number(item.props.watts) * Number(item.props.output) > 0) : [];
+    const fixtures = settings.lightsOn ? layout.items.filter((item) => isLamp(item.kind) && Number(item.props.watts) * Number(item.props.output) > 0) : [];
     this.assumedFixtures = fixtures.filter((item) => !Number(item.props.efficacy)).length;
     this.emitters = [...fixtures.map(fixtureEmitter), ...(this.closed ? [] : skyEmitters(layout, settings))];
     this.total = this.emitters.reduce((sum, emitter) => sum + emitter.flux, 0);

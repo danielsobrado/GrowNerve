@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cropFor } from "../cropCatalog";
 import { createItem, initialTentLayout, insertItem, resizeTent, type LayoutItem, type TentLayout, type Vec3 } from "../tentLayout";
 import { AirSolver } from "./airSolver";
-import { balanceClimate, exchangeFor, leafExchange, relativeHumidity, roomAir, saturationDensity, saturationPressure, vapourDeficit } from "./climate";
+import { balanceClimate, dewPoint, wetBulb, exchangeFor, leafExchange, relativeHumidity, roomAir, saturationDensity, saturationPressure, vapourDeficit } from "./climate";
 import { SIMULATION } from "./config";
 import { readingsFor, sliceConditions } from "./conditions";
 import { createGrid, sampleField } from "./grid";
@@ -116,6 +116,27 @@ describe("controlled devices", () => {
     expect(co2).toBeGreaterThan(930);
     expect(co2).toBeLessThanOrEqual(1000);
   });
+  it("dry the air with a cold coil, but not below what the coil can condense", () => {
+    const humid = balance("air_conditioner", { cooling: 3000, setpoint: 22, watts: 900 }, { ...settings, roomTemperature: 32, roomHumidity: 70 }), room = roomAir({ ...settings, roomTemperature: 32, roomHumidity: 70 });
+    expect(humid.air.vapour).toBeLessThan(room.vapour * 0.8);
+    const dry = { ...settings, roomTemperature: 32, roomHumidity: 15 };
+    expect(balance("air_conditioner", { cooling: 3000, setpoint: 22, watts: 900 }, dry).air.vapour).toBeCloseTo(roomAir(dry).vapour, 3);
+    const { heat, vapour } = humid.devices.get("device")!, duty = humid.devices.get("device")!.power / 900;
+    expect(-heat - vapour * 2450).toBeCloseTo(3000 * duty, 0);
+  });
+  it("cool by evaporation towards the wet bulb, and only in dry air", () => {
+    const props = { airflow: 1500, setpoint: 20, watts: 0 }, dry = { ...settings, roomTemperature: 34, roomHumidity: 20 }, damp = { ...dry, roomHumidity: 95 };
+    const cooled = balance("evaporative_cooler", props, dry).air;
+    expect(cooled.temperature).toBeLessThan(32);
+    expect(cooled.temperature).toBeGreaterThan(wetBulb(34, roomAir(dry).vapour));
+    expect(cooled.vapour).toBeGreaterThan(roomAir(dry).vapour);
+    expect(34 - balance("evaporative_cooler", props, damp).air.temperature).toBeLessThan(0.6);
+  });
+  it("agree with reference dew point and wet bulb values", () => {
+    const density = saturationDensity(25) * 0.5;
+    expect(dewPoint(25, density)).toBeCloseTo(13.9, 0);
+    expect(wetBulb(25, density)).toBeCloseTo(17.9, 0);
+  });
   it("blow a ceiling fan's air downward", () => {
     const result = blow(put(initialTentLayout(), "fan_ceiling", "fan", [0, 2.1, 0], { props: { speed: 100 } }));
     expect(sampleField(result.grid, result.velocity, [0, 1.6, 0], 3, 1)).toBeLessThan(-0.2);
@@ -163,7 +184,7 @@ describe("grid", () => {
   });
 });
 
-describe("condition sampling", () => {
+describe("condition sampling", { timeout: 30_000 }, () => {
   it("summarises a slice and reads instruments where they stand", () => {
     let layout = put(initialTentLayout(), "led_panel", "led", [0, 2, 0], { props: lamp });
     layout = put(layout, "sensor_par", "par", [0, 0.3, 0]);
@@ -175,6 +196,12 @@ describe("condition sampling", () => {
     expect(slice.uniformity).toBeLessThan(1);
     expect(readingsFor(simulation, layout, layout.items[1]).map((entry) => entry.label)).toEqual(["Light (PPFD)", "Daily light (DLI)"]);
     expect(readingsFor(simulation, layout, layout.items[2])).toHaveLength(3);
+    let planted = put(initialTentLayout(), "plant_tomato", "tomato", [0, 0, 0]);
+    planted = put(planted, "sensor_canopy", "canopy", [0, 2, 0]); planted = put(planted, "sensor_sapflow", "sap", [0.4, 0, 0]); planted = put(planted, "sensor_wetness", "wet", [0.6, 0, 0.6]);
+    const solved = { light: trace(planted), air: blow(planted), running: false }, report = planted.items.slice(1).map((item) => readingsFor(solved, planted, item)[0].value);
+    expect(report[0]).toBe(`${Math.round((2 - planted.items[0].size[1]) * 100)} cm`);
+    expect(report[1]).toMatch(/g\/h$/);
+    expect(report[2]).toMatch(/^Dry/);
     expect(sliceConditions({ running: true }, "co2", layout.tent, 0.3)).toBeUndefined();
   });
 });

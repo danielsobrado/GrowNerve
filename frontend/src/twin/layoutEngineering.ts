@@ -1,3 +1,4 @@
+import { isExhaust, isLamp } from "./componentCatalog";
 import type { TentLayout, LayoutItem } from "./tentLayout";
 
 const SECONDS_PER_HOUR = 3600;
@@ -20,7 +21,7 @@ export function layoutEngineering(layout: TentLayout) {
   let unknownEfficacy = 0, exhaustM3h = 0, irrigationLph = 0;
   let reservoirLitres = 0, workingLitres = 0, towerSites = 0;
   for (const item of layout.items) {
-    if (item.kind.startsWith("led_")) {
+    if (isLamp(item.kind)) {
       const draw = prop(item, "watts") * prop(item, "output") / 100;
       const hours = prop(item, "photoperiod");
       lightingKwhPerDay += draw * hours / WATTS_PER_KILOWATT;
@@ -28,7 +29,7 @@ export function layoutEngineering(layout: TentLayout) {
       if (draw > 0 && hours > 0 && efficacy === 0) unknownEfficacy++;
       photonFlux += hours > 0 ? draw * efficacy : 0;
       photonMoles += dailyLightIntegral(draw * efficacy, hours);
-    } else if (item.kind === "fan_inline") {
+    } else if (isExhaust(item.kind)) {
       exhaustM3h += prop(item, "airflow");
     } else if (item.kind.startsWith("irrigation_")) {
       irrigationLph += prop(item, "emitters") * prop(item, "flow");

@@ -45,6 +45,8 @@ dark_respiration: 0.9
 thermostat_band: 1
 humidistat_band: 4
 co2_controller_band: 60
+cooling_coil_temperature: 10
+evaporative_pad_effectiveness: 0.75
 
 # Starting room conditions, editable in the simulation panel
 room_temperature: 22

@@ -1,3 +1,4 @@
+import { isExhaust } from "../componentCatalog";
 import { cropFor, type Crop } from "../cropCatalog";
 import { localToWorld, rotateOffset } from "../placement/geometry";
 import type { LayoutItem, TentLayout, Vec3 } from "../tentLayout";
@@ -6,7 +7,7 @@ import { SIMULATION, type SimulationSettings } from "./config";
 import { cellCenter, cellIndex, createGrid, forEachCell, type Grid } from "./grid";
 import { blockContains, blocksFor, leafAreaOf, type Block } from "./obstacles";
 
-export interface PlantClimate { speed: number; temperature: number; leafTemperature: number; humidity: number; co2: number; transpiration: number }
+export interface PlantClimate { speed: number; temperature: number; leafTemperature: number; humidity: number; co2: number; transpiration: number; /** µmol/s of CO₂ taken up by the whole plant */ uptake: number }
 export interface AirResult {
   grid: Grid;
   /** Interleaved cell-centre velocity, m/s. */
@@ -30,7 +31,7 @@ export interface AirResult {
 interface Jet { axis: Vec3; cells: number[]; speed: number }
 /** Outlet height and diameter as shares of the fan's size. */
 const CIRCULATION: Record<string, { height: number; width: number; span: number }> = {
-  fan_clip: { height: 0.65, width: 0.8, span: 0.6 }, fan_tower: { height: 0.5, width: 0.5, span: 0.7 }, fan_wall: { height: 0.6, width: 0.85, span: 0.7 },
+  fan_clip: { height: 0.65, width: 0.8, span: 0.6 }, fan_tower: { height: 0.5, width: 0.5, span: 0.7 }, fan_wall: { height: 0.6, width: 0.85, span: 0.7 }, fan_pedestal: { height: 0.83, width: 0.85, span: 0.3 },
 };
 const GRAVITY = 9.81, KELVIN = 273.15, OVER_RELAXATION = 1.7, CFL = 2.5, SECONDS_PER_HOUR = 3600;
 const JET_RESPONSE = 0.5;
@@ -144,7 +145,7 @@ export class AirSolver {
   private placeVents(items: LayoutItem[]): void {
     const { grid } = this, { dims: [nx, , nz], cell, count } = grid;
     if (this.exchange.exhaust <= 0) return;
-    for (const item of items.filter((entry) => entry.kind === "fan_inline")) {
+    for (const item of items.filter((entry) => isExhaust(entry.kind))) {
       const flow = Number(item.props.airflow) * Number(item.props.speed) / 100 / SECONDS_PER_HOUR, cells = this.cellsAround(item);
       for (const index of cells) this.supply[index] -= flow / cells.length;
     }
@@ -365,7 +366,7 @@ export class AirSolver {
     for (const [id, { cells }] of this.plantCells) {
       if (!cells.length) continue;
       const leaf = this.leafState(id), temperature = this.meanOver(cells, (i) => this.temperature[i]), vapour = this.meanOver(cells, (i) => this.vapour[i]);
-      plants[id] = { speed: this.plantSpeed(id), temperature, leafTemperature: leaf.temperature, humidity: vapour, co2: this.meanOver(cells, (i) => this.co2[i]), transpiration: leaf.transpiration * SECONDS_PER_HOUR };
+      plants[id] = { speed: this.plantSpeed(id), temperature, leafTemperature: leaf.temperature, humidity: vapour, co2: this.meanOver(cells, (i) => this.co2[i]), transpiration: leaf.transpiration * SECONDS_PER_HOUR, uptake: leaf.uptake };
     }
     const tent = this.layout.tent, fluid = Math.max(1, this.fluidCells);
     return {

@@ -1,3 +1,4 @@
+import { isExhaust, isLamp } from "../componentCatalog";
 import { cropFor, type Crop } from "../cropCatalog";
 import type { LayoutItem, TentLayout } from "../tentLayout";
 import { SIMULATION, type SimulationSettings } from "./config";
@@ -9,12 +10,19 @@ const LATENT_HEAT = 2450; // J/g
 const WATER_MOLAR_MASS = 18.015, AIR_MOLAR_HEAT = 29.3, MOLES_PER_M3 = 41.4;
 const JOULES_PER_PAR_PHOTON = 0.22; // J/µmol, white light
 const SECONDS_PER_HOUR = 3600, SATURATION_LIMIT = 0.99, MIN_AIR_SPEED = 0.03;
-const ROUNDS = 8, BISECTIONS = 22, TEMPERATURE_REACH = 60, CO2_CEILING = 20000, MICROMOLES_PER_LITRE = 40900;
+const ROUNDS = 8, BISECTIONS = 22, TEMPERATURE_REACH = 60, CO2_CEILING = 20000, MICROMOLES_PER_LITRE = 40900, EPSILON = 1e-6;
 
 export const saturationPressure = (celsius: number) => 611.2 * Math.exp(17.67 * celsius / (celsius + 243.5));
 /** Vapour density at saturation, g/m³. */
 export const saturationDensity = (celsius: number) => saturationPressure(celsius) / (VAPOUR_GAS * (celsius + KELVIN)) * 1000;
 export const relativeHumidity = (celsius: number, density: number) => Math.min(100, 100 * density / saturationDensity(celsius));
+/** Temperature at which air holding `density` g/m³ of vapour starts to condense. */
+export function dewPoint(celsius: number, density: number): number {
+  const ratio = Math.log(Math.max(EPSILON, density) / 1000 * VAPOUR_GAS * (celsius + KELVIN) / 611.2);
+  return 243.5 * ratio / (17.67 - ratio);
+}
+/** Coolest temperature evaporation alone can reach, °C. */
+export const wetBulb = (celsius: number, density: number) => solveDecreasing((value) => AIR_HEAT_CAPACITY * (celsius - value) - LATENT_HEAT * (saturationDensity(value) - density), celsius - TEMPERATURE_REACH, celsius);
 /** Air vapour pressure deficit, kPa. */
 export const vapourDeficit = (celsius: number, density: number) => Math.max(0, saturationPressure(celsius) * (1 - density / saturationDensity(celsius))) / 1000;
 
@@ -52,33 +60,47 @@ export interface Exchange {
 
 export function exchangeFor(layout: TentLayout): Exchange {
   const [width, height, depth] = layout.tent, volume = width * height * depth, area = 2 * (width * height + depth * height + width * depth);
-  const exhaust = layout.items.filter((item) => item.kind === "fan_inline").reduce((sum, item) => sum + Number(item.props.airflow) * Number(item.props.speed) / 100 / SECONDS_PER_HOUR, 0);
+  const exhaust = layout.items.filter((item) => isExhaust(item.kind)).reduce((sum, item) => sum + Number(item.props.airflow) * Number(item.props.speed) / 100 / SECONDS_PER_HOUR, 0);
   return { exhaust, ventilation: exhaust + volume * SIMULATION.climate.leakage / SECONDS_PER_HOUR, wallLoss: area * SIMULATION.climate.wallHeatTransfer };
 }
 
-/** What one device adds to the air: W of heat, g/s of water vapour and µmol/s of CO₂. Negative values remove. */
-export interface DeviceOutput { heat: number; vapour: number; co2: number }
+/** What one device adds to the air: W of heat, g/s of water vapour and µmol/s of CO₂. Negative values remove. `power` is the electricity it draws, W. */
+export interface DeviceOutput { heat: number; vapour: number; co2: number; power: number }
 
 /** Share of full power from a proportional controller, 0 at the set point and 1 a full band beyond it. */
 const demand = (error: number, band: number) => Math.max(0, Math.min(1, error / band));
 
+/** A cold coil cools the air passing over it and condenses whatever vapour it cannot hold at coil temperature. */
+function coolingCoil(capacity: number, air: Air): Pick<DeviceOutput, "heat" | "vapour"> {
+  const { coilTemperature } = SIMULATION.climate;
+  const sensible = AIR_HEAT_CAPACITY * Math.max(1, air.temperature - coilTemperature), condensed = Math.max(0, air.vapour - saturationDensity(coilTemperature));
+  const flow = capacity / (sensible + LATENT_HEAT * condensed);
+  return { heat: -flow * sensible, vapour: -flow * condensed };
+}
+
 export function deviceOutput(item: LayoutItem, settings: SimulationSettings, air: Air): DeviceOutput | undefined {
-  const { controlBand } = SIMULATION.climate, setpoint = Number(item.props.setpoint), rate = Number(item.props.rate ?? 0);
+  const { controlBand, padEffectiveness } = SIMULATION.climate, setpoint = Number(item.props.setpoint), rate = Number(item.props.rate ?? 0);
   const watts = Number(item.props.watts ?? 0) * Number(item.props.output ?? item.props.speed ?? 100) / 100;
   switch (item.kind) {
-    case "heater": return { heat: watts * demand(setpoint - air.temperature, controlBand.temperature), vapour: 0, co2: 0 };
+    case "heater": { const heat = watts * demand(setpoint - air.temperature, controlBand.temperature); return { heat, vapour: 0, co2: 0, power: heat }; }
+    case "radiator": return { heat: Number(item.props.heating) * demand(setpoint - air.temperature, controlBand.temperature), vapour: 0, co2: 0, power: 0 };
     // The compressor rejects its heat outside the tent.
-    case "air_conditioner": return { heat: -Number(item.props.cooling) * demand(air.temperature - setpoint, controlBand.temperature), vapour: 0, co2: 0 };
+    case "air_conditioner": { const duty = demand(air.temperature - setpoint, controlBand.temperature); return { ...coolingCoil(Number(item.props.cooling) * duty, air), co2: 0, power: watts * duty }; }
+    case "evaporative_cooler": {
+      const duty = demand(air.temperature - setpoint, controlBand.temperature), flow = Number(item.props.airflow) / SECONDS_PER_HOUR * duty;
+      const added = flow * padEffectiveness * Math.max(0, saturationDensity(wetBulb(air.temperature, air.vapour)) - air.vapour);
+      return { heat: watts * duty - latentCooling(added), vapour: added, co2: 0, power: watts * duty };
+    }
     case "dehumidifier": {
       const duty = demand(relativeHumidity(air.temperature, air.vapour) - setpoint, controlBand.humidity), removed = rate / SECONDS_PER_HOUR * duty;
       // Condensing returns the latent heat to the air.
-      return { heat: watts * duty + latentCooling(removed), vapour: -removed, co2: 0 };
+      return { heat: watts * duty + latentCooling(removed), vapour: -removed, co2: 0, power: watts * duty };
     }
-    case "co2_injector": return { heat: 0, vapour: 0, co2: rate * MICROMOLES_PER_LITRE / SECONDS_PER_HOUR * demand(setpoint - air.co2, controlBand.co2) };
+    case "co2_injector": return { heat: 0, vapour: 0, co2: rate * MICROMOLES_PER_LITRE / SECONDS_PER_HOUR * demand(setpoint - air.co2, controlBand.co2), power: 0 };
   }
-  if (item.kind.startsWith("humidifier_") || item.kind === "mister") { const added = rate / SECONDS_PER_HOUR; return { heat: watts - latentCooling(added), vapour: added, co2: 0 }; }
-  if (watts <= 0 || (item.kind.startsWith("led_") && !settings.lightsOn)) return undefined;
-  return { heat: watts, vapour: 0, co2: 0 };
+  if (item.kind.startsWith("humidifier_") || item.kind === "mister") { const added = rate / SECONDS_PER_HOUR; return { heat: watts - latentCooling(added), vapour: added, co2: 0, power: watts }; }
+  if (watts <= 0 || (isLamp(item.kind) && !settings.lightsOn)) return undefined;
+  return { heat: watts, vapour: 0, co2: 0, power: watts };
 }
 
 export const roomAir = (settings: SimulationSettings): Air => ({ temperature: settings.roomTemperature, vapour: saturationDensity(settings.roomTemperature) * settings.roomHumidity / 100, co2: settings.roomCo2 });

@@ -21,7 +21,7 @@ export const SIMULATION = {
     conductanceNightShare: number("stomatal_conductance_night_share"), conductanceHalfLight: number("stomatal_half_light_ppfd"),
     photosynthesisHalfLight: number("photosynthesis_half_light_ppfd"), photosynthesisHalfCo2: number("photosynthesis_half_co2_ppm"),
     controlBand: { temperature: number("thermostat_band"), humidity: number("humidistat_band"), co2: number("co2_controller_band") },
-    respiration: number("dark_respiration"),
+    respiration: number("dark_respiration"), coilTemperature: number("cooling_coil_temperature"), padEffectiveness: number("evaporative_pad_effectiveness"),
   },
   defaults: {
     lightsOn: true, roomTemperature: number("room_temperature"), roomHumidity: number("room_humidity"), roomCo2: number("room_co2"),
