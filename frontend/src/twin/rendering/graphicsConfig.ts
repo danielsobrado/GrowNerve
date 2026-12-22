@@ -19,9 +19,12 @@ export const GRAPHICS = {
     hemisphere: { sky: text("outdoor_sky_color"), ground: text("outdoor_ground_color"), intensity: number("outdoor_hemisphere_intensity") },
   },
   fixture: {
-    maxLights: number("fixture_max_lights"), shadowLights: number("fixture_shadow_lights"), intensityPerWatt: number("fixture_intensity_per_watt"),
-    maxIntensity: number("fixture_max_intensity"), beamAngle: number("fixture_beam_angle_deg") * Math.PI / 180, shaftSpread: number("fixture_shaft_spread"),
+    maxLights: number("fixture_max_lights"), shadowLights: number("fixture_shadow_lights"), shaftSpread: number("fixture_shaft_spread"),
   },
+  exposurePerPpfd: number("irradiance_per_ppfd"),
+  adaptation: { ppfd: number("adaptation_ppfd"), strength: number("adaptation_strength") },
+  studioLevel: { growLights: number("studio_level_with_grow_lights"), dark: number("studio_level_dark"), farm: number("studio_level_farm") },
+  sun: { intensity: number("sun_intensity"), lowColor: text("sun_low_color"), highColor: text("sun_high_color"), lowElevation: number("sun_low_elevation_deg"), highElevation: number("sun_high_elevation_deg") },
   post: {
     aoRadius: number("ao_radius"), aoStrength: number("ao_strength"), aoFadeStart: number("ao_fade_start"), aoFadeEnd: number("ao_fade_end"),
     bloomStrength: number("bloom_strength"), bloomRadius: number("bloom_radius"), bloomThreshold: number("bloom_threshold"),

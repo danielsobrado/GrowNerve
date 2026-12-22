@@ -1,9 +1,7 @@
-import { Radio, Sun, Tag, Tent, ThermometerSun, Wind, type LucideIcon } from "lucide-react";
+import { LampCeiling, Radio, Sun, Tag, Tent, ThermometerSun, Wind, type LucideIcon } from "lucide-react";
 import { useMemo } from "react";
 import { formatLength, useLengthUnit } from "../../lib/units";
-import { DESIGNER } from "../designerConfig";
-import { lightMap } from "../photometry";
-import { LIGHT_RAMP } from "../shaders/overlays";
+import { QUANTITIES, quantityKeys, sliceConditions, type Quantity } from "../simulation/conditions";
 import type { CameraPreset, Overlay, TentEditor } from "../tentEditor";
 
 const VIEWS: { preset: CameraPreset; label: string }[] = [
@@ -11,19 +9,24 @@ const VIEWS: { preset: CameraPreset; label: string }[] = [
   { preset: "front", label: "Front" }, { preset: "side", label: "Side" },
 ];
 const OVERLAYS: { key: Overlay; label: string; icon: LucideIcon }[] = [
-  { key: "walls", label: "Tent walls", icon: Tent }, { key: "beams", label: "Light beams", icon: Sun }, { key: "lightMap", label: "Light map", icon: ThermometerSun },
+  { key: "walls", label: "Tent walls", icon: Tent }, { key: "beams", label: "Light beams", icon: Sun }, { key: "studio", label: "Room lights", icon: LampCeiling }, { key: "slice", label: "Condition map", icon: ThermometerSun },
   { key: "airflow", label: "Airflow", icon: Wind }, { key: "sensing", label: "Sensor coverage", icon: Radio }, { key: "labels", label: "Labels", icon: Tag },
 ];
 
-function LightLegend({ editor }: { editor: TentEditor }) {
+/** Picks what the slice shows and where it cuts, with its colour scale. */
+function SliceLegend({ editor }: { editor: TentEditor }) {
   const unit = useLengthUnit();
-  const map = useMemo(() => lightMap(editor.layout), [editor.layout]);
-  if (map.peak <= 0) return <div className="gn-light-legend"><strong>No running lights</strong><small>Add a fixture or raise its dimmer.</small></div>;
+  const { quantity, sliceHeight, layout, simulation } = editor, { ramp, digits, unit: symbol } = QUANTITIES[quantity];
+  const slice = useMemo(() => sliceConditions(simulation, quantity, layout.tent, sliceHeight), [simulation, quantity, layout.tent, sliceHeight]);
+  const outdoor = layout.environment === "outdoor";
   return <div className="gn-light-legend">
-    <strong>Direct light at {formatLength(DESIGNER.lightMap.height, unit)}</strong>
-    <i style={{ background: `linear-gradient(90deg, ${LIGHT_RAMP.join(",")})` }} />
-    <div><span>0</span><span>{map.absolute ? `${Math.round(map.peak)} µmol/m²/s` : "Peak"}</span></div>
-    <small>{map.absolute ? `Average ${Math.round(map.mean)} · ` : "Set photon efficacy on every fixture for real values · "}Evenness {Math.round(map.uniformity * 100)}% · No reflections or shading</small>
+    <select aria-label="Condition to show" value={quantity} onChange={(event) => editor.setQuantity(event.target.value as Quantity)}>{quantityKeys.filter((key) => !outdoor || key === "ppfd" || (key === quantity)).map((key) => <option key={key} value={key}>{QUANTITIES[key].label}</option>)}</select>
+    <label>Height {formatLength(sliceHeight, unit)}<input type="range" aria-label="Slice height" min={0.02} max={layout.tent[1] - 0.02} step={0.02} value={sliceHeight} onChange={(event) => editor.setSliceHeight(event.target.valueAsNumber)} /></label>
+    {slice ? <>
+      <i style={{ background: `linear-gradient(90deg, ${ramp.join(",")})` }} />
+      <div><span>{slice.low.toFixed(digits)}</span><span>{slice.high.toFixed(digits)} {symbol}</span></div>
+      <small>Average {slice.mean.toFixed(digits)}{quantity === "ppfd" || quantity === "dli" ? ` · Evenness ${Math.round(slice.uniformity * 100)}%` : ""}</small>
+    </> : <small>{outdoor ? "Only light is simulated outdoors." : "Solving…"}</small>}
   </div>;
 }
 
@@ -32,8 +35,8 @@ export function ViewportHud({ editor }: { editor: TentEditor }) {
   return <>
     <div className="gn-view-tools">
       <div role="group" aria-label="Camera view">{VIEWS.map(({ preset, label }) => <button key={preset} onClick={() => editor.look(preset)}>{label}</button>)}</div>
-      <div role="group" aria-label="Overlays">{OVERLAYS.filter(({ key }) => !(outdoor && key === "walls")).map(({ key, label, icon: Icon }) => <button key={key} aria-label={label} title={label} aria-pressed={editor.overlays[key]} onClick={() => editor.toggleOverlay(key)}><Icon size={15} strokeWidth={1.8} /></button>)}</div>
+      <div role="group" aria-label="Overlays">{OVERLAYS.filter(({ key }) => !(outdoor && (key === "walls" || key === "studio" || key === "airflow"))).map(({ key, label, icon: Icon }) => <button key={key} aria-label={label} title={label} aria-pressed={editor.overlays[key]} onClick={() => editor.toggleOverlay(key)}><Icon size={15} strokeWidth={1.8} /></button>)}</div>
     </div>
-    {editor.overlays.lightMap && <LightLegend editor={editor} />}
+    {editor.overlays.slice && <SliceLegend editor={editor} />}
   </>;
 }

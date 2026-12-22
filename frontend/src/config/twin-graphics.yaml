@@ -38,8 +38,18 @@ vignette_strength: 0.32
 
 # Grow-light fixtures in the designer
 fixture_max_lights: 4
-fixture_shadow_lights: 1
-fixture_intensity_per_watt: 0.045
-fixture_max_intensity: 45
-fixture_beam_angle_deg: 66
+fixture_shadow_lights: 2
 fixture_shaft_spread: 1.7
+
+# Simulated light in the designer. Exposure adapts to the lamp output like a camera.
+irradiance_per_ppfd: 0.05
+adaptation_ppfd: 140
+adaptation_strength: 0.65
+studio_level_with_grow_lights: 0.4
+studio_level_dark: 0.03
+studio_level_farm: 0.7
+sun_intensity: 3.6
+sun_low_color: "#ff9a4d"
+sun_high_color: "#fff4e0"
+sun_low_elevation_deg: 4
+sun_high_elevation_deg: 35

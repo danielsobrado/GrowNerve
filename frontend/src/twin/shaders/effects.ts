@@ -1,5 +1,5 @@
 import { AdditiveBlending, Color, DoubleSide } from "three";
-import { cameraPosition, color, float, mix, mx_fractal_noise_float, mx_noise_float, normalWorld, positionLocal, positionWorld, sin, smoothstep, time, uniform, uv, vec2, vec3 } from "three/tsl";
+import { cameraPosition, color, float, mix, mx_fractal_noise_float, mx_noise_float, normalWorld, positionLocal, positionWorld, sin, smoothstep, time, uniform, uv, vec3 } from "three/tsl";
 import { MeshBasicNodeMaterial, MeshPhysicalNodeMaterial, MeshSSSNodeMaterial, MeshStandardNodeMaterial, type Node } from "three/webgpu";
 import { bumpNormal } from "./bump";
 
@@ -85,17 +85,6 @@ export function createMistMaterial() {
   material.colorNode = color("#e3f1f4");
   material.opacityNode = column.mul(turbulence.mul(0.6).add(0.6).clamp(0, 1)).mul(smoothstep(0, 0.08, plume)).mul(float(1).sub(plume).pow(1.2)).mul(density).mul(0.62);
   return { material, density };
-}
-
-/** Streaks travelling along a duct of air; uv.y is the flow direction. */
-export function createAirflowMaterial() {
-  const speed = uniform(1);
-  const lane = uv().x.mul(18);
-  const streak = mx_noise_float(vec2(lane, uv().y.mul(2.2).sub(time.mul(speed).mul(1.4))));
-  const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending });
-  material.colorNode = color("#9fdcf0");
-  material.opacityNode = smoothstep(0.18, 0.7, streak).mul(float(1).sub(uv().y).pow(1.3)).mul(smoothstep(0, 0.08, uv().y)).mul(speed.clamp(0.15, 1)).mul(0.5);
-  return { material, speed };
 }
 
 /** Status LED with a slow breathing pulse, offset by position so neighbours do not blink in unison. */

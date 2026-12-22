@@ -51,19 +51,16 @@ export function createFieldMaterial(tint: string) {
   return material;
 }
 
-/** Perceptually ordered light ramp: indigo shade, green, amber, near-white hot spots. */
-export const LIGHT_RAMP = ["#1b1246", "#225a8c", "#2c9c78", "#a9c93a", "#f7b733", "#fff4cf"];
-
-/** Light map with smooth contour lines at each tenth of the peak. */
-export function createLightMapMaterial(map: Texture) {
+/** Colour map of a 0–1 field with contour lines at each tenth of the range. */
+export function createSliceMaterial(map: Texture, stops: string[]) {
   const level = texture(map, uv()).r.clamp(0, 1);
-  const position = level.mul(LIGHT_RAMP.length - 1);
-  const ramp = LIGHT_RAMP.slice(1).reduce<Node<"vec3">>((shade, stop, index) => mix(shade, color(stop), position.sub(index).clamp(0, 1)), color(LIGHT_RAMP[0]).rgb);
+  const position = level.mul(stops.length - 1);
+  const ramp = stops.slice(1).reduce<Node<"vec3">>((shade, stop, index) => mix(shade, color(stop), position.sub(index).clamp(0, 1)), color(stops[0]).rgb);
   const bands = level.mul(10), width = fwidth(bands).max(0.0001);
   const contour = float(1).sub(bands.sub(0.5).fract().sub(0.5).abs().div(width).clamp(0, 1));
-  const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false });
+  const material = new MeshBasicNodeMaterial({ transparent: true, side: DoubleSide, toneMapped: false });
   material.colorNode = mix(ramp, vec3(1), contour.mul(0.55));
-  material.opacityNode = float(0.7);
+  material.opacityNode = float(0.86);
   return material;
 }
 

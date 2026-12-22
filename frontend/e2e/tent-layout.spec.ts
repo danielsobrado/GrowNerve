@@ -113,7 +113,7 @@ test('places from the library, plugs plants into a reservoir and carries them al
 
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await items())[0].position[0]).toBeCloseTo(tank.position[0], 3);
-  for (const overlay of ['Light map', 'Airflow', 'Sensor coverage', 'Labels']) await page.getByRole('button', { name: overlay, exact: true }).click();
+  for (const overlay of ['Condition map', 'Airflow', 'Sensor coverage', 'Labels']) await page.getByRole('button', { name: overlay, exact: true }).click();
   await page.getByLabel('Start from a template').selectOption('tomato_pots');
   await expect.poll(async () => (await items()).length, { timeout: 60_000 }).toBeGreaterThan(10);
   await page.screenshot({ path: testInfo.outputPath('designer-template.png'), timeout: 60_000 });

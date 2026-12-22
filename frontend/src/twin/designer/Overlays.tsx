@@ -1,14 +1,13 @@
 import { Html } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
-import { CylinderGeometry, DataTexture, FloatType, LinearFilter, PlaneGeometry, RedFormat, SphereGeometry } from "three";
+import { CylinderGeometry, DataTexture, FloatType, LinearFilter, RedFormat, SphereGeometry } from "three";
 import { definitionFor } from "../componentCatalog";
-import { DESIGNER } from "../designerConfig";
-import { lightMap, parReading } from "../photometry";
 import { localToWorld } from "../placement/geometry";
 import { useDisposable } from "../rendering/useDisposable";
-import { createAirflowMaterial } from "../shaders/effects";
-import { createFieldMaterial, createGridMaterial, createLightMapMaterial } from "../shaders/overlays";
-import { displayName, type LayoutItem, type TentLayout } from "../tentLayout";
+import { QUANTITIES, readingsFor, type Quantity, type Slice } from "../simulation/conditions";
+import type { Simulation } from "../simulation/useSimulation";
+import { createFieldMaterial, createGridMaterial, createSliceMaterial } from "../shaders/overlays";
+import { displayName, type LayoutItem, type TentLayout, type Vec3 } from "../tentLayout";
 
 const noRaycast = () => null;
 
@@ -19,22 +18,17 @@ export function SnapGrid({ width, depth, step }: { width: number; depth: number;
   return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .014, 0]} material={grid.material} raycast={noRaycast}><planeGeometry args={[width, depth]} /></mesh>;
 }
 
-/** Direct light on the canopy plane as a contour map. */
-export function LightMapPlane({ layout }: { layout: TentLayout }) {
-  const map = useMemo(() => lightMap(layout), [layout]);
+/** Colour map of one simulated quantity on a level plane. */
+export function ConditionSlice({ slice, quantity, height, tent }: { slice: Slice; quantity: Quantity; height: number; tent: Vec3 }) {
   const texture = useMemo(() => {
-    const values = new Float32Array(map.values.length);
-    // Plane UVs run bottom-up while the map is stored back-to-front.
-    for (let row = 0; row < map.cells; row++) for (let column = 0; column < map.cells; column++) values[(map.cells - 1 - row) * map.cells + column] = map.peak > 0 ? map.values[row * map.cells + column] / map.peak : 0;
-    const result = new DataTexture(values, map.cells, map.cells, RedFormat, FloatType);
+    const result = new DataTexture(Float32Array.from(slice.values, (value) => (value - slice.low) / (slice.high - slice.low)), slice.cells, slice.cells, RedFormat, FloatType);
     result.minFilter = result.magFilter = LinearFilter;
     result.needsUpdate = true;
     return result;
-  }, [map]);
-  const material = useMemo(() => createLightMapMaterial(texture), [texture]);
+  }, [slice]);
+  const material = useMemo(() => createSliceMaterial(texture, QUANTITIES[quantity].ramp), [texture, quantity]);
   useDisposable(texture, material);
-  if (map.peak <= 0) return null;
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, DESIGNER.lightMap.height, 0]} dispose={null} material={material} raycast={noRaycast}><planeGeometry args={[layout.tent[0], layout.tent[2]]} /></mesh>;
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, height, 0]} dispose={null} material={material} raycast={noRaycast}><planeGeometry args={[tent[0], tent[2]]} /></mesh>;
 }
 
 const FIELD_TINT: Record<string, string> = { water: "#4fc3ff", light: "#ffd75e", air: "#8dffb0", optical: "#ff8fb4" };
@@ -64,36 +58,11 @@ export function SensorFields({ items }: { items: LayoutItem[] }) {
   return <>{items.map((item) => <SensorField key={item.id} item={item} />)}</>;
 }
 
-/** Height of the outlet as a share of the fan's own height. */
-const OUTLETS: Record<string, number> = { fan_clip: .65, fan_inline: .6, fan_tower: .5 };
-const RIBBON_TURNS = [0, Math.PI / 3, Math.PI * 2 / 3];
-
-function Airflow({ item }: { item: LayoutItem }) {
-  const speed = Number(item.props.speed ?? 100) / 100;
-  const reach = Math.min(DESIGNER.airflow.maxReach, Number(item.props.airflow) * speed * DESIGNER.airflow.reachPerM3h);
-  const flow = useMemo(createAirflowMaterial, []);
-  const geometry = useMemo(() => {
-    const plane = new PlaneGeometry(1, 1, 1, 12).translate(0, .5, 0), points = plane.getAttribute("position");
-    for (let i = 0; i < points.count; i++) points.setX(i, points.getX(i) * (.7 + points.getY(i) * 1.1));
-    return plane.rotateX(Math.PI / 2);
-  }, []);
-  useDisposable(flow.material, geometry);
-  useEffect(() => { flow.speed.value = speed; }, [flow, speed]);
-  if (reach <= 0) return null;
-  return <group dispose={null} position={localToWorld(item, [0, OUTLETS[item.kind], .5])} rotation={[0, item.rotation * Math.PI / 180, 0]}>
-    {RIBBON_TURNS.map((turn) => <mesh key={turn} geometry={geometry} material={flow.material} rotation={[0, 0, turn]} scale={[item.size[0] * .8, item.size[0] * .8, reach]} raycast={noRaycast} />)}
-  </group>;
-}
-
-export function AirflowField({ items }: { items: LayoutItem[] }) {
-  return <>{items.filter((item) => item.kind in OUTLETS).map((item) => <Airflow key={item.id} item={item} />)}</>;
-}
-
-export function ObjectLabels({ layout, selected }: { layout: TentLayout; selected?: string }) {
+export function ObjectLabels({ layout, simulation, selected }: { layout: TentLayout; simulation: Simulation; selected?: string }) {
   return <>{layout.items.filter((item) => item.id !== selected).map((item) => {
-    const reading = item.kind === "sensor_par" ? parReading(layout, item) : undefined;
+    const readings = definitionFor(item.kind)?.category === "plant" ? [] : readingsFor(simulation, layout, item);
     return <Html key={item.id} position={[item.position[0], item.position[1] + item.size[1] + .04, item.position[2]]} center zIndexRange={[8, 0]} className="gn-object-label">
-      {displayName(item)}{reading && <em>{reading.absolute ? `≈ ${Math.round(reading.value)} µmol/m²/s` : `${Math.round(reading.value * 100)}% of peak light`}</em>}
+      {displayName(item)}{readings.map(({ label, value }) => <em key={label}>{value}</em>)}
     </Html>;
   })}</>;
 }

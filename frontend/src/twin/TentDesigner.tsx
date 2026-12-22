@@ -3,8 +3,9 @@ import { useThree } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import { ConnectionLines } from "./ConnectionLines";
+import { AirParticles } from "./designer/AirParticles";
 import { EquipmentModel } from "./designer/EquipmentModel";
-import { AirflowField, LightMapPlane, ObjectLabels, SensorFields, SnapGrid } from "./designer/Overlays";
+import { ConditionSlice, ObjectLabels, SensorFields, SnapGrid } from "./designer/Overlays";
 import { PlacedObject, SelectionHandles } from "./designer/PlacedObject";
 import { pressClaimed } from "./designer/pointerGuard";
 import { AlignmentGuides, BoundsHologram, ClearanceDimensions, TONES } from "./designer/SelectionVisuals";
@@ -14,8 +15,13 @@ import { GrowTent } from "./models/GrowModels";
 import type { TwinPerformanceProfile } from "./performance";
 import { placeAlongRay } from "./placement/snapping";
 import { FixtureLights } from "./rendering/FixtureLights";
+import { GRAPHICS } from "./rendering/graphicsConfig";
+import { BouncedLight } from "./rendering/IrradianceVolume";
+import { daylight, lightExposure, mixedTint } from "./rendering/lightExposure";
 import { Stage } from "./rendering/Stage";
 import { useDisposable } from "./rendering/useDisposable";
+import { sliceConditions } from "./simulation/conditions";
+import { sunAt } from "./simulation/sun";
 import type { CameraPreset, TentEditor } from "./tentEditor";
 import { updateItem, type TentLayout, type Vec3 } from "./tentLayout";
 
@@ -57,7 +63,7 @@ function TentShell({ tent, quality }: { tent: Vec3; quality: TwinPerformanceProf
   return <group position={[0, tent[1] * .4725 / .9725, 0]} scale={[tent[0] / .98, tent[1] / .9725, tent[2] / .98]}><GrowTent quality={quality} /></group>;
 }
 
-const NOTHING: string[] = [];
+const NOTHING: string[] = [], NO_ITEMS: TentLayout["items"] = [];
 const orbitDistance = ([width, , depth]: TentLayout["tent"]) => Math.max(30, Math.max(width, depth) * 2.5);
 
 export function TentDesignerScene({ editor, quality }: { editor: TentEditor; quality: TwinPerformanceProfile }) {
@@ -76,18 +82,33 @@ export function TentDesignerScene({ editor, quality }: { editor: TentEditor; qua
   const latest = useRef(editor);
   useEffect(() => { latest.current = editor; });
   const select = useCallback((id: string) => latest.current.select(id), []);
-  const grab = useCallback((item: TentLayout["items"][number], event: PointerEvent) => { if (latest.current.selected !== item.id) latest.current.select(item.id); beginDrag(item, event); }, [beginDrag]);
+  const grab = useCallback(({ id }: TentLayout["items"][number], event: PointerEvent) => {
+    const item = latest.current.layout.items.find((entry) => entry.id === id);
+    if (!item) return;
+    if (latest.current.selected !== item.id) latest.current.select(item.id); beginDrag(item, event);
+  }, [beginDrag]);
+
+  const { lightsOn } = editor.settings;
+  // Switched-off fixtures look dark without touching their saved dimmer setting.
+  const shownItems = useMemo(() => lightsOn ? preview.items : preview.items.map((item) => item.kind.startsWith("led_") ? { ...item, props: { ...item.props, output: 0 } } : item), [lightsOn, preview.items]);
+  const { simulation, settings, quantity, sliceHeight } = editor;
+  const exposure = useMemo(() => lightExposure(layout), [layout]), tint = useMemo(() => mixedTint(layout), [layout]);
+  const sun = useMemo(() => outdoor ? daylight(sunAt(settings.hour, settings.latitude, settings.dayOfYear)) : undefined, [outdoor, settings.hour, settings.latitude, settings.dayOfYear]);
+  const slice = useMemo(() => overlays.slice ? sliceConditions(simulation, quantity, layout.tent, sliceHeight) : undefined, [overlays.slice, simulation, quantity, layout.tent, sliceHeight]);
+  const growing = settings.lightsOn && layout.items.some((item) => item.kind.startsWith("led_") && Number(item.props.output) > 0);
+  const studio = !overlays.studio ? GRAPHICS.studioLevel.dark : growing ? GRAPHICS.studioLevel.growLights : 1;
 
   return <>
-    <Stage quality={quality} span={span} plot={outdoor ? { width, depth } : undefined} />
+    <Stage quality={quality} span={span} plot={outdoor ? { width, depth } : undefined} level={studio} sun={sun} />
+    <BouncedLight result={outdoor ? undefined : simulation.light} tint={tint} scale={exposure} />
     {outdoor ? <OutdoorPlot width={width} height={height} depth={depth} /> : overlays.walls && <Suspense fallback={null}><TentShell tent={layout.tent} quality={quality} /></Suspense>}
-    <FixtureLights items={preview.items} quality={quality} beams={overlays.beams} />
+    <FixtureLights items={settings.lightsOn ? preview.items : NO_ITEMS} quality={quality} beams={overlays.beams} exposure={exposure} />
     <ConnectionLines layout={preview} />
     <SnapGrid width={width} depth={depth} step={layout.grid} />
-    {overlays.lightMap && <LightMapPlane layout={layout} />}
-    {overlays.airflow && <AirflowField items={preview.items} />}
+    {slice && <ConditionSlice slice={slice} quantity={quantity} height={sliceHeight} tent={layout.tent} />}
+    {overlays.airflow && simulation.air && <AirParticles air={simulation.air} tent={layout.tent} share={quality.geometryScale} />}
     <SensorFields items={overlays.sensing ? preview.items : selectedItem ? [selectedItem] : []} />
-    {overlays.labels && <ObjectLabels layout={layout} selected={editor.selected} />}
+    {overlays.labels && <ObjectLabels layout={layout} simulation={simulation} selected={editor.selected} />}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .015, 0]} onClick={(event) => {
       // Only a genuine click (not the end of a handle or orbit drag) counts.
       if (editor.pending || event.delta > 4 || pressClaimed()) return;
@@ -96,7 +117,7 @@ export function TentDesignerScene({ editor, quality }: { editor: TentEditor; qua
       const target = placeAlongRay(layout, editor.item, { origin: event.ray.origin.toArray() as Vec3, direction: event.ray.direction.toArray() as Vec3 }, editor.snap);
       if (target) editor.commit((current) => updateItem(current, target.item));
     }}><planeGeometry args={[width, depth]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
-    {preview.items.map((item) => <PlacedObject key={item.id} item={item} quality={quality} selected={item.id === editor.selected} interactive={!editor.pending && !editor.placing}
+    {shownItems.map((item) => <PlacedObject key={item.id} item={item} quality={quality} selected={item.id === editor.selected} interactive={!editor.pending && !editor.placing}
       blocked={conflicts.includes(item.id) || (dragging && conflicts.length > 0 && item.id === editor.selected)} onSelect={select} onGrab={grab} />)}
     {selectedItem && !dragging && <SelectionHandles item={selectedItem} editor={editor} menu />}
     {selectedItem && !selectedItem.parentId && <ClearanceDimensions item={selectedItem} tent={layout.tent} />}

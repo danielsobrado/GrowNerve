@@ -22,6 +22,7 @@ import { type TwinPerformanceProfile, useTwinPerformanceProfile } from "./perfor
 import { actionsForProfile, entityKey, sceneBindings } from "./sceneState";
 import { latestMeasurementsByChannel, readingByKey } from "./telemetry";
 import { createTwinRenderer, type TwinBackend } from "./rendering/createTwinRenderer";
+import { GRAPHICS } from "./rendering/graphicsConfig";
 import { PostEffects } from "./rendering/PostEffects";
 import { Stage } from "./rendering/Stage";
 import { useDisposable } from "./rendering/useDisposable";
@@ -121,8 +122,8 @@ function Scene({ data, latest, quality, selection, onSelect, cutaway }: { data: 
   if (!layout) return null;
   const device = (binding: SceneEntity) => data.devices.find((entry) => entry.id === binding.entity_id);
   return <>
-    <Stage quality={quality} span={5} floorY={-0.035} />
-    <pointLight position={[0, 2.65, 0]} intensity={data.devices.find((entry) => entry.type === "light")?.state ? 5 : 0} color="#fff8ef" />
+    <Stage quality={quality} span={5} floorY={-0.035} level={GRAPHICS.studioLevel.farm} />
+    <spotLight position={[0, 2.62, 0]} angle={1.25} penumbra={1} intensity={data.devices.find((entry) => entry.type === "light")?.state ? 14 : 0} color="#fff1dc" castShadow={quality.shadows} shadow-mapSize-width={quality.shadowMapSize} shadow-mapSize-height={quality.shadowMapSize} shadow-camera-near={0.2} shadow-normalBias={0.02} />
     {sceneBindings(data).map((binding, index) => {
       const key = entityKey(binding.entity_type, binding.entity_id), selected = selection && entityKey(selection.type, selection.id) === key;
       const equipment = device(binding), tooltip = tooltipFor(data, latest, binding);

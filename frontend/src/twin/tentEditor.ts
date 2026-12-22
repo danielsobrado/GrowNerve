@@ -1,18 +1,23 @@
 import { useRef, useState } from "react";
 import { DESIGNER } from "./designerConfig";
+import { useTwinPerformanceProfile } from "./performance";
+import { SIMULATION, type SimulationSettings } from "./simulation/config";
+import type { Quantity } from "./simulation/conditions";
+import { useSimulation } from "./simulation/useSimulation";
 import type { SnapSettings } from "./placement/snapping";
 import { addItem, againstWall, attachToSocket, catalog, duplicateItem, initialTentLayout, insertItem, parseLayoutFile, parseTentLayout, removeItem, repeatItem, serializeLayoutFile, updateItem, WALLS, type LayoutItem, type RepeatPattern, type TentLayout, type Vec3 } from "./tentLayout";
 
 /** How the selected object's 3D handles behave. */
 export type TransformMode = "translate" | "scale";
-export type Overlay = "walls" | "beams" | "lightMap" | "airflow" | "sensing" | "labels";
+export type Overlay = "walls" | "beams" | "studio" | "slice" | "airflow" | "sensing" | "labels";
 export type CameraPreset = "perspective" | "top" | "front" | "side";
 export type Alignment = "center-x" | "center-z" | "left" | "right" | "back" | "front";
 
-const initialOverlays: Record<Overlay, boolean> = { walls: true, beams: true, lightMap: false, airflow: false, sensing: false, labels: false };
+const initialOverlays: Record<Overlay, boolean> = { walls: true, beams: true, studio: true, slice: false, airflow: false, sensing: false, labels: false };
 const ALIGNED_WALLS: Partial<Record<Alignment, typeof WALLS[number]>> = { back: WALLS[0], left: WALLS[1], right: WALLS[2], front: WALLS[3] };
 
-export function useTentDesigner(storageKey: string) {
+/** `active` is false while another view is open, which pauses the simulation. */
+export function useTentDesigner(storageKey: string, active = true) {
   const [history, setHistory] = useState(() => {
     let layout = initialTentLayout();
     try { layout = parseTentLayout(localStorage.getItem(storageKey)); } catch { /* Invalid drafts do not block the editor. */ }
@@ -26,6 +31,11 @@ export function useTentDesigner(storageKey: string) {
   const [snap, setSnap] = useState<SnapSettings>({ grid: true, guides: true, mounts: true });
   const [overlays, setOverlays] = useState(initialOverlays);
   const [camera, setCamera] = useState<{ preset: CameraPreset; request: number }>({ preset: "perspective", request: 0 });
+  const [settings, setSettings] = useState<SimulationSettings>(SIMULATION.defaults);
+  const [quantity, setQuantity] = useState<Quantity>("ppfd");
+  const [sliceHeight, setSliceHeight] = useState(SIMULATION.display.sliceHeight);
+  const quality = useTwinPerformanceProfile();
+  const simulation = useSimulation(history.present, settings, quality, active);
   const [message, setMessage] = useState("Layout saves in this browser.");
   const save = (next: typeof history) => {
     latest.current = next;
@@ -43,7 +53,8 @@ export function useTentDesigner(storageKey: string) {
   const loose = (entry: LayoutItem): LayoutItem => { const result = { ...entry }; delete result.socket; return result; };
   return {
     layout: history.present, selected: item?.id, item, select, placing, setPlacing, mode, setMode, message, commit,
-    pending, snap, overlays, camera,
+    pending, snap, overlays, camera, settings, simulation, quantity, setQuantity, sliceHeight: Math.min(sliceHeight, history.present.tent[1]), setSliceHeight,
+    changeSettings: (change: Partial<SimulationSettings>) => setSettings((current) => ({ ...current, ...change })),
     toggleSnap: (key: keyof SnapSettings) => setSnap((current) => ({ ...current, [key]: !current[key] })),
     toggleOverlay: (key: Overlay) => setOverlays((current) => ({ ...current, [key]: !current[key] })),
     look: (preset: CameraPreset) => setCamera((current) => ({ preset, request: current.request + 1 })),

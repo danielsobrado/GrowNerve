@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Box, Copy, Crosshair, Grid3x3, Maximize2, Move, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { fromMeters, lengthStep, toMeters, useLengthUnit } from "../lib/units";
 import { DESIGNER } from "./designerConfig";
-import { parReading } from "./photometry";
+import { ItemConditions, SimulationSection } from "./designer/SimulationPanel";
 import type { Alignment, TentEditor } from "./tentEditor";
 import { catalog, descendantIds, displayName, footprint, freeSockets, itemName, layoutSummary, spaceLimits, specsFor, updateItem, type LayoutItem, type PropSpec, type PropValue, type Vec3 } from "./tentLayout";
 import { LayoutConnections } from "./LayoutConnections";
@@ -64,6 +64,7 @@ function LayoutOverview({ editor }: { editor: TentEditor }) {
       <LayoutFloorPlan layout={layout} onSelect={editor.select} />
       <p className="gn-object-keys">Select equipment in the top view. Elevated equipment may cover objects below.</p>
     </section>
+    <SimulationSection editor={editor} />
     <section>
       <h3>Equipment · {layout.items.length}</h3>
       {summary.counts.length ? <dl className="gn-object-summary">{summary.counts.map(({ name, count }) => <div key={name}><dt>{name}</dt><dd>× {count}</dd></div>)}</dl> : <p className="gn-object-keys">Nothing placed yet. Add equipment above, or import a layout file.</p>}
@@ -123,11 +124,9 @@ function AttachmentSection({ editor, item }: { editor: TentEditor; item: LayoutI
   const parent = items.find((entry) => entry.id === item.parentId);
   const carried = descendantIds(items, item.id);
   const hosts = items.filter((entry) => entry.id !== item.id && entry.id !== item.parentId && !carried.has(entry.id) && freeSockets(editor.layout, entry, item.kind, item.id).length > 0);
-  const reading = item.kind === "sensor_par" ? parReading(editor.layout, item) : undefined;
-  if (!parent && !hosts.length && !carried.size && !reading) return null;
+  if (!parent && !hosts.length && !carried.size) return null;
   return <section>
-    <h3>{reading ? "Reading and attachment" : "Attachment"}</h3>
-    {reading && <p className="gn-object-keys">{reading.absolute ? `About ${Math.round(reading.value)} µmol/m²/s of direct light here.` : `${Math.round(reading.value * 100)}% of the brightest spot at this height. Set photon efficacy on every fixture for a real value.`} Estimated from the layout, not measured.</p>}
+    <h3>Attachment</h3>
     {parent && <p className="gn-object-keys">{item.socket ? "Plugged into" : "Standing on"} {displayName(parent)}. It moves with that object. <button className="gn-object-link" onClick={editor.detach}>Detach to floor</button></p>}
     {carried.size > 0 && <p className="gn-object-keys">Carries {carried.size} object{carried.size === 1 ? "" : "s"}.</p>}
     {hosts.length > 0 && <div className="gn-object-fields"><label>Plug into<select aria-label="Plug into" value="" onChange={(event) => { if (event.target.value) editor.attach(event.target.value); }}><option value="">Choose</option>{hosts.map((entry) => <option key={entry.id} value={entry.id}>{displayName(entry)}</option>)}</select><span /></label></div>}
@@ -170,6 +169,7 @@ export function TentObjectPanel({ editor }: { editor: TentEditor }) {
       <div className="gn-object-fields">{['X position', 'Elevation', 'Z position'].map((label, axis) => <LengthInput key={label} label={label} value={item.position[axis]} min={axis === 1 ? 0 : -spaceLimits.outdoor.max / 2} max={axis === 1 ? spaceLimits.outdoor.maxHeight : spaceLimits.outdoor.max / 2} onChange={(value) => commit((current) => updateItem(current, typedPosition(item, axis, value, editor.snap.grid)))} />)}</div>
       <div className="gn-object-modes is-compact" role="group" aria-label="Align in space">{ALIGNMENTS.map(([alignment, label]) => <button key={alignment} onClick={() => editor.align(alignment)}>{label}</button>)}</div>
     </section>
+    <ItemConditions editor={editor} item={item} />
     <AttachmentSection editor={editor} item={item} />
     <section>
       <h3>Size</h3>
