@@ -2,6 +2,7 @@ import { OrbitControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
 import { BufferGeometry, Float32BufferAttribute } from "three";
+import { isLamp } from "./componentCatalog";
 import { ConnectionLines } from "./ConnectionLines";
 import { AirParticles } from "./designer/AirParticles";
 import { EquipmentModel } from "./designer/EquipmentModel";
@@ -90,12 +91,12 @@ export function TentDesignerScene({ editor, quality }: { editor: TentEditor; qua
 
   const { lightsOn } = editor.settings;
   // Switched-off fixtures look dark without touching their saved dimmer setting.
-  const shownItems = useMemo(() => lightsOn ? preview.items : preview.items.map((item) => item.kind.startsWith("led_") ? { ...item, props: { ...item.props, output: 0 } } : item), [lightsOn, preview.items]);
+  const shownItems = useMemo(() => lightsOn ? preview.items : preview.items.map((item) => isLamp(item.kind) ? { ...item, props: { ...item.props, output: 0 } } : item), [lightsOn, preview.items]);
   const { simulation, settings, quantity, sliceHeight } = editor;
   const exposure = useMemo(() => lightExposure(layout), [layout]), tint = useMemo(() => mixedTint(layout), [layout]);
   const sun = useMemo(() => outdoor ? daylight(sunAt(settings.hour, settings.latitude, settings.dayOfYear)) : undefined, [outdoor, settings.hour, settings.latitude, settings.dayOfYear]);
   const slice = useMemo(() => overlays.slice ? sliceConditions(simulation, quantity, layout.tent, sliceHeight) : undefined, [overlays.slice, simulation, quantity, layout.tent, sliceHeight]);
-  const growing = settings.lightsOn && layout.items.some((item) => item.kind.startsWith("led_") && Number(item.props.output) > 0);
+  const growing = settings.lightsOn && layout.items.some((item) => isLamp(item.kind) && Number(item.props.output) > 0);
   const studio = !overlays.studio ? GRAPHICS.studioLevel.dark : growing ? GRAPHICS.studioLevel.growLights : 1;
 
   return <>
@@ -109,14 +110,14 @@ export function TentDesignerScene({ editor, quality }: { editor: TentEditor; qua
     {overlays.airflow && simulation.air && <AirParticles air={simulation.air} tent={layout.tent} share={quality.geometryScale} />}
     <SensorFields items={overlays.sensing ? preview.items : selectedItem ? [selectedItem] : []} />
     {overlays.labels && <ObjectLabels layout={layout} simulation={simulation} selected={editor.selected} />}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .015, 0]} onClick={(event) => {
+    <mesh scale={[width, depth, 1]} rotation={[-Math.PI / 2, 0, 0]} position={[0, .015, 0]} onClick={(event) => {
       // Only a genuine click (not the end of a handle or orbit drag) counts.
       if (editor.pending || event.delta > 4 || pressClaimed()) return;
       if (!editor.placing || !editor.item) { editor.select(undefined); return; }
       event.stopPropagation();
       const target = placeAlongRay(layout, editor.item, { origin: event.ray.origin.toArray() as Vec3, direction: event.ray.direction.toArray() as Vec3 }, editor.snap);
       if (target) editor.commit((current) => updateItem(current, target.item));
-    }}><planeGeometry args={[width, depth]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
+    }}><planeGeometry /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
     {shownItems.map((item) => <PlacedObject key={item.id} item={item} quality={quality} selected={item.id === editor.selected} interactive={!editor.pending && !editor.placing}
       blocked={conflicts.includes(item.id) || (dragging && conflicts.length > 0 && item.id === editor.selected)} onSelect={select} onGrab={grab} />)}
     {selectedItem && !dragging && <SelectionHandles item={selectedItem} editor={editor} menu />}
