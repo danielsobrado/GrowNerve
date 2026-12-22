@@ -325,7 +325,7 @@ Avoid free-fly/CAD navigation until a larger facility demonstrates the need.
 
 ## Tent designer
 
-The designer edits a layout file, never farm data. Objects come from `config/components.json`; each kind has either a Blender module or an entry in `models/proceduralRegistry.tsx`, and a unit test enforces that.
+The designer edits a layout file, never farm data. Equipment comes from `config/components.json` and plants from `config/crops.json`; each kind has either a Blender module or an entry in `models/proceduralRegistry.tsx`, and a unit test enforces that.
 
 Placement rules live in `placement/` as pure functions:
 
@@ -336,6 +336,16 @@ Placement rules live in `placement/` as pure functions:
 
 Snapping order is socket, then the nearest shelf, wall or floor under the pointer, then alignment with neighbours, then the grid. An object placed off the grid is stored with `free: true`, so changing the grid does not move it. `parentId` and `socket` record what carries an object; it follows that object and drops to the floor when the carrier is removed. Rotation is in 15° steps and collision checks use oriented boxes.
 
+### Crops
+
+Each entry in `config/crops.json` becomes a catalog component. To add a crop, add an entry; no code is needed unless it wants a new fruit shape or skin.
+
+- `look` drives the generator in `models/plantGeometry.ts`: habit (stems or rosette), leaf shape, stems, fruit, flower, root or head, and support
+- `physiology` sets peak photosynthesis, stomatal conductance and leaf area density for the simulation
+- `guide` holds a daily light minimum and good level, and a comfortable air temperature range
+
+Light guides marked `published` (lettuce, tomato, pepper, cucumber, strawberry) follow Michigan State University Extension's Urban Ag Series, part 2; where that table says only "more than", the listed good level is that figure. Every other guide value, and all physiology, is a typical estimate for the crop type and should be replaced with cultivar data where it matters.
+
 ### Simulation
 
 `simulation/` solves light, air and climate in a web worker whenever something physical in the layout changes. Constants are in `config/simulation.yaml`. Room conditions and the sun settings belong to the session, not to the layout file.
@@ -345,9 +355,9 @@ Snapping order is socket, then the nearest shelf, wall or floor under the pointe
 | Light | Monte Carlo photon tracing from each fixture's watts, dimmer, efficacy and beam angle, with reflection off lining and equipment and absorption with depth in foliage | Wavelength, mirror-like reflection, exact equipment shapes (boxes are used) |
 | Outdoor light | Clear-sky sun and diffuse sky for a latitude, day and solar time | Clouds, surrounding buildings |
 | Air | Incompressible flow on a staggered grid with fans, buoyancy, leaf drag and exhaust with passive floor vents | Turbulence below the cell size, ducts, fan curves |
-| Climate | Steady heat, vapour and CO₂ balance with light-driven transpiration and photosynthesis; the air solver adds the spatial pattern | Warm-up over time, thermostats, crop-specific leaf data, evaporation from pots and tanks |
+| Climate | Steady heat, vapour and CO₂ balance with light-driven transpiration and photosynthesis per crop, plus heaters, air conditioners, dehumidifiers, misting and CO₂ injectors working towards their set points; the air solver adds the spatial pattern | Warm-up over time, on-off cycling, drying by the air conditioner, measured cultivar data, evaporation from pots and tanks |
 
-A fixture without a photon efficacy runs on the configured assumption and the panel says so. Air and climate are solved for closed tents only. Plant constants are generic values for a leafy crop. The results have been checked against analytic cases in `simulation.test.ts`, not against a real tent, so treat them as planning estimates.
+A fixture without a photon efficacy runs on the configured assumption and the panel says so. Air and climate are solved for closed tents only. Plant constants are estimates per crop. The results have been checked against analytic cases in `simulation.test.ts`, not against a real tent, so treat them as planning estimates.
 
 The rendered grow light uses the same photon flux. Reflected light from the tracer is stored in a 3D volume that one custom light adds to every material, so bounce light in the scene matches the numbers. Exposure adapts to total lamp output.
 

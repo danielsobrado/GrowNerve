@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { definitionFor } from "../componentCatalog";
-import { conditionAt, formatQuantity, readingsFor } from "../simulation/conditions";
+import { cropFor } from "../cropCatalog";
+import { conditionAt, cropFit, formatQuantity, readingsFor, type CropFit } from "../simulation/conditions";
 import { relativeHumidity, vapourDeficit } from "../simulation/climate";
 import { SIMULATION, type SimulationSettings } from "../simulation/config";
 import { sunAt } from "../simulation/sun";
@@ -46,6 +47,13 @@ function findings(editor: TentEditor): string[] {
     const slow = Object.values(air.plants).filter((plant) => plant.speed < SIMULATION.air.stillSpeed).length;
     if (slow) notes.push(`${slow} of ${Object.keys(air.plants).length} plants stand in nearly still air.`);
   }
+  if (light && light.emitted > 0) {
+    const fits = layout.items.map((item) => ({ item, fit: cropFit(editor.simulation, item) })), names = (match: (fit: CropFit) => boolean) => [...new Set(fits.filter(({ fit }) => match(fit)).map(({ item }) => displayName(item)))].join(", ");
+    const dim = layout.environment === "tent" ? names((fit) => fit.light === "low") : "", cold = names((fit) => fit.temperature === "low"), hot = names((fit) => fit.temperature === "high");
+    if (dim) notes.push(`Less daily light than the crop guide suggests: ${dim}.`);
+    if (cold) notes.push(`Cooler than the crop guide suggests: ${cold}.`);
+    if (hot) notes.push(`Warmer than the crop guide suggests: ${hot}.`);
+  }
   if (light && light.emitted > 0 && light.assumedFixtures) notes.push(`${light.assumedFixtures} fixture${light.assumedFixtures === 1 ? " has" : "s have"} no photon efficacy, so ${SIMULATION.light.assumedEfficacy} µmol/J is assumed.`);
   if (layout.environment === "outdoor") notes.push("Air and climate are solved for closed tents only.");
   return notes;
@@ -54,7 +62,7 @@ function findings(editor: TentEditor): string[] {
 /** Simulated totals for the whole space, with the surroundings they depend on. */
 export function SimulationSection({ editor }: { editor: TentEditor }) {
   const { simulation, layout, select } = editor, { light, air } = simulation;
-  const plants = useMemo(() => layout.items.filter((item) => definitionFor(item.kind)?.category === "plant").map((item) => ({ item, light: conditionAt(simulation, "ppfd", [item.position[0], item.position[1] + item.size[1], item.position[2]]), climate: air?.plants[item.id] })), [layout, simulation, air]);
+  const plants = useMemo(() => layout.items.filter((item) => definitionFor(item.kind)?.category === "plant").map((item) => ({ item, light: conditionAt(simulation, "ppfd", [item.position[0], item.position[1] + item.size[1], item.position[2]]), climate: air?.plants[item.id], fit: cropFit(simulation, item) })), [layout, simulation, air]);
   const inside = air?.balance.air;
   return <section className="gn-simulation">
     <h3>Simulation</h3>
@@ -84,7 +92,7 @@ export function SimulationSection({ editor }: { editor: TentEditor }) {
     </dl>
     {findings(editor).map((note) => <p key={note} className="gn-simulation-note">{note}</p>)}
     {plants.length > 0 && <table className="gn-simulation-plants"><thead><tr><th>Plant</th><th>PPFD</th><th>Air</th><th>Leaf</th></tr></thead><tbody>
-      {plants.map(({ item, light: ppfd, climate }) => <tr key={item.id}><td><button onClick={() => select(item.id)}>{displayName(item)}</button></td><td>{ppfd?.toFixed(0) ?? "—"}</td><td>{climate ? climate.speed.toFixed(2) : "—"}</td><td>{climate ? `${climate.leafTemperature.toFixed(1)}°` : "—"}</td></tr>)}
+      {plants.map(({ item, light: ppfd, climate, fit }) => <tr key={item.id}><td><button onClick={() => select(item.id)}>{displayName(item)}</button></td><td data-fit={fit.light}>{ppfd?.toFixed(0) ?? "—"}</td><td>{climate ? climate.speed.toFixed(2) : "—"}</td><td data-fit={fit.temperature}>{climate ? `${climate.leafTemperature.toFixed(1)}°` : "—"}</td></tr>)}
     </tbody></table>}
     <p className="gn-object-keys">A model, not a measurement. Light is traced with reflections and shading. Air is solved on a coarse grid, and climate is the steady state after conditions settle.</p>
   </section>;
@@ -92,10 +100,11 @@ export function SimulationSection({ editor }: { editor: TentEditor }) {
 
 /** Conditions at the selected plant or instrument. */
 export function ItemConditions({ editor, item }: { editor: TentEditor; item: LayoutItem }) {
-  const readings = readingsFor(editor.simulation, editor.layout, item);
-  if (!readings.length) return null;
+  const readings = readingsFor(editor.simulation, editor.layout, item), guide = cropFor(item.kind)?.guide;
+  if (!readings.length && !guide) return null;
   return <section>
     <h3>{definitionFor(item.kind)?.category === "plant" ? "Simulated conditions" : "Simulated reading"}</h3>
     <dl className="gn-object-summary">{readings.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {guide && <p className="gn-object-keys">Crop guide: at least {guide.dli[0]} mol/m²/day of light, better at {guide.dli[1]}, and air at {guide.temperature[0]}–{guide.temperature[1]} °C. {guide.published ? "Light values follow a university extension table; temperatures are typical ranges." : "Typical ranges, not cultivar data."}</p>}
   </section>;
 }

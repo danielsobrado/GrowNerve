@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Box, Copy, Crosshair, Grid3x3, Maximize2, Move, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { fromMeters, lengthStep, toMeters, useLengthUnit } from "../lib/units";
+import { cropFor, STAGE_VIGOUR } from "./cropCatalog";
 import { DESIGNER } from "./designerConfig";
 import { ItemConditions, SimulationSection } from "./designer/SimulationPanel";
 import type { Alignment, TentEditor } from "./tentEditor";
@@ -37,13 +38,15 @@ function PropField({ spec, value, onChange }: { spec: PropSpec; value: PropValue
   }} /><span>{spec.unit ?? ""}</span></label>;
 }
 
-/** Tower height follows its level count, so a level change rescales the object's height to match. */
+/** Tower height follows its level count, and a plant's size follows its growth stage. */
 function withProp(item: LayoutItem, key: string, value: PropValue): LayoutItem {
   const props = { ...item.props, [key]: value };
   if (item.kind === "tower" && key === "levels") {
     const height = (levels: number) => .5 + levels * .3;
     return { ...item, props, size: changeVector(item.size, 1, Math.round(item.size[1] * height(Number(value)) / height(Number(item.props.levels)) * 1000) / 1000) };
   }
+  const from = STAGE_VIGOUR[String(item.props.stage)], to = STAGE_VIGOUR[String(value)];
+  if (key === "stage" && from && to && cropFor(item.kind)) return { ...item, props, size: item.size.map((side) => Math.round(side * to / from * 1000) / 1000) as Vec3 };
   return { ...item, props };
 }
 
