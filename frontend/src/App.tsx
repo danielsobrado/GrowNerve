@@ -79,6 +79,7 @@ export function App({ repository, runtimeMode = "browser" }: { repository: Appli
     importArchive: async (archive) => { if (!repository.importReplace) throw new Error("Import is unavailable in this runtime"); writeStoredLayouts((await repository.importReplace(archive)).layouts ?? []); setData(await repository.load()); setRoute("overview"); },
     reset,
     loadPilot,
+    updateFarm: async (mutator) => { await repository.update(mutator); },
   }), [data, edit, reportError, repository, reset, selection, setRoute, loadPilot, runtimeMode]);
 
   const hasFarm = data !== undefined;

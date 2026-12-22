@@ -1,0 +1,56 @@
+# Assumptions behind the day simulation, growth, advice and grow plan. Change them to suit your farm.
+
+# Day simulation
+simulated_days: 7
+light_scale: 0.35
+assumed_leaf_air_speed: 0.2
+# Share of the available water a plant can use before it slows down (FAO-56 "p")
+easy_water_share: 0.5
+field_capacity_kpa: 10
+wilting_point_kpa: 1500
+
+# Growth: expolinear curve
+grams_dry_matter_per_mole_co2: 30
+growth_efficiency: 0.55
+relative_growth_rate: 0.2
+transplant_dry_mass_g: 0.3
+turnaround_days: 3
+seed_allowance: 0.2
+
+# Defaults for a new grow plan
+lights_on_hour: 6
+room_day_night_swing: 2
+waterings_per_day: 1
+water_ml_per_plant: 400
+equipment_lifetime_years: 5
+currency: EUR
+
+# Comparing readings with the model
+compare_window_minutes: 60
+calibration_limit: 8
+calibration_prior: 0.15
+tolerance_temperature: 1
+tolerance_humidity: 5
+tolerance_co2: 60
+
+# Kept designs for comparison
+max_kept_designs: 6
+
+# Live link
+save_delay_ms: 1200
+
+# Advice
+advice_air_scale: 0.35
+advice_air_steps: 260
+advice_limit: 6
+advice_minimum_gain: 0.02
+dimmer_steps: [15, 30, 50]
+lamp_drop_m: [0.15, 0.3]
+bright_margin: 1.5
+spare_exhaust_airflow: 200
+weight_light: 1
+weight_still_air: 0.6
+weight_temperature: 1
+weight_condensation: 1
+weight_energy_per_kwh: 0.01
+dry_share: 0.5

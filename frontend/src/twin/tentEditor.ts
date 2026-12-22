@@ -1,11 +1,15 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { DESIGNER } from "./designerConfig";
+import { planOf, type GrowPlan, type ItemLink } from "./layoutExtras";
+import { followEquipment, linkMatching } from "./live/links";
+import { useDesignSync, type FarmAccess } from "./live/useFarmLink";
+import { useTimeline } from "./planning/usePlanning";
 import { useTwinPerformanceProfile } from "./performance";
 import { SIMULATION, type SimulationSettings } from "./simulation/config";
 import type { Quantity } from "./simulation/conditions";
 import { useSimulation } from "./simulation/useSimulation";
 import type { SnapSettings } from "./placement/snapping";
-import { addItem, againstWall, attachToSocket, catalog, duplicateItem, initialTentLayout, insertItem, parseLayoutFile, parseTentLayout, removeItem, repeatItem, serializeLayoutFile, updateItem, WALLS, type LayoutItem, type RepeatPattern, type TentLayout, type Vec3 } from "./tentLayout";
+import { addItem, againstWall, attachToSocket, catalog, duplicateItem, insertItem, parseLayoutFile, removeItem, repeatItem, serializeLayoutFile, updateItem, WALLS, type LayoutItem, type RepeatPattern, type TentLayout, type Vec3 } from "./tentLayout";
 
 /** How the selected object's 3D handles behave. */
 export type TransformMode = "translate" | "scale";
@@ -17,12 +21,12 @@ const initialOverlays: Record<Overlay, boolean> = { walls: true, beams: true, st
 const ALIGNED_WALLS: Partial<Record<Alignment, typeof WALLS[number]>> = { back: WALLS[0], left: WALLS[1], right: WALLS[2], front: WALLS[3] };
 
 /** `active` is false while another view is open, which pauses the simulation. */
-export function useTentDesigner(storageKey: string, active = true) {
-  const [history, setHistory] = useState(() => {
-    let layout = initialTentLayout();
-    try { layout = parseTentLayout(localStorage.getItem(storageKey)); } catch { /* Invalid drafts do not block the editor. */ }
-    return { past: [] as TentLayout[], present: layout, future: [] as TentLayout[] };
+export function useTentDesigner(storageKey: string, access: FarmAccess, active = true) {
+  const farm = useDesignSync(storageKey, access, (arrived) => {
+    const current = latest.current, next = { past: [...current.past.slice(1 - DESIGNER.historyLimit), current.present], present: arrived, future: [] };
+    latest.current = next; setHistory(next); setMessage("Updated to the design saved with the farm.");
   });
+  const [history, setHistory] = useState({ past: [] as TentLayout[], present: farm.opening, future: [] as TentLayout[] });
   const latest = useRef(history);
   const [selected, setSelected] = useState<string>();
   const [pending, setPending] = useState<string>();
@@ -35,13 +39,20 @@ export function useTentDesigner(storageKey: string, active = true) {
   const [quantity, setQuantity] = useState<Quantity>("ppfd");
   const [sliceHeight, setSliceHeight] = useState(SIMULATION.display.sliceHeight);
   const quality = useTwinPerformanceProfile();
-  const simulation = useSimulation(history.present, settings, quality, active);
-  const [message, setMessage] = useState("Layout saves in this browser.");
+  const [following, setFollowing] = useState(false);
+  /** What is running: the design, or the design with linked equipment at its reported settings. */
+  const running = useMemo(() => following ? followEquipment(history.present, farm.data) : history.present, [following, history.present, farm.data]);
+  const solved = useSimulation(running, settings, quality, active);
+  const plants = solved.air?.plants, busy = solved.running, speeds = useMemo(() => busy || !plants ? undefined : Object.fromEntries(Object.entries(plants).map(([id, plant]) => [id, plant.speed])), [busy, plants]);
+  const days = useTimeline(running, settings, speeds, active && !busy);
+  const simulation = useMemo(() => ({ ...solved, timeline: days.result }), [solved, days.result]);
+  const [message, setMessage] = useState("Layout saves with the farm.");
   const save = (next: typeof history) => {
     latest.current = next;
     setHistory(next);
-    try { localStorage.setItem(storageKey, JSON.stringify(next.present)); setMessage("Layout saved in this browser."); }
-    catch { setMessage("Storage is unavailable. Keep this page open to retain your edits."); }
+    farm.queue(next.present);
+    try { localStorage.setItem(storageKey, JSON.stringify(next.present)); setMessage("Layout saved."); }
+    catch { setMessage("Browser storage is unavailable. Keep this page open until the farm has your edits."); }
   };
   const commit = (change: (layout: TentLayout) => TentLayout) => {
     try { const current = latest.current; const next = change(current.present); save({ past: [...current.past.slice(1 - DESIGNER.historyLimit), current.present], present: next, future: [] }); return true; }
@@ -53,6 +64,11 @@ export function useTentDesigner(storageKey: string, active = true) {
   const loose = (entry: LayoutItem): LayoutItem => { const result = { ...entry }; delete result.socket; return result; };
   return {
     layout: history.present, selected: item?.id, item, select, placing, setPlacing, mode, setMode, message, commit,
+    farm, running, following, setFollowing, days, plan: planOf(history.present),
+    changePlan: (change: Partial<GrowPlan>) => commit((current) => ({ ...current, plan: { ...planOf(current), ...change } })),
+    /** Says which farm record an object stands for. */
+    link: (id: string, link: ItemLink | undefined) => commit((current) => ({ ...current, items: current.items.map((entry) => { if (entry.id !== id) return entry; const next = { ...entry, link }; if (!link) delete next.link; return next; }) })),
+    linkMatching: () => { const { layout, linked } = linkMatching(latest.current.present, farm.data); if (linked) commit(() => layout); setMessage(linked ? `Linked ${linked} object${linked === 1 ? "" : "s"}. Check each one matches its real place.` : "Nothing left to link."); },
     pending, snap, overlays, camera, settings, simulation, quantity, setQuantity, sliceHeight: Math.min(sliceHeight, history.present.tent[1]), setSliceHeight,
     changeSettings: (change: Partial<SimulationSettings>) => setSettings((current) => ({ ...current, ...change })),
     toggleSnap: (key: keyof SnapSettings) => setSnap((current) => ({ ...current, [key]: !current[key] })),

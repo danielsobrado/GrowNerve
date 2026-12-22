@@ -3,7 +3,23 @@ import { parseTentLayout, type TentLayout } from "./tentLayout";
 /** Layouts live in browser storage, one per facility, next to the IndexedDB farm snapshot. */
 const PREFIX = "grownerve:tent-layout:v1:";
 export const DEFAULT_LAYOUT_OWNER = "default";
+const UNSAVED_PREFIX = "grownerve:layout-unsaved:v1:";
 export const layoutStorageKey = (facilityId?: string) => `${PREFIX}${facilityId ?? DEFAULT_LAYOUT_OWNER}`;
+
+const unsavedKey = (storageKey: string) => UNSAVED_PREFIX + storageKey.slice(PREFIX.length);
+
+/** Marks a draft that has edits the farm has not stored yet. */
+export function markUnsaved(storageKey: string, unsaved: boolean): void {
+  try { if (unsaved) localStorage.setItem(unsavedKey(storageKey), "1"); else localStorage.removeItem(unsavedKey(storageKey)); } catch { /* Storage unavailable: the farm copy is the only one. */ }
+}
+
+/** The layout to open: a draft with unsaved edits, else the farm's copy, else an older draft kept only in this browser. */
+export function openingLayout(storageKey: string, farmDesign?: TentLayout): { layout: TentLayout; unsaved: boolean } {
+  let draft: TentLayout | undefined, unsaved = false;
+  try { const raw = localStorage.getItem(storageKey); draft = raw === null ? undefined : parseTentLayout(raw); unsaved = localStorage.getItem(unsavedKey(storageKey)) !== null; } catch { /* Invalid drafts do not block the editor. */ }
+  if (draft && (unsaved || !farmDesign)) return { layout: draft, unsaved: true };
+  return { layout: farmDesign ?? parseTentLayout(null), unsaved: false };
+}
 
 export interface StoredLayout { facility_id: string; layout: TentLayout }
 
@@ -32,5 +48,5 @@ export function writeStoredLayouts(layouts: StoredLayout[]): void {
 }
 
 export function clearStoredLayouts(): void {
-  try { for (const key of storageKeys()) localStorage.removeItem(key); } catch { /* Storage unavailable: nothing to clear. */ }
+  try { for (const key of storageKeys()) { localStorage.removeItem(key); localStorage.removeItem(unsavedKey(key)); } } catch { /* Storage unavailable: nothing to clear. */ }
 }

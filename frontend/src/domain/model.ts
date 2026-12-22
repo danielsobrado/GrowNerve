@@ -37,7 +37,7 @@ export type CommandStatus = "pending" | "published" | "acknowledged" | "applied"
 export interface FarmCommand { id: UUID; target_channel_id: UUID; command_type: "set_boolean" | "set_percent"; value: number | boolean; reason: string; status: CommandStatus; requested_at: string; updated_at: string; simulated: boolean; reason_code?: string }
 export interface AutomationRule { id: UUID; zone_id: UUID; name: string; mode: "observe" | "simulate"; enabled: boolean; trigger: string; action: string; cooldown_minutes: number; last_evaluated_at?: string }
 export interface SceneEntity { entity_type: EntityType; entity_id: UUID; profile: string; position: [number, number, number]; scale: [number, number, number] }
-export interface SceneLayout { id: UUID; facility_id: UUID; name: string; entities: SceneEntity[]; camera_position: [number, number, number] }
+export interface SceneLayout { id: UUID; facility_id: UUID; name: string; entities: SceneEntity[]; camera_position: [number, number, number]; /** Designed layout of this facility, and others kept for comparison. */ design?: TentLayout; alternatives?: TentLayout[] }
 export interface MediaObject { id: UUID; mime_type: string; sha256: string; filename: string; data_base64: string }
 
 export interface FarmData {

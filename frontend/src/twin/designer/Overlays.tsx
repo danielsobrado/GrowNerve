@@ -3,6 +3,8 @@ import { useEffect, useMemo } from "react";
 import { CylinderGeometry, DataTexture, FloatType, LinearFilter, RedFormat, SphereGeometry } from "three";
 import { definitionFor } from "../componentCatalog";
 import { localToWorld } from "../placement/geometry";
+import { liveReadings } from "../live/links";
+import type { FarmLink } from "../live/useFarmLink";
 import { useDisposable } from "../rendering/useDisposable";
 import { QUANTITIES, readingsFor, type Quantity, type Slice } from "../simulation/conditions";
 import type { Simulation } from "../simulation/useSimulation";
@@ -58,11 +60,13 @@ export function SensorFields({ items }: { items: LayoutItem[] }) {
   return <>{items.map((item) => <SensorField key={item.id} item={item} />)}</>;
 }
 
-export function ObjectLabels({ layout, simulation, selected }: { layout: TentLayout; simulation: Simulation; selected?: string }) {
+/** Names every object, with live readings where it is linked and the model's value otherwise. */
+export function ObjectLabels({ layout, simulation, farm, selected }: { layout: TentLayout; simulation: Simulation; farm: FarmLink; selected?: string }) {
   return <>{layout.items.filter((item) => item.id !== selected).map((item) => {
-    const readings = definitionFor(item.kind)?.category === "plant" ? [] : readingsFor(simulation, layout, item);
+    const live = item.link ? liveReadings(farm.data, farm.latest, item, simulation) : [];
+    const readings = live.length || definitionFor(item.kind)?.category === "plant" ? [] : readingsFor(simulation, layout, item);
     return <Html key={item.id} position={[item.position[0], item.position[1] + item.size[1] + .04, item.position[2]]} center zIndexRange={[8, 0]} className="gn-object-label">
-      {displayName(item)}{readings.map(({ label, value }) => <em key={label}>{value}</em>)}
+      {displayName(item)}{live.map((reading) => <b key={reading.channelId} data-stale={!reading.fresh || undefined}>{reading.text}</b>)}{readings.map(({ label, value }) => <em key={label}>{value}</em>)}
     </Html>;
   })}</>;
 }

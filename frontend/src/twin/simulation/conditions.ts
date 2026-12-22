@@ -99,6 +99,8 @@ const SPECIAL_INSTRUMENTS: Record<string, Instrument> = {
     const tank = layout.items.find((entry) => entry.id === item.parentId), { volume, fill } = tank?.props ?? {};
     return volume !== undefined && fill !== undefined ? [{ label: `Water in ${displayName(tank!)}`, value: `${(Number(volume) * Number(fill) / 100).toFixed(0)} L, ${fill} %` }] : [];
   },
+  sensor_soil: ({ timeline }, _, item) => { const moisture = timeline?.stores.find((store) => store.id === item.parentId)?.moisture; return moisture ? [{ label: "Soil moisture over a day", value: `${moisture.map((share) => Math.round(share * 100)).join("–")} %` }] : []; },
+  sensor_tensiometer: ({ timeline }, _, item) => { const tension = timeline?.stores.find((store) => store.id === item.parentId)?.tension; return tension ? [{ label: "Soil tension over a day", value: `${tension.map((value) => Math.round(value)).join("–")} kPa` }] : []; },
   sensor_thermal: (simulation) => {
     const leaves = Object.values(simulation.air?.plants ?? {}).map((plant) => plant.leafTemperature);
     return leaves.length ? [{ label: "Coolest to warmest leaf", value: `${Math.min(...leaves).toFixed(1)}–${formatQuantity("temperature", Math.max(...leaves))}` }] : [];
@@ -106,11 +108,14 @@ const SPECIAL_INSTRUMENTS: Record<string, Instrument> = {
   sensor_power: ({ air }) => air ? [{ label: "Power draw now", value: `${Math.round([...air.balance.devices.values()].reduce((sum, { power }) => sum + power, 0))} W` }] : [],
 };
 
+/** Where an instrument senses: its top for light, its front for air. */
+export const instrumentPoint = (item: LayoutItem, light: boolean): Vec3 => localToWorld(item, light ? [0, 1, 0] : item.kind === "sensor_airspeed" ? [0, 0.83, 0] : [0, 0.5, 0.5]);
+
 /** What an instrument, or a plant, experiences where it stands. */
 export function readingsFor(simulation: Simulation, layout: TentLayout, item: LayoutItem): Reading[] {
   const definition = definitionFor(item.kind), special = SPECIAL_INSTRUMENTS[item.kind];
   if (special) return special(simulation, layout, item);
-  if (definition?.measures.length) return at(simulation, definition.measures, localToWorld(item, definition.measures.some(isLightQuantity) ? [0, 1, 0] : item.kind === "sensor_airspeed" ? [0, 0.83, 0] : [0, 0.5, 0.5]));
+  if (definition?.measures.length) return at(simulation, definition.measures, instrumentPoint(item, definition.measures.some(isLightQuantity)));
   if (definition?.category !== "plant") return [];
   const climate = simulation.air?.plants[item.id];
   return [

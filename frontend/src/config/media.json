@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "media": {
+    "soil": { "name": "Soil", "capacity": 0.34, "wilting": 0.12 },
+    "coco": { "name": "Coco coir", "capacity": 0.5, "wilting": 0.1 },
+    "peat": { "name": "Peat mix", "capacity": 0.55, "wilting": 0.14 },
+    "perlite": { "name": "Perlite", "capacity": 0.3, "wilting": 0.05 },
+    "clay": { "name": "Clay pebbles", "capacity": 0.14, "wilting": 0.03 },
+    "rockwool": { "name": "Rockwool", "capacity": 0.75, "wilting": 0.05 }
+  }
+}

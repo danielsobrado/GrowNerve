@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Box, Copy, Crosshair, Grid3x3, Maximize2, Move, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { fromMeters, lengthStep, toMeters, useLengthUnit } from "../lib/units";
 import { cropFor, STAGE_VIGOUR } from "./cropCatalog";
 import { DESIGNER } from "./designerConfig";
+import { AdvicePanel } from "./designer/AdvicePanel";
+import { DayPanel } from "./designer/DayPanel";
+import { LinkSection, LivePanel } from "./designer/LivePanel";
+import { PlanPanel } from "./designer/PlanPanel";
 import { ItemConditions, SimulationSection } from "./designer/SimulationPanel";
 import type { Alignment, TentEditor } from "./tentEditor";
 import { catalog, descendantIds, displayName, footprint, freeSockets, itemName, layoutSummary, spaceLimits, specsFor, updateItem, type LayoutItem, type PropSpec, type PropValue, type Vec3 } from "./tentLayout";
@@ -52,16 +56,27 @@ function withProp(item: LayoutItem, key: string, value: PropValue): LayoutItem {
 
 const formatNumber = (value: number, digits = 0) => value.toLocaleString(undefined, { maximumFractionDigits: digits });
 
-/** With nothing selected: what is in the space, and the power budget someone would need to replicate it. */
-function LayoutOverview({ editor }: { editor: TentEditor }) {
-  const unit = useLengthUnit();
+const TABS = { design: "Design", live: "Live", day: "Day", advice: "Advice", plan: "Plan" } as const;
+type Tab = keyof typeof TABS;
+const PANELS: Record<Tab, (props: { editor: TentEditor }) => ReactNode> = { design: DesignOverview, live: LivePanel, day: DayPanel, advice: AdvicePanel, plan: PlanPanel };
+
+/** With nothing selected: the space as a whole, from its parts to its running costs. */
+function LayoutOverview({ editor, tab, onTab }: { editor: TentEditor; tab: Tab; onTab: (tab: Tab) => void }) {
+  const unit = useLengthUnit(), { layout } = editor, Panel = PANELS[tab];
+  return <>
+    <div className="gn-inspector-head"><span>{layout.environment === "tent" ? "Grow tent" : "Outdoor plot"}</span><h2>{layout.name || "Untitled layout"}</h2><code>{layout.tent.map((v) => fromMeters(v, unit)).join(" × ")} {unit} · {formatNumber(layoutSummary(layout).area, 2)} m²</code></div>
+    <div className="gn-panel-tabs" role="tablist" aria-label="Layout views">{(Object.entries(TABS) as [Tab, string][]).map(([key, label]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => onTab(key)}>{label}</button>)}</div>
+    <Panel editor={editor} />
+  </>;
+}
+
+/** What is in the space, and the power budget someone would need to replicate it. */
+function DesignOverview({ editor }: { editor: TentEditor }) {
   const { layout } = editor;
   const summary = layoutSummary(layout);
   const engineering = layoutEngineering(layout);
   const overlaps = layoutOverlaps(layout);
-  const where = layout.environment === "tent" ? "Grow tent" : "Outdoor plot";
   return <>
-    <div className="gn-inspector-head"><span>{where}</span><h2>{layout.name || "Untitled layout"}</h2><code>{layout.tent.map((v) => fromMeters(v, unit)).join(" × ")} {unit} · {formatNumber(summary.area, 2)} m²</code></div>
     <section>
       <h3>Floor plan</h3>
       <LayoutFloorPlan layout={layout} onSelect={editor.select} />
@@ -150,7 +165,8 @@ function RepeatSection({ editor }: { editor: TentEditor }) {
 export function TentObjectPanel({ editor }: { editor: TentEditor }) {
   const unit = useLengthUnit();
   const { item, commit } = editor;
-  if (!item) return <LayoutOverview editor={editor} />;
+  const [tab, setTab] = useState<Tab>("design");
+  if (!item) return <LayoutOverview editor={editor} tab={tab} onTab={setTab} />;
   const size = footprint(item);
   const isDefaultSize = catalog.find((entry) => entry.kind === item.kind)?.size.every((v, axis) => Math.abs(v - item.size[axis]) < 1e-6);
   return <div className="gn-object-panel">
@@ -172,6 +188,7 @@ export function TentObjectPanel({ editor }: { editor: TentEditor }) {
       <div className="gn-object-fields">{['X position', 'Elevation', 'Z position'].map((label, axis) => <LengthInput key={label} label={label} value={item.position[axis]} min={axis === 1 ? 0 : -spaceLimits.outdoor.max / 2} max={axis === 1 ? spaceLimits.outdoor.maxHeight : spaceLimits.outdoor.max / 2} onChange={(value) => commit((current) => updateItem(current, typedPosition(item, axis, value, editor.snap.grid)))} />)}</div>
       <div className="gn-object-modes is-compact" role="group" aria-label="Align in space">{ALIGNMENTS.map(([alignment, label]) => <button key={alignment} onClick={() => editor.align(alignment)}>{label}</button>)}</div>
     </section>
+    <LinkSection editor={editor} item={item} />
     <ItemConditions editor={editor} item={item} />
     <AttachmentSection editor={editor} item={item} />
     <section>

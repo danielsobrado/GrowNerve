@@ -1,5 +1,6 @@
 import { validateConnections, type LayoutConnection } from "./layoutConnections";
 import { catalog, definitionFor, isLamp, socketAccepts, specsFor, type ComponentSocket, type Mount } from "./componentCatalog";
+import { parseExtras, parseLink, type ItemLink, type LayoutExtras } from "./layoutExtras";
 import { DESIGNER } from "./designerConfig";
 import { boxesIntersect, footprint, localToWorld, rotateOffset } from "./placement/geometry";
 export { catalog, specsFor } from "./componentCatalog";
@@ -16,9 +17,11 @@ export interface LayoutItem {
   parentId?: string;
   /** Socket of the parent that holds it. */
   socket?: string;
+  /** Farm device, reservoir or plant position this object represents. */
+  link?: ItemLink;
 }
 /** `tent` holds the bounds of the growing space: a tent's inside, or an outdoor plot's footprint and height limit. */
-export interface TentLayout { version: 2; name: string; environment: Environment; tent: Vec3; grid: number; items: LayoutItem[]; connections?: LayoutConnection[] }
+export interface TentLayout extends LayoutExtras { version: 2; name: string; environment: Environment; tent: Vec3; grid: number; items: LayoutItem[]; connections?: LayoutConnection[] }
 
 export const itemName = (kind: string) => catalog.find((entry) => entry.kind === kind)?.name ?? kind;
 /** The object's own name if the user gave one, otherwise its catalog name. */
@@ -221,7 +224,12 @@ export function insertItem(layout: TentLayout, item: LayoutItem): TentLayout {
   return append(layout, placeItem({ ...item, props: normalizeProps(item.kind, item.props) }, layout.tent, layout.grid));
 }
 
-const copyOf = (source: LayoutItem, id: string): LayoutItem => ({ ...source, id, size: [...source.size], position: [...source.position], props: { ...source.props } });
+/** A copy stands for a new object, so it is not linked to the original's device. */
+function copyOf(source: LayoutItem, id: string): LayoutItem {
+  const copy = { ...source, id, size: [...source.size] as Vec3, position: [...source.position] as Vec3, props: { ...source.props } };
+  delete copy.link;
+  return copy;
+}
 
 export function duplicateItem(layout: TentLayout, sourceId: string, id: string): TentLayout {
   const source = layout.items.find((entry) => entry.id === sourceId);
@@ -294,12 +302,12 @@ export function validateLayout(input: unknown): TentLayout {
     if ((item.free !== undefined && typeof item.free !== "boolean") || [item.parentId, item.socket].some((value) => value !== undefined && typeof value !== "string")) throw new Error('Invalid saved object');
     return {
       id: item.id, kind: item.kind, size: item.size, position: item.position, rotation: item.rotation, props: normalizeProps(item.kind, item.props),
-      ...(item.free ? { free: true } : {}), ...(item.parentId ? { parentId: item.parentId } : {}), ...(item.parentId && item.socket ? { socket: item.socket } : {}),
+      ...(item.free ? { free: true } : {}), ...(item.parentId ? { parentId: item.parentId } : {}), ...(item.parentId && item.socket ? { socket: item.socket } : {}), ...(item.link === undefined ? {} : { link: parseLink(item.link) }),
     };
   });
   validateAttachments(items);
   const connections = value.connections === undefined ? undefined : validateConnections(value.connections, items);
-  return resizeTent({ version: 2, name, environment, tent: value.tent, grid: value.grid, items, ...(connections ? { connections } : {}) }, value.tent, environment);
+  return resizeTent({ version: 2, name, environment, tent: value.tent, grid: value.grid, items, ...(connections ? { connections } : {}), ...parseExtras(value) }, value.tent, environment);
 }
 
 function validateAttachments(items: LayoutItem[]): void {

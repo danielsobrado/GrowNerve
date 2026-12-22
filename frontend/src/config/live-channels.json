@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "quantities": {
+    "temperature": { "units": ["degC"], "words": ["temperature"] },
+    "humidity": { "units": ["%RH"], "words": ["humidity"] },
+    "co2": { "units": ["ppm"], "words": ["co2", "carbon"] },
+    "ppfd": { "units": ["umol/m2/s", "µmol/m²/s"], "words": ["ppfd", "par", "light"] },
+    "dli": { "units": ["mol/m2/d", "mol/m²/day"], "words": ["dli", "light"] },
+    "speed": { "units": ["m/s"], "words": ["speed", "airflow"] }
+  },
+  "waterWords": ["water", "reservoir", "nutrient"],
+  "waterKinds": {
+    "sensor_ph": ["pH"], "sensor_ec": ["mS/cm", "uS/cm"], "sensor_temp": ["degC"], "sensor_level": ["%", "L"], "sensor_do": ["mg/L"],
+    "sensor_orp": ["mV", "V"], "sensor_turbidity": ["NTU"], "sensor_flow": ["L/h", "L/min"], "sensor_pressure": ["hPa", "bar"]
+  }
+}

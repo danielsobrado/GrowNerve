@@ -8,15 +8,9 @@ import { sunAt } from "../simulation/sun";
 import { simulationProgress } from "../simulation/useSimulation";
 import type { TentEditor } from "../tentEditor";
 import { displayName, type LayoutItem } from "../tentLayout";
+import { NumberField } from "./fields";
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
-
-function SettingField({ label, unit, value, min, max, step = 1, onChange }: { label: string; unit: string; value: number; min: number; max: number; step?: number; onChange: (value: number) => void }) {
-  return <label>{label}<input key={value} aria-label={label} type="number" min={min} max={max} step={step} defaultValue={value} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} onBlur={(event) => {
-    const next = event.currentTarget.valueAsNumber;
-    if (Number.isFinite(next) && next >= min && next <= max) { if (next !== value) onChange(next); } else event.currentTarget.value = String(value);
-  }} /><span>{unit}</span></label>;
-}
 
 function Surroundings({ editor }: { editor: TentEditor }) {
   const { settings, changeSettings } = editor;
@@ -25,15 +19,15 @@ function Surroundings({ editor }: { editor: TentEditor }) {
     const sun = sunAt(settings.hour, settings.latitude, settings.dayOfYear);
     return <div className="gn-object-fields">
       <label>Solar time<input aria-label="Solar time" type="range" min={0} max={24} step={0.25} value={settings.hour} onChange={(event) => changeSettings({ hour: event.target.valueAsNumber })} /><span>{settings.hour.toFixed(0)}h</span></label>
-      <SettingField label="Latitude" unit="°" min={-66} max={66} {...field("latitude")} />
-      <SettingField label="Day of year" unit="" min={1} max={365} {...field("dayOfYear")} />
+      <NumberField label="Latitude" unit="°" min={-66} max={66} {...field("latitude")} />
+      <NumberField label="Day of year" unit="" min={1} max={365} {...field("dayOfYear")} />
       <p className="gn-object-keys">Clear sky, sun {sun.elevation > 0 ? `${Math.round(sun.elevation)}° above the horizon` : "below the horizon"}. The back of the plot faces north.</p>
     </div>;
   }
   return <div className="gn-object-fields">
-    <SettingField label="Room temperature" unit="°C" min={-10} max={45} step={0.5} {...field("roomTemperature")} />
-    <SettingField label="Room humidity" unit="%" min={5} max={95} {...field("roomHumidity")} />
-    <SettingField label="Room CO₂" unit="ppm" min={300} max={3000} step={10} {...field("roomCo2")} />
+    <NumberField label="Room temperature" unit="°C" min={-10} max={45} step={0.5} {...field("roomTemperature")} />
+    <NumberField label="Room humidity" unit="%" min={5} max={95} {...field("roomHumidity")} />
+    <NumberField label="Room CO₂" unit="ppm" min={300} max={3000} step={10} {...field("roomCo2")} />
   </div>;
 }
 

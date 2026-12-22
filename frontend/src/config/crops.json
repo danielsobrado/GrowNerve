@@ -27,6 +27,17 @@
           22
         ],
         "published": true
+      },
+      "plan": {
+        "nursery": 20,
+        "growth": 30,
+        "harvest": 5,
+        "dryMatter": 0.05,
+        "harvestIndex": 0.85,
+        "yieldPerPlant": [
+          0.12,
+          0.35
+        ]
       }
     },
     {
@@ -55,6 +66,17 @@
           27
         ],
         "published": true
+      },
+      "plan": {
+        "nursery": 42,
+        "growth": 65,
+        "harvest": 70,
+        "dryMatter": 0.06,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          3.0,
+          9.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -122,6 +144,17 @@
         ],
         "published": true
       },
+      "plan": {
+        "nursery": 50,
+        "growth": 75,
+        "harvest": 80,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.55,
+        "yieldPerPlant": [
+          1.0,
+          4.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -185,6 +218,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 50,
+        "growth": 80,
+        "harvest": 80,
+        "dryMatter": 0.12,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          0.3,
+          1.5
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -247,6 +291,17 @@
           30
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 50,
+        "growth": 70,
+        "harvest": 70,
+        "dryMatter": 0.07,
+        "harvestIndex": 0.55,
+        "yieldPerPlant": [
+          2.0,
+          6.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -312,6 +367,17 @@
           28
         ],
         "published": true
+      },
+      "plan": {
+        "nursery": 21,
+        "growth": 45,
+        "harvest": 60,
+        "dryMatter": 0.04,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          3.0,
+          10.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -379,6 +445,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 18,
+        "growth": 45,
+        "harvest": 50,
+        "dryMatter": 0.05,
+        "harvestIndex": 0.55,
+        "yieldPerPlant": [
+          2.5,
+          7.0
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 14,
@@ -441,6 +518,17 @@
           27
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 12,
+        "growth": 50,
+        "harvest": 40,
+        "dryMatter": 0.1,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          0.2,
+          0.8
+        ]
       },
       "look": {
         "habit": "stems",
@@ -507,6 +595,17 @@
           21
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 12,
+        "growth": 60,
+        "harvest": 25,
+        "dryMatter": 0.2,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          0.08,
+          0.3
+        ]
       },
       "look": {
         "habit": "stems",
@@ -575,6 +674,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 18,
+        "growth": 55,
+        "harvest": 60,
+        "dryMatter": 0.1,
+        "harvestIndex": 0.45,
+        "yieldPerPlant": [
+          0.3,
+          1.2
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -640,6 +750,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 10,
+        "growth": 80,
+        "harvest": 7,
+        "dryMatter": 0.24,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          0.2,
+          0.5
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -703,6 +824,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 0,
+        "growth": 75,
+        "harvest": 14,
+        "dryMatter": 0.12,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.05,
+          0.15
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 13,
@@ -757,6 +889,17 @@
           20
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 28,
+        "harvest": 7,
+        "dryMatter": 0.05,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.015,
+          0.04
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -813,6 +956,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 10,
+        "growth": 60,
+        "harvest": 14,
+        "dryMatter": 0.13,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.1,
+          0.3
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 12,
@@ -866,6 +1020,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 50,
+        "growth": 100,
+        "harvest": 10,
+        "dryMatter": 0.11,
+        "harvestIndex": 0.7,
+        "yieldPerPlant": [
+          0.1,
+          0.35
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 9,
@@ -917,6 +1082,17 @@
           21
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 30,
+        "growth": 65,
+        "harvest": 14,
+        "dryMatter": 0.1,
+        "harvestIndex": 0.3,
+        "yieldPerPlant": [
+          0.25,
+          0.7
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -974,6 +1150,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 30,
+        "growth": 70,
+        "harvest": 7,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          0.5,
+          1.2
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 17,
@@ -1029,6 +1216,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 30,
+        "growth": 75,
+        "harvest": 10,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.8,
+          2.5
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 20,
@@ -1081,6 +1279,17 @@
           23
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 95,
+        "harvest": 14,
+        "dryMatter": 0.2,
+        "harvestIndex": 0.75,
+        "yieldPerPlant": [
+          0.5,
+          1.8
+        ]
       },
       "look": {
         "habit": "stems",
@@ -1138,6 +1347,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 25,
+        "growth": 50,
+        "harvest": 50,
+        "dryMatter": 0.14,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.4,
+          1.2
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 19,
@@ -1186,6 +1406,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 0,
+        "growth": 40,
+        "harvest": 10,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.75,
+        "yieldPerPlant": [
+          0.03,
+          0.12
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 17,
@@ -1232,6 +1463,17 @@
           24
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 18,
+        "growth": 50,
+        "harvest": 50,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.7,
+        "yieldPerPlant": [
+          0.4,
+          1.2
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -1280,6 +1522,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 18,
+        "growth": 35,
+        "harvest": 7,
+        "dryMatter": 0.05,
+        "harvestIndex": 0.85,
+        "yieldPerPlant": [
+          0.1,
+          0.3
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 15,
@@ -1326,6 +1579,17 @@
           24
         ],
         "published": true
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 60,
+        "harvest": 90,
+        "dryMatter": 0.1,
+        "harvestIndex": 0.45,
+        "yieldPerPlant": [
+          0.2,
+          0.9
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -1392,6 +1656,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 3,
+        "dryMatter": 0.16,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          1.0,
+          5.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -1454,6 +1727,17 @@
           24
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 100,
+        "harvest": 60,
+        "dryMatter": 0.15,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          0.5,
+          1.8
+        ]
       },
       "look": {
         "habit": "stems",
@@ -1522,6 +1806,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 25,
+        "growth": 80,
+        "harvest": 15,
+        "dryMatter": 0.1,
+        "harvestIndex": 0.55,
+        "yieldPerPlant": [
+          1.5,
+          4.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -1587,6 +1882,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 25,
+        "growth": 85,
+        "harvest": 15,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.55,
+        "yieldPerPlant": [
+          3.0,
+          9.0
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 22,
@@ -1651,6 +1957,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 3,
+        "dryMatter": 0.19,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          2.0,
+          8.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -1713,6 +2028,15 @@
           30
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 3,
+        "dryMatter": 0.12,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          5.0,
+          25.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -1779,6 +2103,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 2,
+        "dryMatter": 0.14,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          1.0,
+          2.0
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 34,
@@ -1836,6 +2169,15 @@
           33
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 1,
+        "dryMatter": 0.25,
+        "harvestIndex": 0.45,
+        "yieldPerPlant": [
+          8.0,
+          20.0
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -1898,6 +2240,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 18,
+        "growth": 35,
+        "harvest": 50,
+        "dryMatter": 0.09,
+        "harvestIndex": 0.7,
+        "yieldPerPlant": [
+          0.1,
+          0.5
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -1951,6 +2304,17 @@
           25
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 40,
+        "harvest": 90,
+        "dryMatter": 0.15,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.1,
+          0.5
+        ]
       },
       "look": {
         "habit": "stems",
@@ -2007,6 +2371,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 35,
+        "growth": 55,
+        "harvest": 80,
+        "dryMatter": 0.15,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.1,
+          0.4
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 18,
@@ -2054,6 +2429,17 @@
           23
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 45,
+        "harvest": 14,
+        "dryMatter": 0.1,
+        "harvestIndex": 0.75,
+        "yieldPerPlant": [
+          0.03,
+          0.1
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -2107,6 +2493,17 @@
           27
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 60,
+        "growth": 150,
+        "harvest": 180,
+        "dryMatter": 0.3,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          0.05,
+          0.3
+        ]
       },
       "look": {
         "habit": "stems",
@@ -2162,6 +2559,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 30,
+        "growth": 60,
+        "harvest": 90,
+        "dryMatter": 0.09,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.05,
+          0.25
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 60,
@@ -2211,6 +2619,17 @@
           29
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 20,
+        "growth": 95,
+        "harvest": 20,
+        "dryMatter": 0.09,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          3.0,
+          10.0
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -2277,6 +2696,17 @@
           32
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 18,
+        "growth": 60,
+        "harvest": 60,
+        "dryMatter": 0.07,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          1.0,
+          4.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -2345,6 +2775,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 30,
+        "growth": 85,
+        "harvest": 10,
+        "dryMatter": 0.09,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.8,
+          2.0
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 20,
@@ -2398,6 +2839,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 60,
+        "growth": 110,
+        "harvest": 20,
+        "dryMatter": 0.13,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.12,
+          0.35
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 11,
@@ -2445,6 +2897,17 @@
           23
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 160,
+        "harvest": 10,
+        "dryMatter": 0.38,
+        "harvestIndex": 0.55,
+        "yieldPerPlant": [
+          0.03,
+          0.08
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -2501,6 +2964,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 60,
+        "growth": 90,
+        "harvest": 14,
+        "dryMatter": 0.06,
+        "harvestIndex": 0.75,
+        "yieldPerPlant": [
+          0.4,
+          1.0
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 14,
@@ -2549,6 +3023,17 @@
           22
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 50,
+        "harvest": 14,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.08,
+          0.25
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -2604,6 +3089,17 @@
           22
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 25,
+        "growth": 45,
+        "harvest": 7,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.15,
+          0.45
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -2661,6 +3157,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 28,
+        "growth": 75,
+        "harvest": 10,
+        "dryMatter": 0.09,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.2,
+          0.5
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 12,
@@ -2717,6 +3224,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 0,
+        "growth": 120,
+        "harvest": 14,
+        "dryMatter": 0.28,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.4,
+          1.6
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 34,
@@ -2769,6 +3287,17 @@
           30
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 240,
+        "harvest": 20,
+        "dryMatter": 0.18,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          0.15,
+          0.6
+        ]
       },
       "look": {
         "habit": "stems",
@@ -2823,6 +3352,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 0,
+        "growth": 210,
+        "harvest": 20,
+        "dryMatter": 0.3,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          0.4,
+          1.5
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 9,
@@ -2870,6 +3410,15 @@
           28
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 2,
+        "dryMatter": 0.08,
+        "harvestIndex": 0.25,
+        "yieldPerPlant": [
+          0.2,
+          0.7
+        ]
       },
       "look": {
         "habit": "stems",
@@ -2920,6 +3469,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 20,
+        "growth": 40,
+        "harvest": 7,
+        "dryMatter": 0.05,
+        "harvestIndex": 0.85,
+        "yieldPerPlant": [
+          0.2,
+          0.5
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 22,
@@ -2966,6 +3526,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 20,
+        "growth": 30,
+        "harvest": 7,
+        "dryMatter": 0.05,
+        "harvestIndex": 0.85,
+        "yieldPerPlant": [
+          0.12,
+          0.3
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 30,
@@ -3011,6 +3582,17 @@
           21
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 35,
+        "harvest": 14,
+        "dryMatter": 0.09,
+        "harvestIndex": 0.75,
+        "yieldPerPlant": [
+          0.02,
+          0.08
+        ]
       },
       "look": {
         "habit": "rosette",
@@ -3063,6 +3645,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 14,
+        "growth": 28,
+        "harvest": 14,
+        "dryMatter": 0.06,
+        "harvestIndex": 0.8,
+        "yieldPerPlant": [
+          0.08,
+          0.3
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 26,
@@ -3109,6 +3702,17 @@
           33
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 30,
+        "harvest": 50,
+        "dryMatter": 0.09,
+        "harvestIndex": 0.75,
+        "yieldPerPlant": [
+          0.1,
+          0.5
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3162,6 +3766,17 @@
           33
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 18,
+        "growth": 50,
+        "harvest": 70,
+        "dryMatter": 0.07,
+        "harvestIndex": 0.65,
+        "yieldPerPlant": [
+          0.3,
+          1.2
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3223,6 +3838,15 @@
           30
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 4,
+        "dryMatter": 0.14,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          5.0,
+          30.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3288,6 +3912,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 2,
+        "dryMatter": 0.11,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          3.0,
+          15.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -3351,6 +3984,15 @@
           26
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 3,
+        "dryMatter": 0.16,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          4.0,
+          18.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3418,6 +4060,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 3,
+        "dryMatter": 0.12,
+        "harvestIndex": 0.45,
+        "yieldPerPlant": [
+          4.0,
+          15.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -3483,6 +4134,15 @@
           34
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 4,
+        "dryMatter": 0.18,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          4.0,
+          25.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3550,6 +4210,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 2,
+        "dryMatter": 0.2,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          2.0,
+          10.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -3612,6 +4281,15 @@
           33
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 3,
+        "dryMatter": 0.2,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          2.0,
+          12.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3676,6 +4354,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 1,
+        "dryMatter": 0.12,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          10.0,
+          30.0
+        ]
+      },
       "look": {
         "habit": "rosette",
         "leaves": 15,
@@ -3738,6 +4425,15 @@
           30
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 1,
+        "dryMatter": 0.22,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          2.0,
+          8.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3806,6 +4502,15 @@
         ],
         "published": false
       },
+      "plan": {
+        "bearingYears": 1,
+        "dryMatter": 0.14,
+        "harvestIndex": 0.35,
+        "yieldPerPlant": [
+          1.5,
+          5.0
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -3873,6 +4578,15 @@
           28
         ],
         "published": false
+      },
+      "plan": {
+        "bearingYears": 4,
+        "dryMatter": 0.17,
+        "harvestIndex": 0.4,
+        "yieldPerPlant": [
+          4.0,
+          18.0
+        ]
       },
       "look": {
         "habit": "stems",
@@ -3943,6 +4657,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 50,
+        "growth": 90,
+        "harvest": 120,
+        "dryMatter": 0.25,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          0.03,
+          0.15
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -3995,6 +4720,17 @@
           27
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 40,
+        "growth": 75,
+        "harvest": 120,
+        "dryMatter": 0.2,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          0.05,
+          0.3
+        ]
       },
       "look": {
         "habit": "stems",
@@ -4049,6 +4785,17 @@
           26
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 50,
+        "growth": 90,
+        "harvest": 120,
+        "dryMatter": 0.22,
+        "harvestIndex": 0.5,
+        "yieldPerPlant": [
+          0.05,
+          0.3
+        ]
       },
       "look": {
         "habit": "stems",
@@ -4105,6 +4852,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 0,
+        "growth": 45,
+        "harvest": 14,
+        "dryMatter": 0.13,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.02,
+          0.1
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -4159,6 +4917,17 @@
         ],
         "published": false
       },
+      "plan": {
+        "nursery": 70,
+        "growth": 200,
+        "harvest": 40,
+        "dryMatter": 0.3,
+        "harvestIndex": 0.25,
+        "yieldPerPlant": [
+          0.03,
+          0.15
+        ]
+      },
       "look": {
         "habit": "stems",
         "stems": {
@@ -4212,6 +4981,17 @@
           33
         ],
         "published": false
+      },
+      "plan": {
+        "nursery": 0,
+        "growth": 110,
+        "harvest": 120,
+        "dryMatter": 0.25,
+        "harvestIndex": 0.6,
+        "yieldPerPlant": [
+          0.3,
+          1.2
+        ]
       },
       "look": {
         "habit": "rosette",

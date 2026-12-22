@@ -26,8 +26,10 @@ function csvCell(value: string | number): string {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
+export const csvFile = (rows: (string | number)[][]) => rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+
 export function equipmentCsv(layout: TentLayout): string {
   const rows: (string | number)[][] = [["ID", "Equipment", "Kind", "Width (m)", "Height (m)", "Depth (m)", "Rated power (W)"]];
   for (const item of layout.items) rows.push([item.id, displayName(item), item.kind, ...item.size, typeof item.props.watts === "number" ? item.props.watts : ""]);
-  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return csvFile(rows);
 }

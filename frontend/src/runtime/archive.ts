@@ -119,6 +119,10 @@ export function validateArchive(input: unknown): GrowNerveArchive {
   assertUniqueIds(archive.data);
   assertReferences(archive.data);
   assertIntegrationBindings(archive.data);
+  for (const scene of archive.data.scene_layouts) {
+    if (scene.design !== undefined) scene.design = validateLayout(scene.design);
+    if (scene.alternatives !== undefined) scene.alternatives = scene.alternatives.map(validateLayout);
+  }
   return { ...archive, layouts: validateLayouts(parsed.layouts ?? [], archive.data) };
 }
 

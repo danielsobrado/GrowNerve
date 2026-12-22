@@ -61,7 +61,7 @@ export interface Exchange {
 export function exchangeFor(layout: TentLayout): Exchange {
   const [width, height, depth] = layout.tent, volume = width * height * depth, area = 2 * (width * height + depth * height + width * depth);
   const exhaust = layout.items.filter((item) => isExhaust(item.kind)).reduce((sum, item) => sum + Number(item.props.airflow) * Number(item.props.speed) / 100 / SECONDS_PER_HOUR, 0);
-  return { exhaust, ventilation: exhaust + volume * SIMULATION.climate.leakage / SECONDS_PER_HOUR, wallLoss: area * SIMULATION.climate.wallHeatTransfer };
+  return { exhaust, ventilation: exhaust + volume * SIMULATION.climate.leakage * (layout.calibration?.leakage ?? 1) / SECONDS_PER_HOUR, wallLoss: area * SIMULATION.climate.wallHeatTransfer * (layout.calibration?.wallLoss ?? 1) };
 }
 
 /** What one device adds to the air: W of heat, g/s of water vapour and µmol/s of CO₂. Negative values remove. `power` is the electricity it draws, W. */
@@ -105,7 +105,7 @@ export function deviceOutput(item: LayoutItem, settings: SimulationSettings, air
 
 export const roomAir = (settings: SimulationSettings): Air => ({ temperature: settings.roomTemperature, vapour: saturationDensity(settings.roomTemperature) * settings.roomHumidity / 100, co2: settings.roomCo2 });
 
-export interface ClimateBalance { air: Air; /** g/h */ transpiration: number; condensing: boolean; /** Output of every working device at this balance. */ devices: Map<string, DeviceOutput> }
+export interface ClimateBalance { air: Air; /** g/h */ transpiration: number; condensing: boolean; /** Output of every working device at this balance. */ devices: Map<string, DeviceOutput>; /** Exchange of each plant's leaves at this balance. */ leaves: Map<string, LeafState> }
 
 /** Root of a decreasing function between two bounds. */
 function solveDecreasing(balance: (value: number) => number, low: number, high: number): number {
@@ -113,14 +113,18 @@ function solveDecreasing(balance: (value: number) => number, low: number, high: 
   return (low + high) / 2;
 }
 
-/** Steady averages for the whole tent, where every source equals ventilation and wall losses. */
-export function balanceClimate(layout: TentLayout, settings: SimulationSettings, absorbed: Record<string, number>, plantSpeed: (id: string) => number): ClimateBalance {
+/** A plant short of water closes its stomata, which slows water use and growth alike. */
+const underStress = (traits: Physiology, share: number): Physiology => ({ ...traits, photosynthesisMax: traits.photosynthesisMax * share, conductance: traits.conductance * share });
+
+/** Steady averages for the whole tent, where every source equals ventilation and wall losses. `vigour` is the share of full leaf activity water allows each plant. */
+export function balanceClimate(layout: TentLayout, settings: SimulationSettings, absorbed: Record<string, number>, plantSpeed: (id: string) => number, vigour: (id: string) => number = () => 1): ClimateBalance {
   const room = roomAir(settings), { ventilation, wallLoss } = exchangeFor(layout), physiology = new Map(layout.items.map((item) => [item.id, cropFor(item.kind)?.physiology]));
-  const plants = blocksFor(layout.items).filter((block) => block.kind === "leaf").map((block) => ({ id: block.id, area: leafAreaOf(block), traits: physiology.get(block.id)! }));
+  const plants = blocksFor(layout.items).filter((block) => block.kind === "leaf").map((block) => ({ id: block.id, area: leafAreaOf(block), traits: underStress(physiology.get(block.id)!, vigour(block.id)) }));
+  const leafOf = (plant: typeof plants[number], air: Air) => leafExchange(plant.area, absorbed[plant.id] ?? 0, plantSpeed(plant.id), air, plant.traits);
   const totals = (air: Air) => {
     const total = { heat: 0, vapour: 0, co2: 0, transpiration: 0 };
     for (const item of layout.items) { const output = deviceOutput(item, settings, air); if (output) { total.heat += output.heat; total.vapour += output.vapour; total.co2 += output.co2; } }
-    for (const plant of plants) { const leaf = leafExchange(plant.area, absorbed[plant.id] ?? 0, plantSpeed(plant.id), air, plant.traits); total.heat -= latentCooling(leaf.transpiration); total.vapour += leaf.transpiration; total.co2 -= leaf.uptake; total.transpiration += leaf.transpiration; }
+    for (const plant of plants) { const leaf = leafOf(plant, air); total.heat -= latentCooling(leaf.transpiration); total.vapour += leaf.transpiration; total.co2 -= leaf.uptake; total.transpiration += leaf.transpiration; }
     return total;
   };
   const air = { ...room };
@@ -134,7 +138,7 @@ export function balanceClimate(layout: TentLayout, settings: SimulationSettings,
     air.co2 = solveDecreasing((co2) => totals({ ...air, co2 }).co2 - ventilation * MOLES_PER_M3 * (co2 - room.co2), 0, CO2_CEILING);
   }
   const devices = new Map(layout.items.flatMap((item) => { const output = deviceOutput(item, settings, air); return output ? [[item.id, output] as const] : []; }));
-  return { air, transpiration: totals(air).transpiration * SECONDS_PER_HOUR, condensing, devices };
+  return { air, transpiration: totals(air).transpiration * SECONDS_PER_HOUR, condensing, devices, leaves: new Map(plants.map((plant) => [plant.id, leafOf(plant, air)])) };
 }
 
 /** Cooling of the air that comes with evaporating `grams` per second, W. */

@@ -91,7 +91,9 @@ export function TentDesignerScene({ editor, quality }: { editor: TentEditor; qua
 
   const { lightsOn } = editor.settings;
   // Switched-off fixtures look dark without touching their saved dimmer setting.
-  const shownItems = useMemo(() => lightsOn ? preview.items : preview.items.map((item) => isLamp(item.kind) ? { ...item, props: { ...item.props, output: 0 } } : item), [lightsOn, preview.items]);
+  const liveProps = useMemo(() => new Map(editor.following ? editor.running.items.map((item) => [item.id, item.props]) : []), [editor.following, editor.running]);
+  const runningItems = useMemo(() => liveProps.size ? preview.items.map((item) => ({ ...item, props: liveProps.get(item.id) ?? item.props })) : preview.items, [liveProps, preview.items]);
+  const shownItems = useMemo(() => lightsOn ? runningItems : runningItems.map((item) => isLamp(item.kind) ? { ...item, props: { ...item.props, output: 0 } } : item), [lightsOn, runningItems]);
   const { simulation, settings, quantity, sliceHeight } = editor;
   const exposure = useMemo(() => lightExposure(layout), [layout]), tint = useMemo(() => mixedTint(layout), [layout]);
   const sun = useMemo(() => outdoor ? daylight(sunAt(settings.hour, settings.latitude, settings.dayOfYear)) : undefined, [outdoor, settings.hour, settings.latitude, settings.dayOfYear]);
@@ -103,13 +105,13 @@ export function TentDesignerScene({ editor, quality }: { editor: TentEditor; qua
     <Stage quality={quality} span={span} plot={outdoor ? { width, depth } : undefined} level={studio} sun={sun} />
     <BouncedLight result={outdoor ? undefined : simulation.light} tint={tint} scale={exposure} />
     {outdoor ? <OutdoorPlot width={width} height={height} depth={depth} /> : overlays.walls && <Suspense fallback={null}><TentShell tent={layout.tent} quality={quality} /></Suspense>}
-    <FixtureLights items={settings.lightsOn ? preview.items : NO_ITEMS} quality={quality} beams={overlays.beams} exposure={exposure} />
+    <FixtureLights items={settings.lightsOn ? runningItems : NO_ITEMS} quality={quality} beams={overlays.beams} exposure={exposure} />
     <ConnectionLines layout={preview} />
     <SnapGrid width={width} depth={depth} step={layout.grid} />
     {slice && <ConditionSlice slice={slice} quantity={quantity} height={sliceHeight} tent={layout.tent} />}
     {overlays.airflow && simulation.air && <AirParticles air={simulation.air} tent={layout.tent} share={quality.geometryScale} />}
     <SensorFields items={overlays.sensing ? preview.items : selectedItem ? [selectedItem] : []} />
-    {overlays.labels && <ObjectLabels layout={layout} simulation={simulation} selected={editor.selected} />}
+    {overlays.labels && <ObjectLabels layout={layout} simulation={simulation} farm={editor.farm} selected={editor.selected} />}
     <mesh scale={[width, depth, 1]} rotation={[-Math.PI / 2, 0, 0]} position={[0, .015, 0]} onClick={(event) => {
       // Only a genuine click (not the end of a handle or orbit drag) counts.
       if (editor.pending || event.delta > 4 || pressClaimed()) return;

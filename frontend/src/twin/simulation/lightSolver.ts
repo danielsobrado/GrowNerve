@@ -60,11 +60,11 @@ export const beamExponent = (angle: number) => Math.max(0, -Math.LN2 / Math.log(
 /** Photons per second leaving a fixture, µmol/s. */
 export const fixtureFlux = (item: LayoutItem) => Number(item.props.watts) * Number(item.props.output) / 100 * (Number(item.props.efficacy) || SIMULATION.light.assumedEfficacy);
 
-function fixtureEmitter(item: LayoutItem): Emitter {
+function fixtureEmitter(item: LayoutItem, correction: number): Emitter {
   const { light } = SIMULATION;
   const exponent = beamExponent(Number(item.props.beam ?? light.beamAngle));
   return {
-    flux: fixtureFlux(item), hours: Number(item.props.photoperiod),
+    flux: fixtureFlux(item) * correction, hours: Number(item.props.photoperiod),
     sample: (u, v, a, b) => {
       const [x, z] = rotateOffset((u - 0.5) * item.size[0], (v - 0.5) * item.size[2], item.rotation);
       return { position: [item.position[0] + x, item.position[1] - EPSILON, item.position[2] + z], direction: cosineLobe([0, -1, 0], exponent, a, b) };
@@ -120,7 +120,7 @@ export class LightSolver {
     this.height = layout.tent[1];
     const fixtures = settings.lightsOn ? layout.items.filter((item) => isLamp(item.kind) && Number(item.props.watts) * Number(item.props.output) > 0) : [];
     this.assumedFixtures = fixtures.filter((item) => !Number(item.props.efficacy)).length;
-    this.emitters = [...fixtures.map(fixtureEmitter), ...(this.closed ? [] : skyEmitters(layout, settings))];
+    this.emitters = [...fixtures.map((item) => fixtureEmitter(item, layout.calibration?.light ?? 1)), ...(this.closed ? [] : skyEmitters(layout, settings))];
     this.total = this.emitters.reduce((sum, emitter) => sum + emitter.flux, 0);
     this.blocks = blocksFor(layout.items).map((block) => { const [cos, negativeSin] = rotateOffset(1, 0, block.rotation); return { ...block, cos, sin: -negativeSin }; });
     this.solid = new Uint8Array(this.grid.count);
