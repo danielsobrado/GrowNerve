@@ -4,6 +4,8 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { Group, Mesh, InstancedMesh, Matrix4, MeshStandardMaterial } from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { GrowTent, LettucePlant, DwcReservoir, GrowLight, CirculationFan, Controller, AirPump } from '../src/twin/models/GrowModels';
+import type { WebGLRendererParameters } from 'three';
+import { createTwinRenderer } from '../src/twin/rendering/createTwinRenderer';
 import { geometryKey } from '../src/twin/models/geometryKey';
 const quality = {name:'desktop',geometryScale:1,shadows:true} as any;
 function Exporter() {
@@ -47,4 +49,4 @@ function Exporter() {
   <group name="pump"><AirPump running/></group>
  </>;
 }
-createRoot(document.getElementById('root')!).render(<Canvas frameloop="demand"><Exporter/></Canvas>);
+createRoot(document.getElementById('root')!).render(<Canvas frameloop="demand" gl={async (options) => (await createTwinRenderer(options as WebGLRendererParameters, false)).renderer}><Exporter/></Canvas>);

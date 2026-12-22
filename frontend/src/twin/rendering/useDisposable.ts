@@ -6,6 +6,7 @@ const scheduled = new WeakMap<Disposable, ReturnType<typeof setTimeout>>();
 /**
  * Frees GPU resources after unmount. Disposal waits one task so a StrictMode remount can cancel it:
  * the node renderer keeps bindings to disposed buffers and would draw nothing afterwards.
+ * A mesh that can unmount before its owner needs `dispose={null}`, or R3F frees the resource early.
  */
 export function useDisposable(...resources: (Disposable | null | undefined)[]): void {
   useEffect(() => {

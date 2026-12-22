@@ -38,7 +38,7 @@ frontend/src/runtime/pilotData.ts
 Current behavior:
 
 - React Three Fiber over Three.js
-- WebGPU renderer attempted first, explicit WebGL fallback
+- one `WebGPURenderer` for every device; it switches to its WebGL 2 backend when WebGPU is missing, so shaders are written once in TSL
 - `SceneLayout`/`SceneEntity` stored inside `FarmData`
 - scene selection keyed by `(entity_type, entity_id)`
 - detailed procedural pilot geometry: leaf rosettes and net baskets, framed reflective tent, reinforced DWC reservoir, LED bars, guarded fan, controller, and air pump
@@ -128,7 +128,7 @@ Do not introduce a second rendering framework.
 
 ### WebGPU first, WebGL fallback
 
-`DigitalTwin.tsx` already attempts `WebGPURenderer` when `navigator.gpu` exists and falls back to `WebGLRenderer` if initialization fails.
+`rendering/createTwinRenderer.ts` creates a `WebGPURenderer`, which uses WebGPU when an adapter exists and its own WebGL 2 backend otherwise. The renderer badge shows which backend is active.
 
 Keep scene/domain logic independent of which renderer succeeds.
 
@@ -323,6 +323,21 @@ Controller/electrical view
 
 Avoid free-fly/CAD navigation until a larger facility demonstrates the need.
 
+## Tent designer
+
+The designer edits a layout file, never farm data. Objects come from `config/components.json`; each kind has either a Blender module or an entry in `models/proceduralRegistry.tsx`, and a unit test enforces that.
+
+Placement rules live in `placement/` as pure functions:
+
+- `mounts` says where a component may be installed: floor, surface, wall or ceiling
+- `surfaces` lists the shelf heights that carry other objects
+- `sockets` are fixed positions such as net cups and probe holes, with the kinds they accept
+- `seat` is the share of a component that sinks into a socket
+
+Snapping order is socket, then the nearest shelf, wall or floor under the pointer, then alignment with neighbours, then the grid. An object placed off the grid is stored with `free: true`, so changing the grid does not move it. `parentId` and `socket` record what carries an object; it follows that object and drops to the floor when the carrier is removed. Rotation is in 15° steps and collision checks use oriented boxes.
+
+The light map and PAR sensor readings are direct-light estimates from fixture watts, dimmer and photon efficacy. They leave out reflections, shading and sunlight, and show only relative values while any efficacy is unknown. They are not measurements.
+
 ## Scene editing boundary
 
 Do not build a CAD editor.
@@ -372,7 +387,22 @@ Priorities:
 - dispose uncached Three.js resources explicitly
 - measure desktop/tablet reference hardware before setting hard budgets
 
-Do not add LOD systems, GPU compute, Meshopt/Draco, or custom shaders simply because Three.js/WebGPU supports them. Add them when scene measurements justify the complexity.
+Do not add LOD systems, GPU compute or Meshopt/Draco simply because Three.js/WebGPU supports them. Add them when scene measurements justify the complexity.
+
+### Shaders and effects
+
+Custom shaders are TSL node materials in `frontend/src/twin/shaders`. Raw GLSL or WGSL is not used, because it would tie a material to one backend.
+
+| File | Contents |
+| --- | --- |
+| `surfaces.ts` | Metal, polymer, terracotta, fabric and grow-media surfaces, plus layers over the CC0 textures |
+| `effects.ts` | Foliage, lining, water, diodes, light shafts, mist and airflow |
+| `overlays.ts` | Grid, selection shell, sensor coverage, light map and connection flow |
+| `backdrop.ts` | Studio floor, outdoor ground and background |
+
+`config/twin-graphics.yaml` holds the look and `config/twin-performance.yaml` decides what each device tier runs. Ambient occlusion is desktop only, bloom runs on desktop and tablet, and the low-power tier keeps the plain textured materials without shafts.
+
+GPU resources made in a component go through `useDisposable`. Give a mesh `dispose={null}` when it can unmount before the component that owns its material or geometry.
 
 ## Testing strategy
 

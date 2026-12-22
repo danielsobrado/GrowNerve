@@ -57,8 +57,8 @@ function merge(parts: BufferGeometry[]): BufferGeometry {
 
 function basil(size: number, rows: number, seed: number): PlantShape {
   const parts: BufferGeometry[] = [];
-  const leaf: Blade = { length: 0.3, width: 0.19, droop: 0.28, fold: -0.22, teeth: 0.01, base: "#5f9a3a", tip: "#a5d165" };
-  for (let branch = 0; branch < 7; branch++) {
+  const leaf: Blade = { length: 0.34, width: 0.24, droop: 0.28, fold: -0.22, teeth: 0.01, base: "#5f9a3a", tip: "#a5d165" };
+  for (let branch = 0; branch < 9; branch++) {
     const angle = branch * GOLDEN_ANGLE, lean = branch ? 0.2 + jitter(branch + seed) * 0.1 : 0, height = (branch ? 0.72 + jitter(branch * 3 + seed) * 0.2 : 1) * size;
     const top = new Vector3(Math.sin(angle) * lean, height, Math.cos(angle) * lean);
     const middle = new Vector3(top.x * 0.7, height * 0.45, top.z * 0.7);

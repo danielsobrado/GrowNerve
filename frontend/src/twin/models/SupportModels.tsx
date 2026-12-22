@@ -80,7 +80,7 @@ export function SeedlingTray({ cells, sprouted }: { cells: number; sprouted: num
   const plugItems = useMemo(() => plugs.map((position): Instance => ({ position, scale: [size * 0.8, 0.004, size * 0.8] })), [plugs, size]);
   return <group>
     <Casing size={[0.54, 0.045, 0.28]} position={[0, 0.0225, 0]} color="#1c2420" radius={0.012} />
-    <group><Batch key={`plugs-${plugItems.length}`} items={plugItems} color="#3b281a" roughness={1} material={mediumMaterial("coco")} /></group>
+    <group dispose={null}><Batch key={`plugs-${plugItems.length}`} items={plugItems} color="#3b281a" roughness={1} material={mediumMaterial("coco")} /></group>
     {sprouts.length > 0 && <Batch key={`sprouts-${sprouts.length}`} items={sprouts} color="#86bf4e" roughness={0.55} sphere shadows />}
   </group>;
 }

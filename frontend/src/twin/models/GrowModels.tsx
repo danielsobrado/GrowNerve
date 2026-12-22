@@ -32,7 +32,7 @@ export function LettucePlant({ quality, attention, occupied, seed }: QualityProp
     {[-0.12, -0.25, -0.34].map((y) => <Ring key={y} radius={y === -0.34 ? 0.17 : 0.2} tube={0.018} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} color="#1c2c22" metalness={0} />)}
     <mesh position={[0, -0.14, 0]}><cylinderGeometry args={[0.19, 0.17, 0.045, 24]} /><meshStandardMaterial color="#443328" roughness={1} /></mesh>
     <Batch items={clay} color="#a47851" surface="concrete" sphere />
-    {occupied && <mesh geometry={geometry} rotation={[0, seed * 0.71, 0]} castShadow={quality.shadows} receiveShadow material={leaf}>
+    {occupied && <mesh dispose={null} geometry={geometry} rotation={[0, seed * 0.71, 0]} castShadow={quality.shadows} receiveShadow material={leaf}>
       {!leaf && <CC0Material surface="leaf" vertexColors roughness={0.78} grain={0.16} sheen={0.22} sheenColor="#b5d89b" clearcoat={0.05} />}
     </mesh>}
   </group>;
@@ -105,7 +105,7 @@ export function DwcReservoir({ quality, level, cutaway = false, rootPositions = 
     {cutaway && <group>
       <Casing size={[0.96, 0.035, 0.94]} position={[0, -0.44, 0]} color="#354c3e" radius={0.01} />
       <Casing size={[0.96, 0.84, 0.02]} position={[0, -0.025, -0.46]} color="#445e4b" radius={0.005} />
-      {fill > 0 && <mesh position={[0, -0.415 + fill * 0.4, 0]} material={water}><boxGeometry args={[0.92, fill * 0.8, 0.9]} /></mesh>}
+      {fill > 0 && <mesh dispose={null} position={[0, -0.415 + fill * 0.4, 0]} material={water}><boxGeometry args={[0.92, fill * 0.8, 0.9]} /></mesh>}
       {[-0.22, 0.22].map((x) => <group key={x}>
         <mesh position={[x, -0.38, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.038, 0.038, 0.22, 20]} /><meshStandardMaterial color="#a5ada3" roughness={0.98} /></mesh>
         <Tube points={[[0.44, 0.44, -0.25], [0.4, 0.12, -0.35], [x + 0.15, -0.32, -0.2], [x + 0.12, -0.38, 0]]} radius={0.006} color="#bdc8ae" />

@@ -47,6 +47,6 @@ export function Stage({ quality, span = 4, floorY = 0, plot }: { quality: TwinPe
     />
     <directionalLight position={[-span, span * 0.8, span * 0.5]} intensity={lighting.fill.intensity} color={lighting.fill.color} />
     <directionalLight position={[-span * 0.4, span * 0.7, -span]} intensity={lighting.rim.intensity} color={lighting.rim.color} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, floorY, 0]} receiveShadow material={ground} geometry={floorTriangle} scale={backdrop.fadeEnd * reach} />
+    <mesh dispose={null} rotation={[-Math.PI / 2, 0, 0]} position={[0, floorY, 0]} receiveShadow material={ground} geometry={floorTriangle} scale={backdrop.fadeEnd * reach} />
   </>;
 }

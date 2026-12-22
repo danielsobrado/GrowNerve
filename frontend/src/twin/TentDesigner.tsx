@@ -46,7 +46,7 @@ function useCameraFraming(editor: TentEditor, span: number) {
   useEffect(() => {
     const last = fitted.current;
     if (last && last.request === request && last.environment === environment && span <= last.span * 1.25 && span >= last.span * .5) return;
-    const distance = span > REFERENCE_SPAN ? REFERENCE_DISTANCE * span / REFERENCE_SPAN : REFERENCE_DISTANCE * Math.max(.4, span / REFERENCE_SPAN * .85);
+    const distance = span > REFERENCE_SPAN ? REFERENCE_DISTANCE * span / REFERENCE_SPAN : REFERENCE_DISTANCE * Math.max(.4, span / REFERENCE_SPAN * .72);
     if (last || request || span > REFERENCE_SPAN) camera.position.set(...VIEW_DIRECTIONS[preset].map((value) => value * distance) as Vec3);
     fitted.current = { environment, span, request };
   }, [camera, environment, span, preset, request]);

@@ -44,7 +44,7 @@ function FixtureLight({ item, castShadow, shaft, shadowMapSize }: { item: Layout
     <primitive object={target} position={[0, -1, 0]} />
     <spotLight target={target} position={[0, 0.02, 0]} color={tint} intensity={Math.min(FIXTURE.maxIntensity, draw * FIXTURE.intensityPerWatt)} angle={FIXTURE.beamAngle} penumbra={0.9} distance={0} decay={2}
       castShadow={castShadow} shadow-mapSize-width={shadowMapSize} shadow-mapSize-height={shadowMapSize} shadow-camera-near={0.06} shadow-normalBias={0.02} />
-    {shaft && <mesh geometry={geometry} material={beam.material} scale={[1, height, 1]} raycast={noRaycast} />}
+    {shaft && <mesh dispose={null} geometry={geometry} material={beam.material} scale={[1, height, 1]} raycast={noRaycast} />}
   </group>;
 }
 

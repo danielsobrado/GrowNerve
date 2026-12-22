@@ -17,7 +17,8 @@
   .gn-model-viewer:has(.gn-tent-editor) > .gn-twin-wrap { min-height: 0; }
 }
 .gn-tent-editor .gn-model-switch button { display: inline-flex; align-items: center; gap: 6px; }
-.gn-tent-editor .gn-model-switch select { max-width: 116px; }
+.gn-tent-editor .gn-model-switch select { max-width: 108px; }
+.gn-model-viewer .gn-tent-editor .gn-model-switch > button { padding: 6px 11px; }
 .gn-model-viewer .gn-tent-editor .gn-model-switch { gap: 6px; }
 .gn-model-viewer .gn-segmented { display: inline-flex; border: 1px solid var(--hud-border); border-radius: 999px; overflow: hidden; }
 .gn-model-viewer .gn-segmented button { border: 0; border-radius: 0; padding: 6px 11px; }

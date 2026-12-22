@@ -34,7 +34,7 @@ export function LightMapPlane({ layout }: { layout: TentLayout }) {
   const material = useMemo(() => createLightMapMaterial(texture), [texture]);
   useDisposable(texture, material);
   if (map.peak <= 0) return null;
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, DESIGNER.lightMap.height, 0]} material={material} raycast={noRaycast}><planeGeometry args={[layout.tent[0], layout.tent[2]]} /></mesh>;
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, DESIGNER.lightMap.height, 0]} dispose={null} material={material} raycast={noRaycast}><planeGeometry args={[layout.tent[0], layout.tent[2]]} /></mesh>;
 }
 
 const FIELD_TINT: Record<string, string> = { water: "#4fc3ff", light: "#ffd75e", air: "#8dffb0", optical: "#ff8fb4" };
@@ -80,7 +80,7 @@ function Airflow({ item }: { item: LayoutItem }) {
   useDisposable(flow.material, geometry);
   useEffect(() => { flow.speed.value = speed; }, [flow, speed]);
   if (reach <= 0) return null;
-  return <group position={localToWorld(item, [0, OUTLETS[item.kind], .5])} rotation={[0, item.rotation * Math.PI / 180, 0]}>
+  return <group dispose={null} position={localToWorld(item, [0, OUTLETS[item.kind], .5])} rotation={[0, item.rotation * Math.PI / 180, 0]}>
     {RIBBON_TURNS.map((turn) => <mesh key={turn} geometry={geometry} material={flow.material} rotation={[0, 0, turn]} scale={[item.size[0] * .8, item.size[0] * .8, reach]} raycast={noRaycast} />)}
   </group>;
 }

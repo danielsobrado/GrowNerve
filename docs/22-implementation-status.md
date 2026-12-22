@@ -50,7 +50,7 @@ This document is a ledger, not a product pitch. Every entry states what the code
 - one React application with server and browser adapters, IndexedDB persistence,
   archive schema v1 validation, transactional replace import, deterministic pilot
   data, and PWA/GitHub Pages builds
-- a selectable digital twin that attempts WebGPU first and falls back to WebGL,
+- a selectable digital twin on one node renderer (WebGPU, or its WebGL 2 backend),
   using shared domain identity, procedural pilot geometry, HTML tooltips, radial
   actions, equipment state, reservoir level, and plant state
 - local Docker Compose services, production-oriented images, CI quality,
@@ -190,7 +190,9 @@ For the new component/MCP work specifically, documentation and schemas alone do 
 
 The built-in designer equipment names, identifiers, categories and dimensions now load from versioned JSON validated by Zod. Per-kind property schemas, defaults, units and choices now also load from that validated JSON. Rendering remains in code. This is an initial migration, not the immutable component-pack registry. The inspector provides ideal area-average PPFD and DLI (unknown if a powered light lacks photon efficacy), nominal inline fan air changes, emitter demand, reservoir fill/capacity, and tower planting sites. These are planning estimates, not optical simulation, hydraulic network calculations or measured values. Existing undo/redo is retained.
 
-The designer also offers a selectable top-view footprint plan, bounding-box overlap review, formula-safe equipment CSV, climate/VPD and single-pipe head calculators. These estimates are not commissioning evidence. Outdoor optical estimates are intentionally unavailable. Layout imports are bounded, and edit commits use the latest history rather than a captured snapshot.
+The designer places objects by dragging, or from a searchable library, with grid, alignment, shelf, wall and socket snapping. Loads follow the object that carries them. It also has 15° rotation, a repeat tool, starter templates, and overlays for direct light, airflow and sensor coverage. The airflow and coverage overlays are illustrations scaled from catalog values, not simulations. See `12-3d-digital-twin.md`.
+
+The designer also offers a selectable top-view footprint plan, oriented-box overlap review, formula-safe equipment CSV, climate/VPD and single-pipe head calculators. These estimates are not commissioning evidence. Outdoor optical estimates are intentionally unavailable. Layout imports are bounded, and edit commits use the latest history rather than a captured snapshot.
 
 The Devices screen includes a per-channel diagnostics workspace with bounded loaded-sample statistics, latest quality, freshness, and trend gaps for invalid samples. The overview and recipe targets no longer label untrusted readings as normal. Server alerts reject all non-good quality states for range checks. This is not a raw ADC calibration or hardware reliability history service.
 

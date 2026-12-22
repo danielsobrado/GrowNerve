@@ -31,8 +31,8 @@ export function BoundsHologram({ item, tone, strength = 1 }: { item: Pick<Layout
   useEffect(() => { hologram.tint.value = new Color(tone); hologram.strength.value = strength; }, [hologram, tone, strength]);
   const [w, h, d] = item.size, scale: Vec3 = [w + MARGIN, h + MARGIN, d + MARGIN];
   return <group position={item.position} rotation={[0, item.rotation * Math.PI / 180, 0]}>
-    <mesh position={[0, h / 2, 0]} scale={scale} raycast={noRaycast} material={hologram.material}><boxGeometry /></mesh>
-    <lineSegments geometry={unitBoxEdges} position={[0, h / 2, 0]} scale={scale} raycast={noRaycast}><lineBasicMaterial color={tone} transparent opacity={.6 * strength} depthWrite={false} /></lineSegments>
+    <mesh dispose={null} position={[0, h / 2, 0]} scale={scale} raycast={noRaycast} material={hologram.material}><boxGeometry /></mesh>
+    <lineSegments dispose={null} geometry={unitBoxEdges} position={[0, h / 2, 0]} scale={scale} raycast={noRaycast}><lineBasicMaterial color={tone} transparent opacity={.6 * strength} depthWrite={false} /></lineSegments>
     {item.position[1] > .02 && <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .008 - item.position[1], 0]} raycast={noRaycast}><planeGeometry args={[w, d]} /><meshBasicMaterial color={tone} transparent opacity={.12 * strength} depthWrite={false} /></mesh>
       <mesh position={[0, -item.position[1] / 2, 0]} raycast={noRaycast}><boxGeometry args={[.003, item.position[1], .003]} /><meshBasicMaterial color={tone} transparent opacity={.4 * strength} depthWrite={false} /></mesh>
