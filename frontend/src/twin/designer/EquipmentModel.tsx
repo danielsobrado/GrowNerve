@@ -34,7 +34,7 @@ function Normalize({ children }: { children: ReactNode }) {
 }
 
 /** Specifications that change a model's outline, and so need it measured again. */
-const outlineKey = ({ kind, props }: Pick<LayoutItem, "kind" | "props">) => `${kind}/${props.levels ?? ""}/${props.stage ?? ""}/${props.channels ?? ""}`;
+const outlineKey = ({ kind, props }: Pick<LayoutItem, "kind" | "props">) => `${kind}/${props.levels ?? ""}/${props.stage ?? ""}/${props.channels ?? ""}/${props.zones ?? ""}/${props.nozzles ?? ""}/${props.outlets ?? ""}`;
 
 export const EquipmentModel = memo(function EquipmentModel({ item, quality }: { item: Pick<LayoutItem, "kind" | "props" | "size" | "rotation">; quality: TwinPerformanceProfile }) {
   const Model = PROCEDURAL_MODELS[item.kind];

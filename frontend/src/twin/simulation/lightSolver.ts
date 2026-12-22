@@ -170,7 +170,7 @@ export class LightSolver {
         if (near >= far || far <= EPSILON || near >= distance) continue;
         if (block.kind === "leaf") {
           // Randomly angled leaves present half their area to any direction.
-          const free = Math.max(0, near) - Math.log(1 - random()) / (light.leafAreaDensity * 0.5);
+          const free = Math.max(0, near) - Math.log(1 - random()) / (block.leafDensity * 0.5);
           if (free < far && free < distance) { distance = free; hit = block; }
         } else if (near > EPSILON) {
           distance = near; hit = block;

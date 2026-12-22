@@ -9,7 +9,7 @@ export const SIMULATION = {
     maxCells: number("light_max_cells"), batches: number("light_batches"), photonsPerBatch: number("light_photons_per_batch"), maxBounces: number("light_max_bounces"),
     assumedEfficacy: number("assumed_efficacy_umol_j"), beamAngle: number("default_beam_angle_deg"),
     wall: number("wall_reflectance"), floor: number("floor_reflectance"), equipment: number("equipment_reflectance"), ground: number("ground_reflectance"),
-    leafScattering: number("leaf_scattering"), leafAreaDensity: number("leaf_area_density"), supportTransmission: number("support_transmission"),
+    leafScattering: number("leaf_scattering"), supportTransmission: number("support_transmission"),
   },
   sun: { extraterrestrial: number("sun_extraterrestrial_ppfd"), transmission: number("sun_clear_transmission"), diffuseShare: number("sun_diffuse_share") },
   air: {
@@ -18,9 +18,10 @@ export const SIMULATION = {
   },
   climate: {
     leakage: number("leakage_air_changes_per_hour"), wallHeatTransfer: number("wall_heat_transfer"), leafWidth: number("leaf_width"),
-    conductanceDay: number("stomatal_conductance_day"), conductanceNight: number("stomatal_conductance_night"), conductanceHalfLight: number("stomatal_half_light_ppfd"),
-    photosynthesisMax: number("photosynthesis_max"), photosynthesisHalfLight: number("photosynthesis_half_light_ppfd"), photosynthesisHalfCo2: number("photosynthesis_half_co2_ppm"),
-    respiration: number("dark_respiration"), leafAbsorptance: number("leaf_absorptance"),
+    conductanceNightShare: number("stomatal_conductance_night_share"), conductanceHalfLight: number("stomatal_half_light_ppfd"),
+    photosynthesisHalfLight: number("photosynthesis_half_light_ppfd"), photosynthesisHalfCo2: number("photosynthesis_half_co2_ppm"),
+    controlBand: { temperature: number("thermostat_band"), humidity: number("humidistat_band"), co2: number("co2_controller_band") },
+    respiration: number("dark_respiration"),
   },
   defaults: {
     lightsOn: true, roomTemperature: number("room_temperature"), roomHumidity: number("room_humidity"), roomCo2: number("room_co2"),

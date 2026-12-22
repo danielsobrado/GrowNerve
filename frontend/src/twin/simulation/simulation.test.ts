@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cropFor } from "../cropCatalog";
 import { createItem, initialTentLayout, insertItem, resizeTent, type LayoutItem, type TentLayout, type Vec3 } from "../tentLayout";
 import { AirSolver } from "./airSolver";
 import { balanceClimate, exchangeFor, leafExchange, relativeHumidity, roomAir, saturationDensity, saturationPressure, vapourDeficit } from "./climate";
@@ -89,16 +90,35 @@ describe("climate balance", () => {
   it("matches a hand balance for a lamp and an exhaust fan", () => {
     let layout = put(initialTentLayout(), "led_panel", "led", [0, 2, 0], { props: lamp });
     layout = put(layout, "fan_inline", "fan", [0.8, 0, 0], { props: { airflow: 300, speed: 100, watts: 0 } });
-    const exchange = exchangeFor(layout, settings), { air } = balanceClimate(layout, settings, {}, () => 0.2);
+    const exchange = exchangeFor(layout), { air } = balanceClimate(layout, settings, {}, () => 0.2);
     expect(air.temperature - settings.roomTemperature).toBeCloseTo(100 / (exchange.wallLoss + exchange.ventilation * 1206), 2);
     expect(air.vapour).toBeCloseTo(roomAir(settings).vapour, 3);
   });
   it("makes leaves transpire and take up CO2 in light, and respire in the dark", () => {
-    const air = roomAir(settings), day = leafExchange(1, 400, 0.3, air), night = leafExchange(1, 0, 0.3, air);
+    const traits = cropFor("plant")!.physiology, air = roomAir(settings), day = leafExchange(1, 400, 0.3, air, traits), night = leafExchange(1, 0, 0.3, air, traits);
     expect(day.transpiration).toBeGreaterThan(night.transpiration * 2);
     expect(day.uptake).toBeGreaterThan(3);
     expect(night.uptake).toBeLessThan(0);
     expect(Math.abs(day.temperature - air.temperature)).toBeLessThan(6);
+  });
+});
+
+describe("controlled devices", () => {
+  const balance = (kind: string, props: LayoutItem["props"], options = settings, extra?: (layout: TentLayout) => TentLayout) => { const layout = put(initialTentLayout(), kind, "device", [0.8, 0, 0.8], { props }); return balanceClimate(extra ? extra(layout) : layout, options, {}, () => 0.2); };
+  it("hold temperature, humidity and CO2 near their set points", () => {
+    expect(balance("heater", { watts: 2000, setpoint: 28 }).air.temperature).toBeGreaterThan(26.9);
+    expect(balance("heater", { watts: 2000, setpoint: 18 }).air.temperature).toBeCloseTo(settings.roomTemperature, 2);
+    const hot = { ...settings, roomTemperature: 32 };
+    expect(balance("air_conditioner", { cooling: 4000, setpoint: 24, watts: 0 }, hot).air.temperature).toBeLessThan(25.2);
+    const humid = { ...settings, roomHumidity: 85 }, dried = balance("dehumidifier", { rate: 4000, setpoint: 55, watts: 0 }, humid).air;
+    expect(relativeHumidity(dried.temperature, dried.vapour)).toBeLessThan(60);
+    const { co2 } = balance("co2_injector", { rate: 200, setpoint: 1000 }).air;
+    expect(co2).toBeGreaterThan(930);
+    expect(co2).toBeLessThanOrEqual(1000);
+  });
+  it("blow a ceiling fan's air downward", () => {
+    const result = blow(put(initialTentLayout(), "fan_ceiling", "fan", [0, 2.1, 0], { props: { speed: 100 } }));
+    expect(sampleField(result.grid, result.velocity, [0, 1.6, 0], 3, 1)).toBeLessThan(-0.2);
   });
 });
 

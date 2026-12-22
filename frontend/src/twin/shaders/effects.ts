@@ -5,6 +5,9 @@ import { bumpNormal } from "./bump";
 
 const facing = normalWorld.dot(cameraPosition.sub(positionWorld).normalize()).abs().clamp(0, 1);
 
+/** Overall foliage tone; parts of a plant that are not leaves divide it out of their vertex colours. */
+export const LEAF_TINT = "#8fae6a";
+
 /** Diode surface: a hot core inside a tinted phosphor halo. `level` runs 0–1. */
 export function createDiodeMaterial(tint: string) {
   const level = uniform(1), emission = uniform(new Color(tint));
@@ -31,7 +34,7 @@ export function createLeafMaterial() {
   const blotch = mx_fractal_noise_float(positionLocal.mul(9), 3);
   const cells = mx_noise_float(positionLocal.mul(120));
   // Vertex colours were authored to sit under a leaf photo, so the tint brings them back to living foliage.
-  material.colorNode = color("#8fae6a").mul(float(1).add(blotch.mul(0.22)).add(cells.mul(0.1)));
+  material.colorNode = color(LEAF_TINT).mul(float(1).add(blotch.mul(0.22)).add(cells.mul(0.1)));
   material.roughnessNode = float(0.62).add(blotch.mul(0.14)).clamp(0.4, 0.85);
   material.normalNode = bumpNormal((point) => mx_noise_float(point.mul(46)).mul(0.006).add(mx_noise_float(point.mul(120)).mul(0.0012)), 0.8, 0.004);
   material.thicknessColorNode = color("#7fb52e").mul(0.3);

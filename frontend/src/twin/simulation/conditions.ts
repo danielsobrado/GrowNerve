@@ -1,4 +1,5 @@
 import { definitionFor } from "../componentCatalog";
+import { cropFor } from "../cropCatalog";
 import { localToWorld } from "../placement/geometry";
 import { displayName, type LayoutItem, type TentLayout, type Vec3 } from "../tentLayout";
 import type { AirResult } from "./airSolver";
@@ -63,24 +64,55 @@ const at = (simulation: Simulation, quantities: Quantity[], point: Vec3): Readin
   return value === undefined ? [] : [{ label: QUANTITIES[quantity].label, value: formatQuantity(quantity, value) }];
 });
 
+/** Readings that come from more than one point in the air. */
+const SPECIAL_INSTRUMENTS: Record<string, (simulation: Simulation, layout: TentLayout, item: LayoutItem) => Reading[]> = {
+  sensor_leaf: (simulation, layout, item) => {
+    const target = plantUnder(layout, item), climate = target && simulation.air?.plants[target.id];
+    return climate ? [{ label: `Leaf temperature, ${displayName(target)}`, value: formatQuantity("temperature", climate.leafTemperature) }] : [];
+  },
+  sensor_thermal: (simulation) => {
+    const leaves = Object.values(simulation.air?.plants ?? {}).map((plant) => plant.leafTemperature);
+    return leaves.length ? [{ label: "Coolest to warmest leaf", value: `${Math.min(...leaves).toFixed(1)}–${formatQuantity("temperature", Math.max(...leaves))}` }] : [];
+  },
+  sensor_power: (simulation, layout) => simulation.air ? [{ label: "Power draw now", value: `${Math.round(electricalLoad(layout, simulation.air))} W` }] : [],
+};
+
+/** Thermostats and set points decide whether these devices draw power, which shows in what they add to the air. */
+function electricalLoad(layout: TentLayout, air: AirResult): number {
+  return layout.items.reduce((sum, item) => {
+    const output = air.balance.devices.get(item.id), rated = Number(item.props.watts ?? 0);
+    if (!output) return sum;
+    if (item.kind === "heater") return sum + output.heat;
+    if (item.kind === "air_conditioner") return sum + rated * -output.heat / Number(item.props.cooling);
+    if (item.kind === "dehumidifier") return sum + (Number(item.props.rate) ? rated * -output.vapour * 3600 / Number(item.props.rate) : 0);
+    return sum + rated * Number(item.props.output ?? item.props.speed ?? 100) / 100;
+  }, 0);
+}
+
 /** What an instrument, or a plant, experiences where it stands. */
 export function readingsFor(simulation: Simulation, layout: TentLayout, item: LayoutItem): Reading[] {
-  const top = localToWorld(item, [0, 1, 0]), middle = localToWorld(item, [0, 0.5, 0.5]);
-  switch (item.kind) {
-    case "sensor_par": return at(simulation, ["ppfd", "dli"], top);
-    case "sensor_air": case "controller": return at(simulation, ["temperature", "humidity", "vpd"], middle);
-    case "sensor_co2": return at(simulation, ["co2"], middle);
-    case "sensor_leaf": {
-      const target = plantUnder(layout, item), climate = target && simulation.air?.plants[target.id];
-      return climate ? [{ label: `Leaf temperature, ${displayName(target)}`, value: formatQuantity("temperature", climate.leafTemperature) }] : [];
-    }
-  }
-  if (definitionFor(item.kind)?.category !== "plant") return [];
+  const definition = definitionFor(item.kind), special = SPECIAL_INSTRUMENTS[item.kind];
+  if (special) return special(simulation, layout, item);
+  if (definition?.measures.length) return at(simulation, definition.measures, localToWorld(item, definition.measures.some(isLightQuantity) ? [0, 1, 0] : item.kind === "sensor_airspeed" ? [0, 0.83, 0] : [0, 0.5, 0.5]));
+  if (definition?.category !== "plant") return [];
   const climate = simulation.air?.plants[item.id];
   return [
-    ...at(simulation, ["ppfd", "dli"], top),
+    ...at(simulation, ["ppfd", "dli"], localToWorld(item, [0, 1, 0])),
     ...(climate ? [{ label: "Air speed in canopy", value: formatQuantity("speed", climate.speed) }, { label: "Leaf temperature", value: formatQuantity("temperature", climate.leafTemperature) }, { label: "Water use", value: `${climate.transpiration.toFixed(1)} g/h` }] : []),
   ];
+}
+
+export type Fit = "low" | "good" | "high";
+export interface CropFit { light?: Fit; temperature?: Fit }
+
+/** Compares a plant's simulated light and air temperature with its crop guide. */
+export function cropFit(simulation: Simulation, item: LayoutItem): CropFit {
+  const guide = cropFor(item.kind)?.guide;
+  if (!guide) return {};
+  const dli = conditionAt(simulation, "dli", localToWorld(item, [0, 1, 0])), temperature = simulation.air?.plants[item.id]?.temperature;
+  const judge = (value: number, [low, high]: [number, number]): Fit => value < low ? "low" : value > high ? "high" : "good";
+  // More light than the good level is not a fault in itself, so only a shortfall is flagged.
+  return { light: dli === undefined ? undefined : dli < guide.dli[0] ? "low" : "good", temperature: temperature === undefined ? undefined : judge(temperature, guide.temperature) };
 }
 
 function plantUnder(layout: TentLayout, sensor: LayoutItem): LayoutItem | undefined {

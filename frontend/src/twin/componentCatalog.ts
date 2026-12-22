@@ -1,5 +1,6 @@
 import { z } from "zod";
 import source from "../config/components.json";
+import { crops, type Crop } from "./cropCatalog";
 
 const dimension = z.number().finite().min(.01).max(30);
 const field = { key: z.string().regex(/^[a-z][a-z0-9_]*$/), label: z.string().min(1) };
@@ -42,6 +43,8 @@ const component = z.object({
   /** Fraction of its height that sinks into a socket. */
   seat: z.number().finite().min(0).max(.95).default(0),
   sensing: sensing.optional(),
+  /** Simulated quantities an instrument can report. */
+  measures: z.array(z.enum(["ppfd", "dli", "speed", "temperature", "humidity", "vpd", "co2"])).default([]),
   properties: z.array(property).min(1),
   ports: z.array(port).max(32).default([]),
 }).strict();
@@ -69,7 +72,21 @@ export function validateComponentCatalog(input: unknown) {
   return components;
 }
 
-export const catalog = validateComponentCatalog(source);
+const STAGES: [string, string][] = [["seedling", "Seedling"], ["veg", "Vegetative"], ["flower", "Flowering"], ["harvest", "Ready to harvest"]];
+/** Share of a plant's height, its net pot or root ball, that sits inside a socket. */
+const LETTUCE_SEAT = 0.24;
+
+const plantComponent = ({ kind, name, size, cultivar, stage }: Crop) => ({
+  kind, name, size, category: "plant", seat: kind === "plant" ? LETTUCE_SEAT : 0,
+  properties: [
+    { key: "label", label: "Name", type: "text", maxLength: 60, default: "" },
+    { key: "cultivar", label: "Cultivar", type: "text", maxLength: 60, default: cultivar },
+    { key: "stage", label: "Stage", type: "select", options: STAGES, default: stage },
+  ],
+});
+
+/** Equipment comes from its own file; every crop becomes a component too. */
+export const catalog = validateComponentCatalog({ version: source.version, components: [...source.components, ...crops.map(plantComponent)] });
 
 const byKind = new Map(catalog.map((entry) => [entry.kind, entry]));
 export const definitionFor = (kind: string): ComponentDefinition | undefined => byKind.get(kind);

@@ -1,9 +1,10 @@
+import { cropFor, type Crop } from "../cropCatalog";
 import { localToWorld, rotateOffset } from "../placement/geometry";
 import type { LayoutItem, TentLayout, Vec3 } from "../tentLayout";
-import { AIR_HEAT_CAPACITY, balanceClimate, co2Change, exchangeFor, latentCooling, leafArea, leafExchange, roomAir, type Air, type ClimateBalance, type Exchange } from "./climate";
+import { AIR_HEAT_CAPACITY, balanceClimate, co2Change, exchangeFor, latentCooling, leafExchange, roomAir, type Air, type ClimateBalance, type Exchange } from "./climate";
 import { SIMULATION, type SimulationSettings } from "./config";
 import { cellCenter, cellIndex, createGrid, forEachCell, type Grid } from "./grid";
-import { blockContains, blocksFor, blockVolume, type Block } from "./obstacles";
+import { blockContains, blocksFor, leafAreaOf, type Block } from "./obstacles";
 
 export interface PlantClimate { speed: number; temperature: number; leafTemperature: number; humidity: number; co2: number; transpiration: number }
 export interface AirResult {
@@ -29,7 +30,7 @@ export interface AirResult {
 interface Jet { axis: Vec3; cells: number[]; speed: number }
 /** Outlet height and diameter as shares of the fan's size. */
 const CIRCULATION: Record<string, { height: number; width: number; span: number }> = {
-  fan_clip: { height: 0.65, width: 0.8, span: 0.6 }, fan_tower: { height: 0.5, width: 0.5, span: 0.7 },
+  fan_clip: { height: 0.65, width: 0.8, span: 0.6 }, fan_tower: { height: 0.5, width: 0.5, span: 0.7 }, fan_wall: { height: 0.6, width: 0.85, span: 0.7 },
 };
 const GRAVITY = 9.81, KELVIN = 273.15, OVER_RELAXATION = 1.7, CFL = 2.5, SECONDS_PER_HOUR = 3600;
 const JET_RESPONSE = 0.5;
@@ -50,7 +51,7 @@ export class AirSolver {
   private temperature: Float32Array; private vapour: Float32Array; private co2: Float32Array;
   private scratch: Float32Array;
   private readonly jets: Jet[] = [];
-  private readonly plantCells = new Map<string, { cells: number[]; area: number }>();
+  private readonly plantCells = new Map<string, { cells: number[]; area: number; density: number; traits: Crop["physiology"] }>();
   private readonly itemCells = new Map<string, number[]>();
   private readonly exchange: Exchange;
   private readonly room: Air;
@@ -69,12 +70,12 @@ export class AirSolver {
     [this.u, this.v, this.w] = faces();
     [this.u0, this.v0, this.w0] = faces();
     this.pressure = new Float32Array(count); this.solid = new Uint8Array(count); this.drag = new Float32Array(count); this.supply = new Float32Array(count);
-    this.exchange = exchangeFor(layout, settings);
+    this.exchange = exchangeFor(layout);
     this.room = roomAir(settings);
+    this.balance = balanceClimate(layout, settings, absorbed, () => 0.2);
     this.markObstacles(blocksFor(layout.items));
     this.placeFans(layout.items);
     this.placeVents(layout.items);
-    this.balance = balanceClimate(layout, settings, absorbed, () => 0.2);
     this.temperature = new Float32Array(count).fill(this.balance.air.temperature);
     this.vapour = new Float32Array(count).fill(this.balance.air.vapour);
     this.co2 = new Float32Array(count).fill(this.balance.air.co2);
@@ -86,7 +87,7 @@ export class AirSolver {
   private markObstacles(blocks: Block[]): void {
     const { grid } = this, { dims: [nx, ny, nz] } = grid;
     const fans = new Set(this.layout.items.filter((item) => item.kind.startsWith("fan_")).map((item) => item.id));
-    for (const block of blocks.filter((entry) => entry.kind === "leaf")) this.plantCells.set(block.id, { cells: [], area: leafArea(blockVolume(block)) });
+    for (const block of blocks.filter((entry) => entry.kind === "leaf")) this.plantCells.set(block.id, { cells: [], area: leafAreaOf(block), density: block.leafDensity, traits: cropFor(this.layout.items.find((item) => item.id === block.id)!.kind)!.physiology });
     forEachCell(grid, (index, x, y, z) => {
       const center = cellCenter(grid, x, y, z);
       for (const block of blocks) {
@@ -94,7 +95,7 @@ export class AirSolver {
         const reach = block.kind === "screen" ? { ...block, half: [block.half[0], Math.max(block.half[1], grid.cell[1] / 2), block.half[2]] as Vec3 } : block;
         if (!blockContains(reach, center)) continue;
         if (block.kind === "solid" && !fans.has(block.id)) this.solid[index] = 1;
-        else if (block.kind === "leaf") { this.drag[index] += SIMULATION.air.leafDrag * SIMULATION.light.leafAreaDensity; this.plantCells.get(block.id)!.cells.push(index); }
+        else if (block.kind === "leaf") { this.drag[index] += SIMULATION.air.leafDrag * block.leafDensity; this.plantCells.get(block.id)!.cells.push(index); }
         else if (block.kind === "screen") this.drag[index] += SIMULATION.air.supportDrag / grid.cell[1];
       }
       if (!this.solid[index]) {
@@ -104,14 +105,22 @@ export class AirSolver {
     });
     for (const plant of this.plantCells.values()) plant.cells = plant.cells.filter((index) => !this.solid[index]);
     // Heat and vapour leave equipment through the air touching it.
-    for (const item of this.layout.items) if (this.exchange.heat.has(item.id) || this.exchange.moisture.has(item.id)) this.itemCells.set(item.id, this.cellsAround(item));
+    for (const item of this.layout.items) if (this.balance.devices.has(item.id)) this.itemCells.set(item.id, this.cellsAround(item));
   }
 
   private cellsAround(item: LayoutItem): number[] {
-    const [cx, cy, cz] = this.grid.cell, shell: Block = { id: item.id, kind: "solid", rotation: item.rotation, center: localToWorld(item, [0, 0.5, 0]), half: [item.size[0] / 2 + cx, item.size[1] / 2 + cy, item.size[2] / 2 + cz] };
+    const [cx, cy, cz] = this.grid.cell, shell: Block = { id: item.id, kind: "solid", leafDensity: 0, rotation: item.rotation, center: localToWorld(item, [0, 0.5, 0]), half: [item.size[0] / 2 + cx, item.size[1] / 2 + cy, item.size[2] / 2 + cz] };
     const cells: number[] = [];
     forEachCell(this.grid, (index, x, y, z) => { if (!this.solid[index] && blockContains(shell, cellCenter(this.grid, x, y, z))) cells.push(index); });
     return cells;
+  }
+
+  /** A ceiling fan pushes a wide column of air straight down. */
+  private placeCeilingFan(item: LayoutItem, flow: number): void {
+    const { grid } = this, radius = item.size[0] / 2, below: Block = { id: item.id, kind: "solid", rotation: 0, leafDensity: 0, center: [item.position[0], item.position[1] - grid.cell[1], item.position[2]], half: [radius, grid.cell[1], radius] };
+    const cells: number[] = [];
+    forEachCell(grid, (index, x, y, z) => { if (!this.solid[index] && blockContains(below, cellCenter(grid, x, y, z))) cells.push(index); });
+    if (cells.length) this.jets.push({ axis: [0, -1, 0], cells, speed: flow / (Math.PI * radius ** 2) });
   }
 
   private placeFans(items: LayoutItem[]): void {
@@ -119,9 +128,11 @@ export class AirSolver {
     for (const item of items) {
       const outlet = CIRCULATION[item.kind];
       const flow = Number(item.props.airflow) * Number(item.props.speed ?? 100) / 100 / SECONDS_PER_HOUR;
-      if (!outlet || !(flow > 0)) continue;
+      if (!(flow > 0)) continue;
+      if (item.kind === "fan_ceiling") this.placeCeilingFan(item, flow);
+      if (!outlet) continue;
       const [ax, az] = rotateOffset(0, 1, item.rotation), center = localToWorld(item, [0, outlet.height, 0.5]);
-      const mouth: Block = { id: item.id, kind: "solid", rotation: item.rotation, center, half: [Math.max(grid.cell[0], item.size[0] * outlet.width / 2), Math.max(grid.cell[1], item.size[1] * outlet.span / 2), Math.max(grid.cell[0], grid.cell[2]) * 0.75] };
+      const mouth: Block = { id: item.id, kind: "solid", leafDensity: 0, rotation: item.rotation, center, half: [Math.max(grid.cell[0], item.size[0] * outlet.width / 2), Math.max(grid.cell[1], item.size[1] * outlet.span / 2), Math.max(grid.cell[0], grid.cell[2]) * 0.75] };
       const cells: number[] = [];
       forEachCell(grid, (index, x, y, z) => { if (!this.solid[index] && blockContains(mouth, cellCenter(grid, x, y, z))) cells.push(index); });
       const area = item.size[0] * outlet.width * item.size[1] * outlet.span;
@@ -190,8 +201,8 @@ export class AirSolver {
     for (const jet of this.jets) for (const index of jet.cells) {
       const x = index % nx, y = Math.floor(index / nx) % ny, z = Math.floor(index / plane);
       const pull = (field: Float32Array, at: number, target: number) => { field[at] += (target - field[at]) * JET_RESPONSE; };
-      const a = x + (nx + 1) * (y + ny * z), targetU = jet.axis[0] * jet.speed, targetW = jet.axis[2] * jet.speed;
-      pull(this.u, a, targetU); pull(this.u, a + 1, targetU); pull(this.w, index, targetW); pull(this.w, index + plane, targetW);
+      const a = x + (nx + 1) * (y + ny * z), targetU = jet.axis[0] * jet.speed, targetV = jet.axis[1] * jet.speed, targetW = jet.axis[2] * jet.speed, b = x + nx * (y + (ny + 1) * z);
+      pull(this.u, a, targetU); pull(this.u, a + 1, targetU); pull(this.w, index, targetW); pull(this.w, index + plane, targetW); pull(this.v, b, targetV); pull(this.v, b + nx, targetV);
     }
     this.closeFaces();
   }
@@ -290,8 +301,12 @@ export class AirSolver {
     const { cell, count } = this.grid, volume = cell[0] * cell[1] * cell[2], { exchange, room } = this;
     const heatCell = (index: number, watts: number) => { this.temperature[index] += watts * dt / (AIR_HEAT_CAPACITY * volume); };
     for (const [id, cells] of this.itemCells) {
-      const grams = exchange.moisture.get(id) ?? 0, watts = (exchange.heat.get(id) ?? 0) - latentCooling(grams);
-      for (const index of cells) { heatCell(index, watts / cells.length); this.vapour[index] += grams * dt / (volume * cells.length); }
+      const output = this.balance.devices.get(id);
+      if (output) for (const index of cells) {
+        heatCell(index, output.heat / cells.length);
+        this.vapour[index] = Math.max(0, this.vapour[index] + output.vapour * dt / (volume * cells.length));
+        this.co2[index] += co2Change(output.co2 * dt / cells.length, volume);
+      }
     }
     for (const [id, plant] of this.plantCells) {
       if (!plant.cells.length) continue;
@@ -329,8 +344,8 @@ export class AirSolver {
   private plantSpeed(id: string): number { return this.meanOver(this.plantCells.get(id)?.cells ?? [], (index) => Math.hypot(...this.centreVelocity(index))); }
 
   private leafState(id: string) {
-    const { cells, area } = this.plantCells.get(id)!;
-    return leafExchange(area, this.absorbed[id] ?? 0, this.plantSpeed(id), { temperature: this.meanOver(cells, (i) => this.temperature[i]), vapour: this.meanOver(cells, (i) => this.vapour[i]), co2: this.meanOver(cells, (i) => this.co2[i]) });
+    const { cells, area, traits } = this.plantCells.get(id)!;
+    return leafExchange(area, this.absorbed[id] ?? 0, this.plantSpeed(id), { temperature: this.meanOver(cells, (i) => this.temperature[i]), vapour: this.meanOver(cells, (i) => this.vapour[i]), co2: this.meanOver(cells, (i) => this.co2[i]) }, traits);
   }
 
   result(): AirResult {

@@ -14,7 +14,6 @@ floor_reflectance: 0.35
 equipment_reflectance: 0.45
 ground_reflectance: 0.2
 leaf_scattering: 0.18
-leaf_area_density: 7
 support_transmission: 0.55
 
 # Clear-sky sun for outdoor plots
@@ -38,14 +37,14 @@ air_vent_height: 0.3
 leakage_air_changes_per_hour: 1.5
 wall_heat_transfer: 3.6
 leaf_width: 0.06
-stomatal_conductance_day: 0.3
-stomatal_conductance_night: 0.03
+stomatal_conductance_night_share: 0.1
 stomatal_half_light_ppfd: 120
-photosynthesis_max: 14
 photosynthesis_half_light_ppfd: 300
 photosynthesis_half_co2_ppm: 350
 dark_respiration: 0.9
-leaf_absorptance: 0.82
+thermostat_band: 1
+humidistat_band: 4
+co2_controller_band: 60
 
 # Starting room conditions, editable in the simulation panel
 room_temperature: 22

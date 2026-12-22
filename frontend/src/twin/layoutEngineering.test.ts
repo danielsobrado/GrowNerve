@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { catalog, validateComponentCatalog } from "./componentCatalog";
+import source from "../config/components.json";
+import { crops } from "./cropCatalog";
 import { addItem, initialTentLayout, updateItem } from "./tentLayout";
 import { dailyLightIntegral, layoutEngineering } from "./layoutEngineering";
 
 describe("component catalog", () => {
-  it("contains the existing built-in equipment", () => {
-    expect(catalog).toHaveLength(41);
+  it("contains every configured component and crop", () => {
+    expect(catalog).toHaveLength(source.components.length + crops.length);
     expect(catalog.find((entry) => entry.kind === "led_panel")?.size).toEqual([.58, .1, .38]);
   });
   it("rejects duplicate kinds and invalid dimensions", () => {
