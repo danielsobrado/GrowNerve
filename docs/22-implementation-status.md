@@ -95,6 +95,8 @@ This is useful production-facing pilot code, but it is not yet a generic compone
 | Alerts and rules | Local active-session evaluation | Continuous server-side evaluation with hysteresis/deduplication | Optional HTTPS webhook delivery is implemented |
 | Live updates | Local change bus | Server-sent events | — |
 | Digital twin baseline | Implemented | Same frontend and identities | Procedural/profile-driven pilot scene; no generic component registry yet |
+| Designer linked to farm records | Implemented | Same; design stored in the farm document | Tested against simulated devices only; last save wins between simultaneous editors |
+| Model correction, day simulation, advice, grow plan | Implemented | Same, computed in the browser | Not validated against a real tent; crop schedules and yields are typical estimates |
 | Component definitions/registry | Built-in designer definitions and schema validation | Same designer | Immutable revision registry and component packs are not implemented |
 | Third-party component-pack import | **Not implemented** | **Not implemented** | Requires immutable registry storage, ZIP/asset validation, and archive v2 |
 | GLB component assets | **Not implemented as pack system** | **Not implemented as pack system** | Current twin uses procedural geometry; authored GLB validation/storage is planned |

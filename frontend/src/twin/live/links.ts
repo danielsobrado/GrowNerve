@@ -63,7 +63,8 @@ export function linkMatching(layout: TentLayout, data: FarmData): { layout: Tent
     const target = linkTargets(data, item.kind).find((option) => isSensor(item) ? fresh(option) : !taken.has(key(option)) && (option.type !== "plant_position" || sameCrop(data, item.kind, option.id)));
     if (!target) return item;
     const result = { ...item, link: { type: target.type, id: target.id } };
-    if (isSensor(item)) channelsFor(data, result).forEach((channel) => shown.add(channel.id)); else taken.add(key(target));
+    if (!isSensor(item)) taken.add(key(target));
+    channelsFor(data, result).forEach((channel) => shown.add(channel.id));
     linked++;
     return result;
   });

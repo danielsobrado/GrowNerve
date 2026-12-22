@@ -20,7 +20,7 @@ export const PLANNING = {
     windowMinutes: number("compare_window_minutes"), limit: number("calibration_limit"), prior: number("calibration_prior"),
     tolerance: { temperature: number("tolerance_temperature"), humidity: number("tolerance_humidity"), co2: number("tolerance_co2") },
   },
-  maxAlternatives: number("max_kept_designs"), saveDelayMs: number("save_delay_ms"),
+  maxAlternatives: number("max_kept_designs"), saveDelayMs: number("save_delay_ms"), saveAttempts: number("save_attempts"),
   advice: {
     airScale: number("advice_air_scale"), airSteps: number("advice_air_steps"), limit: number("advice_limit"), minimumGain: number("advice_minimum_gain"),
     dimmerSteps: numbers("dimmer_steps"), lampDrops: numbers("lamp_drop_m"), brightMargin: number("bright_margin"), exhaustAirflow: number("spare_exhaust_airflow"), dryShare: number("dry_share"),

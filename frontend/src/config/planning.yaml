@@ -38,6 +38,7 @@ max_kept_designs: 6
 
 # Live link
 save_delay_ms: 1200
+save_attempts: 3
 
 # Advice
 advice_air_scale: 0.35

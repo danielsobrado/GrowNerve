@@ -32,7 +32,12 @@ export function useDesignSync(storageKey: string, farm: FarmAccess, onArrival: (
     const layout = waiting.current;
     if (!layout || !facilityId) return;
     setState("saving");
-    access.current.update(storeDesign(facilityId, layout)).then(() => {
+    // Another writer may get in between reading and saving the farm, so a refused save is tried again before giving up.
+    const attempt = (left: number): Promise<void> => access.current.update(storeDesign(facilityId, layout)).catch((error: unknown) => {
+      if (left <= 1 || waiting.current !== layout) throw error;
+      return new Promise<void>((resolve) => setTimeout(resolve, PLANNING.saveDelayMs)).then(() => attempt(left - 1));
+    });
+    attempt(PLANNING.saveAttempts).then(() => {
       seen.current = fingerprint(layout);
       if (waiting.current !== layout) return;
       waiting.current = undefined; markUnsaved(storageKey, false); setState("saved"); setProblem(undefined);

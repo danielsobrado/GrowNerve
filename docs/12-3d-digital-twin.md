@@ -346,12 +346,38 @@ Each entry in `config/crops.json` becomes a catalog component. To add a crop, ad
 
 Light guides marked `published` (lettuce, tomato, pepper, cucumber, strawberry) follow Michigan State University Extension's Urban Ag Series, part 2; where that table says only "more than", the listed good level is that figure. Every other guide value, and all physiology, is a typical estimate for the crop type and should be replaced with cultivar data where it matters.
 
+### Live link, planning and advice
+
+The inspector shows five tabs when nothing is selected.
+
+| Tab | What it does | Code |
+|---|---|---|
+| Design | Contents, steady simulation, power and engineering estimates | `TentObjectPanel.tsx` |
+| Live | Farm zone, links to devices, readings beside the model, correction of the model | `live/` |
+| Day | Watering and light schedule, 24-hour chart, water left in each pot, tank life | `planning/timeline.ts`, `planning/water.ts` |
+| Advice | Simulated improvements, comparison of kept designs | `advice/` |
+| Plan | Calendar, expected harvest, yearly cost, shopping list | `planning/` |
+
+**Storage.** A design lives in the farm document as `scene_layouts[].design`, with kept designs in `alternatives`, so it follows the farm to every browser and into archives. Browser storage keeps a draft until the farm has accepted it. If two people edit at once, the last save wins.
+
+**Links.** An object may carry `link: { type, id }` for a device, reservoir or plant position. `config/live-channels.json` decides which channel answers for which quantity, by unit and name. "Follow real settings" runs linked lamps, fans and tanks at their reported level.
+
+**Correction.** Averages of good readings from the last hour are compared with the model at the same spot. Lamp output is scaled by the median ratio. Air leakage and wall loss are fitted by pattern search with a gentle pull towards the present values. The result is stored with the design as `calibration` and can be removed.
+
+**Days.** Air settles within minutes, so each hour is solved as a steady balance and only the water in each pot carries over. Water use slows once half the usable water is gone (the FAO-56 stress coefficient, `easy_water_share`). Media values are in `config/media.json`. Bare-soil evaporation and heat stored in equipment, water and walls are left out. Outdoor plots have no day simulation.
+
+**Harvest.** Net CO₂ uptake over the simulated day becomes dry matter, which feeds an expolinear growth curve (Goudriaan and Monteith, 1990). Harvest index and dry-matter content turn that into fresh weight, capped at the crop's own ceiling. Schedules, yields and these shares are in each crop's `plan` in `config/crops.json`. They are typical estimates, not cultivar data.
+
+**Advice.** `advisor.ts` proposes changes, simulates every one on a coarse grid in a worker, and lists those that lower a penalty built from the weights in `config/planning.yaml`. Suggestions are measured one at a time, so their effects do not simply add up.
+
+**Costs.** No prices are built in. Anything without a price counts as zero, and the panel says so.
+
 ### Devices and instruments in the simulation
 
 - An air conditioner is a coil at `cooling_coil_temperature`: its capacity is shared between cooling the air and condensing vapour the coil cannot hold.
 - An evaporative cooler brings air part of the way (`evaporative_pad_effectiveness`) to its wet-bulb state, so it cools well only when the air is dry.
 - Every device reports the electricity it draws at the solved balance, which the energy meter adds up.
-- Instruments report simulated values where the model has them: canopy gap, dew point, leaf wetness, sap flow, CO₂ uptake, exhaust airflow, water level and weight lost to water use. Sensors for quantities outside the model (soil, nutrients, gases, particles, UV, motion, doors, insects, rain) can be placed and wired but show no reading.
+- Instruments report simulated values where the model has them: canopy gap, dew point, leaf wetness, sap flow, CO₂ uptake, exhaust airflow, water level and weight lost to water use. Soil moisture and tension come from the day simulation. Sensors for quantities outside the model (nutrients, gases, particles, UV, motion, doors, insects, rain) can be placed and wired but show no reading.
 
 ### Simulation
 
@@ -362,7 +388,7 @@ Light guides marked `published` (lettuce, tomato, pepper, cucumber, strawberry) 
 | Light | Monte Carlo photon tracing from each fixture's watts, dimmer, efficacy and beam angle, with reflection off lining and equipment and absorption with depth in foliage | Wavelength, mirror-like reflection, exact equipment shapes (boxes are used) |
 | Outdoor light | Clear-sky sun and diffuse sky for a latitude, day and solar time | Clouds, surrounding buildings |
 | Air | Incompressible flow on a staggered grid with fans, buoyancy, leaf drag and exhaust with passive floor vents | Turbulence below the cell size, ducts, fan curves |
-| Climate | Steady heat, vapour and CO₂ balance with light-driven transpiration and photosynthesis per crop, plus heaters, air conditioners, dehumidifiers, misting and CO₂ injectors working towards their set points; the air solver adds the spatial pattern | Warm-up over time, on-off cycling, cooling coils whose temperature varies with load, measured cultivar data, evaporation from pots and tanks |
+| Climate | Steady heat, vapour and CO₂ balance with light-driven transpiration and photosynthesis per crop, plus heaters, air conditioners, dehumidifiers, misting and CO₂ injectors working towards their set points; the air solver adds the spatial pattern | Warm-up within the hour, on-off cycling, cooling coils whose temperature varies with load, measured cultivar data, evaporation from pots and tanks |
 
 A fixture without a photon efficacy runs on the configured assumption and the panel says so. Air and climate are solved for closed tents only. Plant constants are estimates per crop. The results have been checked against analytic cases in `simulation.test.ts`, not against a real tent, so treat them as planning estimates.
 
