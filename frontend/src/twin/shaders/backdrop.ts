@@ -25,7 +25,7 @@ export function createFloorMaterial(fade: { start: number; end: number }): MeshS
   const speckle = mx_noise_float(point.mul(150)).mul(0.05);
   const base = color(GRAPHICS.backdrop.floor);
   material.colorNode = base.mul(float(0.9).add(mottling.mul(0.14)).add(speckle)).mul(mix(float(1), float(0.86), stain));
-  material.roughnessNode = float(0.7).add(mottling.mul(0.16)).sub(stain.mul(0.08)).clamp(0.4, 0.95);
+  material.roughnessNode = float(0.78).add(mottling.mul(0.07)).clamp(0.5, 0.95);
   material.normalNode = floorNormal((uv) => mx_noise_float(uv.mul(38)).mul(0.0008), 0.22);
   material.opacityNode = float(1).sub(smoothstep(fade.start, fade.end, point.length()));
   return material;

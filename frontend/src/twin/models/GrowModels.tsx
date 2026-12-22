@@ -1,10 +1,11 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { DoubleSide, ExtrudeGeometry, Shape, type Group } from "three";
+import { ExtrudeGeometry, Shape, type Group } from "three";
 import { RoundedBox } from "@react-three/drei";
 import type { TwinPerformanceProfile } from "../performance";
 import { CC0Material } from "../materials/CC0Material";
 import { Fasteners, RootBundle, TentLining, HoseCollar } from "./FineDetails";
+import { createLeafMaterial, createWaterMaterial } from "../shaders/effects";
 import { createLettuceGeometry } from "./lettuceGeometry";
 import { Batch, Casing, Ring, Tube, type Instance } from "./Parts";
 import { useDisposable } from "../rendering/useDisposable";
@@ -14,7 +15,9 @@ const range = (count: number) => Array.from({ length: count }, (_, index) => ind
 
 export function LettucePlant({ quality, attention, occupied, seed }: QualityProps & { attention: boolean; occupied: boolean; seed: number }) {
   const geometry = useMemo(() => createLettuceGeometry(quality.geometryScale, attention, 0), [quality.geometryScale, attention]);
-  useDisposable(geometry);
+  const detailed = quality.name !== "low-power";
+  const leaf = useMemo(() => detailed ? createLeafMaterial() : undefined, [detailed]);
+  useDisposable(geometry, leaf);
   const slots = useMemo<Instance[]>(() => range(20).map((i) => {
     const angle = i * Math.PI / 10;
     return { position: [Math.sin(angle) * 0.19, -0.23, Math.cos(angle) * 0.19], scale: [0.021, 0.23, 0.022], rotation: [0, angle, 0] };
@@ -29,8 +32,8 @@ export function LettucePlant({ quality, attention, occupied, seed }: QualityProp
     {[-0.12, -0.25, -0.34].map((y) => <Ring key={y} radius={y === -0.34 ? 0.17 : 0.2} tube={0.018} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} color="#1c2c22" metalness={0} />)}
     <mesh position={[0, -0.14, 0]}><cylinderGeometry args={[0.19, 0.17, 0.045, 24]} /><meshStandardMaterial color="#443328" roughness={1} /></mesh>
     <Batch items={clay} color="#a47851" surface="concrete" sphere />
-    {occupied && <mesh geometry={geometry} rotation={[0, seed * 0.71, 0]} castShadow={quality.shadows}>
-      <CC0Material surface="leaf" vertexColors roughness={0.78} grain={0.16} sheen={0.22} sheenColor="#b5d89b" clearcoat={0.05} />
+    {occupied && <mesh geometry={geometry} rotation={[0, seed * 0.71, 0]} castShadow={quality.shadows} receiveShadow material={leaf}>
+      {!leaf && <CC0Material surface="leaf" vertexColors roughness={0.78} grain={0.16} sheen={0.22} sheenColor="#b5d89b" clearcoat={0.05} />}
     </mesh>}
   </group>;
 }
@@ -69,6 +72,8 @@ export function GrowTent({ quality }: QualityProps) {
 
 export function DwcReservoir({ quality, level, cutaway = false, rootPositions = [] }: QualityProps & { level: number; cutaway?: boolean; rootPositions?: [number, number][] }) {
   const fill = Math.max(0, Math.min(1, level / 100));
+  const water = useMemo(createWaterMaterial, []);
+  useDisposable(water);
   const ribs = useMemo<Instance[]>(() => [-1, 1].flatMap((side) => range(7).map((i) => ({ position: [side * 0.486, -0.04, -0.39 + i * 0.13], scale: [0.023, 0.7, 0.018] }))), []);
   return <group>
     <RoundedBox args={[0.96, 0.87, 0.94]} radius={0.035} smoothness={5} visible={!cutaway} position={[0, -0.045, 0]} castShadow={quality.shadows} receiveShadow><CC0Material surface="plastic" color="#3c5146" repeat={[2, 2]} grain={0.38} roughness={0.8} /></RoundedBox>
@@ -100,7 +105,7 @@ export function DwcReservoir({ quality, level, cutaway = false, rootPositions = 
     {cutaway && <group>
       <Casing size={[0.96, 0.035, 0.94]} position={[0, -0.44, 0]} color="#354c3e" radius={0.01} />
       <Casing size={[0.96, 0.84, 0.02]} position={[0, -0.025, -0.46]} color="#445e4b" radius={0.005} />
-      {fill > 0 && <mesh position={[0, -0.415 + fill * 0.4, 0]}><boxGeometry args={[0.92, fill * 0.8, 0.9]} /><meshStandardMaterial color="#5aa99c" transparent opacity={0.23} depthWrite={false} roughness={0.15} side={DoubleSide} /></mesh>}
+      {fill > 0 && <mesh position={[0, -0.415 + fill * 0.4, 0]} material={water}><boxGeometry args={[0.92, fill * 0.8, 0.9]} /></mesh>}
       {[-0.22, 0.22].map((x) => <group key={x}>
         <mesh position={[x, -0.38, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.038, 0.038, 0.22, 20]} /><meshStandardMaterial color="#a5ada3" roughness={0.98} /></mesh>
         <Tube points={[[0.44, 0.44, -0.25], [0.4, 0.12, -0.35], [x + 0.15, -0.32, -0.2], [x + 0.12, -0.38, 0]]} radius={0.006} color="#bdc8ae" />

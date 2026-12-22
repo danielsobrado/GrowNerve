@@ -1,6 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { DoubleSide, NoColorSpace, RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from "three";
-import type { ThreeElements } from "@react-three/fiber";
+import { extend, type ThreeElement } from "@react-three/fiber";
+import { MeshPhysicalNodeMaterial } from "three/webgpu";
+import { SURFACE_LAYERS } from "../shaders/surfaces";
+
+extend({ MeshPhysicalNodeMaterial });
+declare module "@react-three/fiber" {
+  interface ThreeElements { meshPhysicalNodeMaterial: ThreeElement<typeof MeshPhysicalNodeMaterial> }
+}
 
 export type Surface = "metal" | "plastic" | "fabric" | "concrete" | "leaf";
 export const TextureResolution = createContext<512 | 1024>(1024);
@@ -18,7 +25,7 @@ function load(url: string): Promise<Texture> {
   return promise;
 }
 
-type MaterialProps = Omit<ThreeElements["meshPhysicalMaterial"], "ref" | "args"> & {
+type MaterialProps = Omit<ThreeElement<typeof MeshPhysicalNodeMaterial>, "ref" | "args"> & {
   surface: Surface; repeat?: [number, number]; grain?: number; albedo?: boolean;
 };
 
@@ -63,9 +70,10 @@ export function CC0Material({ surface, repeat = [1, 1], grain = 0.3, albedo = tr
     };
   }, [key, settings]);
   const textures = maps?.key === key ? maps.textures : undefined;
-  return <meshPhysicalMaterial
+  return <meshPhysicalNodeMaterial
     key={`${key}/${Boolean(textures)}`}
     map={albedo ? textures?.[0] : null} normalMap={textures?.[1]} roughnessMap={textures?.[2]}
+    {...SURFACE_LAYERS[surface]}
     normalScale={[grain, grain]} roughness={0.7} side={surface === "leaf" ? DoubleSide : undefined}
     {...props}
   />;

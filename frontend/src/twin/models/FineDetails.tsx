@@ -3,6 +3,7 @@ import { CatmullRomCurve3, DoubleSide, PlaneGeometry, TubeGeometry, Vector3, typ
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { TwinPerformanceProfile } from "../performance";
 import { CC0Material } from "../materials/CC0Material";
+import { createLiningMaterial } from "../shaders/effects";
 import { Batch, Ring, type Vec3 } from "./Parts";
 import { useDisposable } from "../rendering/useDisposable";
 
@@ -37,9 +38,10 @@ export function TentLining({ quality, position, rotation }: { quality: TwinPerfo
     result.computeVertexNormals();
     return result;
   }, [detail]);
-  useDisposable(geometry);
-  return <mesh geometry={geometry} position={position} rotation={rotation} receiveShadow>
-    <CC0Material surface="metal" repeat={[3, 3]} color="#e3e7df" roughness={0.65} metalness={0.48} grain={0.25} side={DoubleSide} />
+  const film = useMemo(() => quality.name === "low-power" ? undefined : createLiningMaterial(), [quality.name]);
+  useDisposable(geometry, film);
+  return <mesh geometry={geometry} position={position} rotation={rotation} receiveShadow material={film}>
+    {!film && <CC0Material surface="metal" repeat={[3, 3]} color="#e3e7df" roughness={0.65} metalness={0.48} grain={0.25} side={DoubleSide} />}
   </mesh>;
 }
 

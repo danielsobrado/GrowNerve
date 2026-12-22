@@ -18,6 +18,10 @@ export const GRAPHICS = {
     key: { color: text("outdoor_key_color"), intensity: number("outdoor_key_intensity") },
     hemisphere: { sky: text("outdoor_sky_color"), ground: text("outdoor_ground_color"), intensity: number("outdoor_hemisphere_intensity") },
   },
+  fixture: {
+    maxLights: number("fixture_max_lights"), shadowLights: number("fixture_shadow_lights"), intensityPerWatt: number("fixture_intensity_per_watt"),
+    maxIntensity: number("fixture_max_intensity"), beamAngle: number("fixture_beam_angle_deg") * Math.PI / 180, shaftSpread: number("fixture_shaft_spread"),
+  },
   post: {
     aoRadius: number("ao_radius"), aoStrength: number("ao_strength"), aoFadeStart: number("ao_fade_start"), aoFadeEnd: number("ao_fade_end"),
     bloomStrength: number("bloom_strength"), bloomRadius: number("bloom_radius"), bloomThreshold: number("bloom_threshold"),

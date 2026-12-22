@@ -35,3 +35,11 @@ bloom_strength: 0.28
 bloom_radius: 0.55
 bloom_threshold: 1.05
 vignette_strength: 0.32
+
+# Grow-light fixtures in the designer
+fixture_max_lights: 4
+fixture_shadow_lights: 1
+fixture_intensity_per_watt: 0.075
+fixture_max_intensity: 45
+fixture_beam_angle_deg: 66
+fixture_shaft_spread: 1.7

@@ -193,7 +193,7 @@ export function DigitalTwin({ data, selection, onSelect, onAction, enabledAction
         {view === "farm" ? <Scene data={data} latest={latest} quality={quality} selection={selection} onSelect={onSelect} cutaway={cutaway} /> : view === "designer" ? <TentDesignerScene editor={tentEditor} quality={quality} /> : <>
           <Stage quality={quality} span={2.5} floorY={-0.01} />
           <Suspense fallback={null}>
-            {view === "tower" ? <HydroponicTower levels={towerLevels} /> : view === "systems" ? <ClimateSystems {...climate} /> : <GrowOptions {...growOptions} />}
+            {view === "tower" ? <HydroponicTower levels={towerLevels} detailed={quality.name !== "low-power"} /> : view === "systems" ? <ClimateSystems {...climate} detailed={quality.name !== "low-power"} /> : <GrowOptions {...growOptions} detailed={quality.name !== "low-power"} />}
           </Suspense>
           <OrbitControls makeDefault minDistance={view === "tower" ? 1.2 : 0.6} maxDistance={12} maxPolarAngle={Math.PI / 2.02} target={[0, view === "systems" ? 0.22 : view === "equipment" ? 0.45 : (0.5 + towerLevels * 0.3) / 2, 0]} />
         </>}

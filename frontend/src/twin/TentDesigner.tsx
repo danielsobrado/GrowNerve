@@ -1,13 +1,15 @@
-import { useGLTF, TransformControls, OrbitControls, Html } from "@react-three/drei";
+import { TransformControls, OrbitControls, Html } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Copy, Crosshair, Download, Maximize2, Move, RotateCw, Trash2, Upload, X, type LucideIcon } from "lucide-react";
-import { Box3, BoxGeometry, BufferGeometry, EdgesGeometry, Float32BufferAttribute, Group, InstancedMesh, Mesh, Object3D, Vector3 } from "three";
+import { Box3, BoxGeometry, BufferGeometry, EdgesGeometry, Float32BufferAttribute, Group, InstancedMesh, Mesh, Vector3 } from "three";
 import { AirPump, Controller, DwcReservoir, GrowTent, LettucePlant } from "./models/GrowModels";
+import { EquipmentModule } from "./models/EquipmentModule";
 import { HydroponicTower } from "./models/HydroponicTower";
 import type { TwinPerformanceProfile } from "./performance";
 import { catalog, displayName, footprint, gridOptions, itemName, placeItem, resizeTent, spaceLimits, updateItem, type Environment as SpaceEnvironment, type LayoutItem, type Vec3 } from "./tentLayout";
 import type { TentEditor } from "./tentEditor";
+import { FixtureLights } from "./rendering/FixtureLights";
 import { Stage } from "./rendering/Stage";
 import { ConnectionLines } from "./ConnectionLines";
 import { LengthInput } from "./TentObjectPanel";
@@ -46,24 +48,6 @@ export function TentDesignerControls({ editor }: { editor: Editor }) {
   </div>;
 }
 
-function ModuleModel({ kind }: { kind: string }) {
-  const asset = kind.startsWith('sensor_') ? 'layout-sensors' : kind.startsWith('pot_') || kind.startsWith('led_') ? 'grow-options' : 'climate-systems';
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/blender/${asset}.glb`);
-  const model = useMemo(() => {
-    const sources = new Map<string, Object3D>();
-    scene.traverse((obj) => { if (obj.userData.equipmentModule) sources.set(obj.userData.equipmentModule as string, obj); });
-    const root = new Group();
-    const source = sources.get(kind);
-    if (!source) throw new Error(`Missing layout model ${kind}`);
-    root.add(source.clone(true));
-    if (kind.startsWith('fan_')) { const rotor = sources.get(kind.replace('fan_', 'rotor_'))?.clone(true); if (rotor) { rotor.position.set(0, .32, .015); root.add(rotor); } }
-    if (kind.startsWith('pot_')) { const soil = sources.get('soil')?.clone(true); if (soil) { soil.position.y = .245; root.add(soil); } }
-    root.traverse((obj) => { if (obj instanceof Mesh) { obj.castShadow = true; obj.receiveShadow = true; } });
-    return root;
-  }, [scene, kind]);
-  return <primitive object={model} />;
-}
-
 function Normalize({ children }: { children: ReactNode }) {
   const content = useRef<Group>(null);
   useLayoutEffect(() => {
@@ -73,7 +57,7 @@ function Normalize({ children }: { children: ReactNode }) {
     // Measure in this group's local frame so parent placement cannot change the result.
     const bounds = new Box3();
     group.traverse((object) => {
-      if (!(object instanceof Mesh)) return;
+      if (!(object instanceof Mesh) || object.userData.effect) return;
       object.geometry.computeBoundingBox();
       if (object.geometry.boundingBox) {
         const transform = group.matrixWorld.clone().invert().multiply(object.matrixWorld);
@@ -97,7 +81,7 @@ function Asset({ kind, props, quality }: { kind: string; props: LayoutItem['prop
   if (kind === 'plant') return <LettucePlant quality={quality} attention={false} occupied seed={0} />;
   if (kind === 'controller') return <Controller online />;
   if (kind === 'air_pump') return <AirPump running={false} />;
-  return <ModuleModel kind={kind} />;
+  return <EquipmentModule kind={kind} props={props} detailed={quality.name !== "low-power"} />;
 }
 
 const GHOST = "#9be07f";
@@ -173,17 +157,6 @@ function PlacedObject({ item, editor, quality }: { item: LayoutItem; editor: Edi
   </>;
 }
 
-const SPECTRUM_COLORS: Record<string, string> = { full: "#ffe6f0", veg: "#cfe0ff", bloom: "#ffc7b8", white: "#fff1dc" };
-/** Scene lights are costly, so only the first few fixtures cast real light; the rest still count in the summary. */
-const MAX_LED_LIGHTS = 4;
-
-/** Light under an LED fixture, scaled by its rated watts and dimmer. */
-function FixtureLight({ item }: { item: LayoutItem }) {
-  const draw = Number(item.props.watts) * Number(item.props.output) / 100;
-  if (draw <= 0) return null;
-  return <pointLight position={[item.position[0], Math.max(.05, item.position[1] - .03), item.position[2]]} color={SPECTRUM_COLORS[String(item.props.spectrum)] ?? "#ffffff"} intensity={Math.min(60, draw * .06)} distance={0} decay={2} />;
-}
-
 /** Ground and boundary for an outdoor plot, replacing the tent enclosure. */
 function OutdoorPlot({ width, height, depth }: { width: number; height: number; depth: number }) {
   const outline = useMemo(() => {
@@ -256,7 +229,7 @@ export function TentDesignerScene({ editor, quality }: { editor: Editor; quality
       <Stage quality={quality} span={span} />
       <Suspense fallback={null}><group position={[0, layout.tent[1] * .4725 / .9725, 0]} scale={[layout.tent[0] / .98, layout.tent[1] / .9725, layout.tent[2] / .98]}><GrowTent quality={quality} /></group></Suspense>
     </>}
-    {layout.items.filter((item) => item.kind.startsWith('led_')).slice(0, MAX_LED_LIGHTS).map((item) => <FixtureLight key={item.id} item={item} />)}
+    <FixtureLights items={layout.items} quality={quality} />
     <ConnectionLines layout={layout} />
     <SnapGrid width={layout.tent[0]} depth={layout.tent[2]} step={layout.grid} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .015, 0]} onClick={(event) => {

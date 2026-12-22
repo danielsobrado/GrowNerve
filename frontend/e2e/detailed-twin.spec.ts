@@ -18,8 +18,10 @@ test("renders detailed equipment and opens the reservoir cutaway", async ({ page
   await page.locator(".gn-sidebar").getByRole("button", { name: "3D Twin", exact: true }).click();
   await expect(page.locator(".gn-renderer-badge")).toContainText(/WebGPU|WebGL/, { timeout: 60_000 });
   await expect(page.locator("canvas")).toBeVisible();
-  await expect.poll(() => textures.size, { timeout: 30_000 }).toBe(15);
-  if (!(await page.locator(".gn-renderer-badge").innerText()).includes("low-power")) {
+  const lowPower = (await page.locator(".gn-renderer-badge").innerText()).includes("low-power");
+  // Capable devices shade foliage procedurally, so only constrained ones fetch the leaf texture set.
+  await expect.poll(() => textures.size, { timeout: 30_000 }).toBe(lowPower ? 15 : 12);
+  if (!lowPower) {
     for (const model of ["lettuce", "tent", "reservoir", "light", "fan", "controller", "pump"]) {
       await expect(page.locator("canvas")).toHaveAttribute(`data-blender-${model}`, /^[1-9]\d*$/, { timeout: 30_000 });
     }
