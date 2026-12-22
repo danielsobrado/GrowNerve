@@ -35,11 +35,12 @@ export function LinkSection({ editor, item }: { editor: TentEditor; item: Layout
 }
 
 function Correction({ editor, fit, onClose }: { editor: TentEditor; fit: Fit; onClose: () => void }) {
-  const { calibration } = fit;
+  const { calibration } = fit, unexplained = fit.climate === "unexplained", usable = fit.light || fit.climate === "explained";
   return <div className="gn-card-note">
-    <Facts rows={[...(fit.light ? [["Lamp output", times(calibration.light)] as [string, string]] : []), ...(fit.climate ? [["Air leaking in", times(calibration.leakage)], ["Heat lost through the walls", times(calibration.wallLoss)], ["Typical climate error", `${fit.before.toFixed(1)} → ${fit.after.toFixed(1)} tolerances`]] as [string, string][] : [])]} />
-    <p className="gn-object-keys">One tolerance is {PLANNING.compare.tolerance.temperature} °C, {PLANNING.compare.tolerance.humidity} % humidity or {PLANNING.compare.tolerance.co2} ppm.</p>
-    <div className="gn-object-modes"><button onClick={() => { editor.commit((current) => ({ ...current, calibration })); onClose(); }}>Use these corrections</button><button onClick={onClose}>Cancel</button></div>
+    <Facts rows={[...(fit.light ? [["Lamp output", times(calibration.light)] as [string, string]] : []), ...(fit.climate === "explained" ? [["Air leaking in", times(calibration.leakage)], ["Heat lost through the walls", times(calibration.wallLoss)], ["Typical climate error", `${fit.before.toFixed(1)} → ${fit.after.toFixed(1)} tolerances`]] as [string, string][] : [])]} />
+    {unexplained && <p>Leaks and wall losses do not explain the climate readings, so those are left alone. Check the room temperature, humidity and CO₂ in the Design tab, whether the lights match, and the sensors themselves.</p>}
+    {fit.climate === "explained" && <p className="gn-object-keys">One tolerance is {PLANNING.compare.tolerance.temperature} °C, {PLANNING.compare.tolerance.humidity} % humidity or {PLANNING.compare.tolerance.co2} ppm.</p>}
+    <div className="gn-object-modes">{usable && <button onClick={() => { editor.commit((current) => ({ ...current, calibration })); onClose(); }}>Use these corrections</button>}<button onClick={onClose}>{usable ? "Cancel" : "Close"}</button></div>
   </div>;
 }
 

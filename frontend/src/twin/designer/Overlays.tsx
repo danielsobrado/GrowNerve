@@ -17,7 +17,8 @@ export function SnapGrid({ width, depth, step }: { width: number; depth: number;
   const grid = useMemo(createGridMaterial, []);
   useDisposable(grid.material);
   useEffect(() => { grid.step.value = step; grid.size.value.set(width, depth); }, [grid, step, width, depth]);
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, .014, 0]} material={grid.material} raycast={noRaycast}><planeGeometry args={[width, depth]} /></mesh>;
+  // A new size gets a new mesh: the renderer keeps drawing the old buffers when a geometry is swapped in place.
+  return <mesh key={`${width}/${depth}`} dispose={null} rotation={[-Math.PI / 2, 0, 0]} position={[0, .014, 0]} material={grid.material} raycast={noRaycast}><planeGeometry args={[width, depth]} /></mesh>;
 }
 
 /** Colour map of one simulated quantity on a level plane. */
@@ -30,7 +31,7 @@ export function ConditionSlice({ slice, quantity, height, tent }: { slice: Slice
   }, [slice]);
   const material = useMemo(() => createSliceMaterial(texture, QUANTITIES[quantity].ramp), [texture, quantity]);
   useDisposable(texture, material);
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, height, 0]} dispose={null} material={material} raycast={noRaycast}><planeGeometry args={[tent[0], tent[2]]} /></mesh>;
+  return <mesh key={`${tent[0]}/${tent[2]}`} rotation={[-Math.PI / 2, 0, 0]} position={[0, height, 0]} dispose={null} material={material} raycast={noRaycast}><planeGeometry args={[tent[0], tent[2]]} /></mesh>;
 }
 
 const FIELD_TINT: Record<string, string> = { water: "#4fc3ff", light: "#ffd75e", air: "#8dffb0", optical: "#ff8fb4" };

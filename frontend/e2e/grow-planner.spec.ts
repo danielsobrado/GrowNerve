@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('links a design to the farm, corrects the model, uses advice and plans the grow', async ({ page }) => {
+test('links a design to the farm, compares readings, uses advice and plans the grow', async ({ page }) => {
   test.setTimeout(420_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -31,8 +31,13 @@ test('links a design to the farm, corrects the model, uses advice and plans the 
   const correct = page.getByRole('button', { name: 'Correct the model' });
   await expect(correct).toBeEnabled({ timeout: 120_000 });
   await correct.click();
-  await page.getByRole('button', { name: 'Use these corrections' }).click();
-  await expect(page.getByRole('button', { name: 'Remove corrections' })).toBeVisible();
+  // The pilot's readings wander, so the model may explain them or say that it cannot.
+  const use = page.getByRole('button', { name: 'Use these corrections' }), declined = page.getByText('do not explain the climate readings');
+  await expect(use.or(declined).first()).toBeVisible();
+  if (await use.isVisible()) {
+    await use.click();
+    await expect(page.getByRole('button', { name: 'Remove corrections' })).toBeVisible();
+  }
 
   await tab('Day');
   await expect(page.getByText('Simulated for this schedule.')).toBeVisible({ timeout: 120_000 });

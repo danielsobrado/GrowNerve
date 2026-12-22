@@ -17,7 +17,7 @@ export const PLANNING = {
     lifetimeYears: number("equipment_lifetime_years"), currency: text("currency"),
   },
   compare: {
-    windowMinutes: number("compare_window_minutes"), limit: number("calibration_limit"), prior: number("calibration_prior"),
+    windowMinutes: number("compare_window_minutes"), limit: number("calibration_limit"), prior: number("calibration_prior"), worthwhile: number("calibration_worthwhile_error"),
     tolerance: { temperature: number("tolerance_temperature"), humidity: number("tolerance_humidity"), co2: number("tolerance_co2") },
   },
   maxAlternatives: number("max_kept_designs"), saveDelayMs: number("save_delay_ms"), saveAttempts: number("save_attempts"),

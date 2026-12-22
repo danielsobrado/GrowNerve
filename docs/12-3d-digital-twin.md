@@ -362,7 +362,7 @@ The inspector shows five tabs when nothing is selected.
 
 **Links.** An object may carry `link: { type, id }` for a device, reservoir or plant position. `config/live-channels.json` decides which channel answers for which quantity, by unit and name. "Follow real settings" runs linked lamps, fans and tanks at their reported level.
 
-**Correction.** Averages of good readings from the last hour are compared with the model at the same spot. Lamp output is scaled by the median ratio. Air leakage and wall loss are fitted by pattern search with a gentle pull towards the present values. The result is stored with the design as `calibration` and can be removed.
+**Correction.** Averages of good readings from the last hour are compared with the model at the same spot. Lamp output is scaled by the median ratio. Air leakage and wall loss are fitted by pattern search with a gentle pull towards the present values. A fit that barely lowers the error is refused, because the cause then lies elsewhere. The result is stored with the design as `calibration` and can be removed.
 
 **Days.** Air settles within minutes, so each hour is solved as a steady balance and only the water in each pot carries over. Water use slows once half the usable water is gone (the FAO-56 stress coefficient, `easy_water_share`). Media values are in `config/media.json`. Bare-soil evaporation and heat stored in equipment, water and walls are left out. Outdoor plots have no day simulation.
 

@@ -29,6 +29,8 @@ currency: EUR
 compare_window_minutes: 60
 calibration_limit: 8
 calibration_prior: 0.15
+# A correction must bring the error within tolerance, or down to this share of what it was
+calibration_worthwhile_error: 0.6
 tolerance_temperature: 1
 tolerance_humidity: 5
 tolerance_co2: 60

@@ -29,7 +29,7 @@ const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0)
 const CLIMATE = ["temperature", "humidity", "co2"] as const;
 type ClimateQuantity = typeof CLIMATE[number];
 type Averages = Partial<Record<ClimateQuantity, number>>;
-export interface Fit { calibration: Calibration; /** Typical error in units of the tolerance, before and after. One is as good as the tolerance. */ before: number; after: number; /** False when the readings say nothing about air leaks and wall losses. */ climate: boolean; light: boolean }
+export interface Fit { calibration: Calibration; /** Typical error in units of the tolerance, before and after. One is as good as the tolerance. */ before: number; after: number; /** Whether air leaks and wall losses explain the climate readings. When they do not, both factors stay as they were. */ climate: "explained" | "unexplained" | "unread"; light: boolean }
 
 const STEPS = [0.6, 0.25, 0.1, 0.03], DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -70,9 +70,9 @@ export function fitCalibration(layout: TentLayout, settings: SimulationSettings,
       }
     }
   }
-  const [leakage, wallLoss] = point.map(Math.exp);
-  return {
-    calibration: { light, leakage, wallLoss, fittedAt: now }, climate: known.length > 0, light: lamps.length > 0,
-    before: known.length ? Math.sqrt(error(current.leakage, current.wallLoss, simulation.light?.absorbed ?? {})) : 0, after: known.length ? Math.sqrt(error(leakage, wallLoss)) : 0,
-  };
+  const [leakage, wallLoss] = point.map(Math.exp), before = Math.sqrt(error(current.leakage, current.wallLoss, simulation.light?.absorbed ?? {})), after = Math.sqrt(error(leakage, wallLoss));
+  // A large change that hardly helps means something else is wrong, such as the room settings or a sensor.
+  const climate = !known.length ? "unread" : after <= 1 || after <= before * PLANNING.compare.worthwhile ? "explained" : "unexplained";
+  const factors = climate === "explained" ? { leakage, wallLoss } : { leakage: current.leakage, wallLoss: current.wallLoss };
+  return { calibration: { light, ...factors, fittedAt: now }, climate, light: lamps.length > 0, before, after };
 }

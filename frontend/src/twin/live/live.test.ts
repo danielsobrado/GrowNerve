@@ -87,6 +87,11 @@ describe("comparison and correction", () => {
     expect(fit.calibration.wallLoss).toBeLessThan(0.7);
     expect(fit.calibration.light).toBe(1);
   });
+  it("declines to stretch the model over readings it cannot explain", () => {
+    const model = solveAir(lit), odd = compareSensors(lit, reporting(model), model, NOW).map((entry) => entry.quantity === "humidity" ? { ...entry, measured: 97 } : entry), fit = fitCalibration(lit, settings, model, odd)!;
+    expect(fit.climate).toBe("unexplained");
+    expect(fit.calibration).toMatchObject({ leakage: 1, wallLoss: 1 });
+  });
   it("leaves an accurate model alone and refuses to fit nothing", () => {
     const model = solveAir(lit), fit = fitCalibration(lit, settings, model, compareSensors(lit, reporting(model), model, NOW))!;
     expect(fit.calibration.wallLoss).toBeCloseTo(1, 1);
