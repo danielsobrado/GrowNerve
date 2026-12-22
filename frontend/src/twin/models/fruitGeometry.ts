@@ -12,9 +12,15 @@ const PROFILES: Record<Exclude<FruitLook["shape"], "banana">, (t: number) => num
   long: (t) => Math.min(1, (t * 18) ** 0.5) * Math.min(1, ((1 - t) * 18) ** 0.5),
   lemon: (t) => Math.sin(Math.PI * t) ** 0.6 * 0.92 + 0.1 * Math.exp(-(((t - 0.97) / 0.04) ** 2)),
   cob: (t) => Math.min(1, (t * 12) ** 0.5) * (1 - t * 0.45) * Math.min(1, ((1 - t) * 10) ** 0.5),
+  pumpkin: (t) => Math.sin(Math.PI * t) ** 0.45 * (1 - 0.25 * Math.exp(-((t / 0.12) ** 2))),
+  spindle: (t) => Math.min(1, (t * 10) ** 0.5) * Math.sin(Math.PI * (0.12 + t * 0.88)) ** 0.7,
+  oval: (t) => Math.sin(Math.PI * Math.min(1, t ** 0.9)) ** 0.62,
+  crowned: (t) => t < 0.86 ? Math.sin(Math.PI * t / 0.9) ** 0.5 : 0.36 + (t - 0.86) * 1.2,
   pine: (t) => Math.min(1, (t * 7) ** 0.5) * (1 - 0.2 * Math.abs(t - 0.45)) * Math.min(1, ((1 - t) * 7) ** 0.5),
 };
-const STEPS = 22, SEGMENTS = 22;
+/** Furrows running from stalk to tip: how many, and how deep. */
+const RIBS: Partial<Record<FruitLook["shape"], [number, number]>> = { pumpkin: [10, 0.14], spindle: [8, 0.1] };
+const STEPS = 22, SEGMENTS = 22, RIB_SEGMENTS = 60;
 
 /** Unit fruit hanging from the origin to y = −1 with radius one. */
 export function createFruitGeometry(shape: FruitLook["shape"]): BufferGeometry {
@@ -30,8 +36,18 @@ export function createFruitGeometry(shape: FruitLook["shape"]): BufferGeometry {
     geometry.computeVertexNormals();
     return geometry;
   }
-  const profile = PROFILES[shape];
-  return new LatheGeometry(Array.from({ length: STEPS + 1 }, (_, i) => { const t = 1 - i / STEPS; return new Vector2(Math.max(0.0001, Number.isFinite(profile(t)) ? profile(t) : 0), -t); }), SEGMENTS);
+  const profile = PROFILES[shape], ribs = RIBS[shape];
+  const outline = Array.from({ length: STEPS + 1 }, (_, i) => { const t = 1 - i / STEPS; return new Vector2(Math.max(0.0001, Number.isFinite(profile(t)) ? profile(t) : 0), -t); });
+  const geometry = new LatheGeometry(outline, ribs ? RIB_SEGMENTS : SEGMENTS);
+  if (ribs) {
+    const [count, depth] = ribs, points = geometry.getAttribute("position");
+    for (let i = 0; i < points.count; i++) {
+      const x = points.getX(i), z = points.getZ(i), furrow = 1 - depth * (1 - Math.abs(Math.sin(Math.atan2(z, x) * count / 2)) ** 0.6);
+      points.setX(i, x * furrow); points.setZ(i, z * furrow);
+    }
+    geometry.computeVertexNormals();
+  }
+  return geometry;
 }
 
 const PETALS = 5;

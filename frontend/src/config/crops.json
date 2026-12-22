@@ -2184,6 +2184,2053 @@
           "size": 0.055
         }
       }
+    },
+    {
+      "kind": "plant_pumpkin",
+      "group": "Vegetables",
+      "name": "Pumpkin plant",
+      "cultivar": "Small sugar",
+      "size": [
+        1.5,
+        0.42,
+        1.5
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 24,
+        "conductance": 0.45,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          20,
+          30
+        ],
+        "temperature": [
+          18,
+          29
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 20,
+        "petiole": 0.4,
+        "rise": [
+          0.4,
+          1.1
+        ],
+        "petioleColor": "#93b56a",
+        "spread": 0.5,
+        "leaf": {
+          "length": 0.33,
+          "width": 0.36,
+          "base": "#3b7033",
+          "tip": "#83ab59",
+          "droop": 0.3,
+          "fold": 0.1,
+          "lobes": 0.18,
+          "teeth": 0.06
+        },
+        "fruit": {
+          "shape": "pumpkin",
+          "size": 0.17,
+          "unripe": "#6f9a45",
+          "ripe": "#e07a1a",
+          "elongation": 0.72,
+          "count": 3,
+          "reach": 0.55,
+          "lift": 0.0,
+          "upright": true,
+          "gloss": 0.4
+        },
+        "flower": {
+          "petal": "#f7ab1e",
+          "center": "#e07f10",
+          "size": 0.07
+        }
+      }
+    },
+    {
+      "kind": "plant_bitter_gourd",
+      "group": "Vegetables",
+      "name": "Bitter gourd vine",
+      "cultivar": "Green spindle",
+      "size": [
+        0.6,
+        1.4,
+        0.6
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 20,
+        "conductance": 0.4,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          20,
+          30
+        ],
+        "temperature": [
+          22,
+          32
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 2,
+          "height": 1,
+          "lean": 0.08,
+          "radius": 0.0055,
+          "color": "#7fa35a",
+          "wander": 0.035
+        },
+        "leaves": 14,
+        "petiole": 0.1,
+        "leaf": {
+          "length": 0.13,
+          "width": 0.14,
+          "base": "#3f7f35",
+          "tip": "#8fc05e",
+          "droop": 0.3,
+          "fold": 0.06,
+          "teeth": 0.12,
+          "lobes": 0.5
+        },
+        "fruit": {
+          "shape": "spindle",
+          "size": 0.022,
+          "unripe": "#8fc257",
+          "ripe": "#5fa03c",
+          "elongation": 3.6,
+          "every": 3,
+          "hang": 0.07,
+          "skin": "warty"
+        },
+        "flower": {
+          "petal": "#f8d739",
+          "center": "#dca51f",
+          "size": 0.022
+        },
+        "support": "trellis"
+      }
+    },
+    {
+      "kind": "plant_red_cabbage",
+      "group": "Vegetables",
+      "name": "Red cabbage",
+      "cultivar": "Red express",
+      "size": [
+        0.5,
+        0.28,
+        0.5
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 18,
+        "conductance": 0.3,
+        "leafAreaDensity": 8
+      },
+      "guide": {
+        "dli": [
+          15,
+          22
+        ],
+        "temperature": [
+          14,
+          21
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 20,
+        "petiole": 0.03,
+        "rise": [
+          0.3,
+          1.3
+        ],
+        "leaf": {
+          "length": 0.46,
+          "width": 0.46,
+          "base": "#5b4a6e",
+          "tip": "#a58cab",
+          "droop": 0.18,
+          "fold": 0.42,
+          "ruffle": 0.05
+        },
+        "body": {
+          "shape": "round",
+          "radius": 0.2,
+          "height": 0.36,
+          "color": "#7a3566",
+          "base": 0.05
+        }
+      }
+    },
+    {
+      "kind": "plant_leek",
+      "group": "Vegetables",
+      "name": "Leek",
+      "cultivar": "Musselburgh",
+      "size": [
+        0.3,
+        0.55,
+        0.3
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 16,
+        "conductance": 0.25,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          12,
+          20
+        ],
+        "temperature": [
+          13,
+          23
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 11,
+        "petiole": 0.01,
+        "rise": [
+          1.2,
+          1.52
+        ],
+        "crown": 0.32,
+        "trunkRadius": 0.032,
+        "trunkColor": "#e9efd8",
+        "leaf": {
+          "length": 0.7,
+          "width": 0.06,
+          "base": "#4b7f62",
+          "tip": "#9cc0a0",
+          "droop": 0.3,
+          "fold": 0.35
+        }
+      }
+    },
+    {
+      "kind": "plant_garlic",
+      "group": "Vegetables",
+      "name": "Garlic plant",
+      "cultivar": "Softneck",
+      "size": [
+        0.26,
+        0.42,
+        0.26
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 15,
+        "conductance": 0.22,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          12,
+          20
+        ],
+        "temperature": [
+          12,
+          23
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 8,
+        "petiole": 0.01,
+        "rise": [
+          1.2,
+          1.5
+        ],
+        "crown": 0.14,
+        "trunkRadius": 0.02,
+        "trunkColor": "#dfe6c4",
+        "leaf": {
+          "length": 0.75,
+          "width": 0.04,
+          "base": "#5f8f55",
+          "tip": "#a9c98c",
+          "droop": 0.28,
+          "fold": 0.35
+        },
+        "body": {
+          "shape": "bulb",
+          "radius": 0.085,
+          "height": 0.14,
+          "color": "#efe6e4",
+          "base": -0.05
+        }
+      }
+    },
+    {
+      "kind": "plant_celery",
+      "group": "Vegetables",
+      "name": "Celery",
+      "cultivar": "Tall Utah",
+      "size": [
+        0.4,
+        0.46,
+        0.4
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 18,
+        "conductance": 0.35,
+        "leafAreaDensity": 6
+      },
+      "guide": {
+        "dli": [
+          14,
+          20
+        ],
+        "temperature": [
+          15,
+          22
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 14,
+        "petiole": 0.7,
+        "rise": [
+          1.15,
+          1.45
+        ],
+        "petioleColor": "#b6d98a",
+        "petioleWidth": 2.8,
+        "leaf": {
+          "length": 0.18,
+          "width": 0.14,
+          "base": "#4f8f35",
+          "tip": "#94c75a",
+          "droop": 0.2,
+          "teeth": 0.16,
+          "lobes": 0.35,
+          "leaflets": 3
+        }
+      }
+    },
+    {
+      "kind": "plant_turnip",
+      "group": "Vegetables",
+      "name": "Turnip plant",
+      "cultivar": "Purple top",
+      "size": [
+        0.36,
+        0.28,
+        0.36
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 17,
+        "conductance": 0.3,
+        "leafAreaDensity": 6
+      },
+      "guide": {
+        "dli": [
+          12,
+          20
+        ],
+        "temperature": [
+          13,
+          22
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 11,
+        "petiole": 0.32,
+        "rise": [
+          0.85,
+          1.35
+        ],
+        "petioleColor": "#a9c97c",
+        "leaf": {
+          "length": 0.46,
+          "width": 0.2,
+          "base": "#44813a",
+          "tip": "#90be60",
+          "droop": 0.25,
+          "ruffle": 0.06,
+          "teeth": 0.08,
+          "lobes": 0.22
+        },
+        "body": {
+          "shape": "round",
+          "radius": 0.15,
+          "height": 0.24,
+          "color": "#c07ab0",
+          "base": -0.06
+        }
+      }
+    },
+    {
+      "kind": "plant_kohlrabi",
+      "group": "Vegetables",
+      "name": "Kohlrabi",
+      "cultivar": "Purple Vienna",
+      "size": [
+        0.38,
+        0.3,
+        0.38
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 18,
+        "conductance": 0.3,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          14,
+          20
+        ],
+        "temperature": [
+          14,
+          22
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 12,
+        "petiole": 0.36,
+        "rise": [
+          0.65,
+          1.3
+        ],
+        "petioleColor": "#9a5b93",
+        "crown": 0.2,
+        "trunkRadius": 0.02,
+        "trunkColor": "#a9c08a",
+        "leaf": {
+          "length": 0.36,
+          "width": 0.2,
+          "base": "#467a5c",
+          "tip": "#93b594",
+          "droop": 0.25,
+          "teeth": 0.08
+        },
+        "body": {
+          "shape": "round",
+          "radius": 0.14,
+          "height": 0.24,
+          "color": "#8a4486",
+          "base": 0.05
+        }
+      }
+    },
+    {
+      "kind": "plant_fennel",
+      "group": "Vegetables",
+      "name": "Fennel",
+      "cultivar": "Florence",
+      "size": [
+        0.46,
+        0.55,
+        0.46
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 16,
+        "conductance": 0.3,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          14,
+          20
+        ],
+        "temperature": [
+          14,
+          23
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 12,
+        "petiole": 0.7,
+        "rise": [
+          1.12,
+          1.45
+        ],
+        "petioleColor": "#a5cb7c",
+        "petioleWidth": 1.2,
+        "leaf": {
+          "length": 0.16,
+          "width": 0.022,
+          "base": "#5c9a3f",
+          "tip": "#a5cf6c",
+          "droop": 0.15,
+          "teeth": 0.3,
+          "leaflets": 9,
+          "arrangement": "pinnate"
+        },
+        "body": {
+          "shape": "bulb",
+          "radius": 0.11,
+          "height": 0.18,
+          "color": "#e6f0d2",
+          "base": -0.02
+        }
+      }
+    },
+    {
+      "kind": "plant_sweet_potato",
+      "group": "Vegetables",
+      "name": "Sweet potato vine",
+      "cultivar": "Beauregard",
+      "size": [
+        1,
+        0.24,
+        1
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 20,
+        "conductance": 0.35,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          18,
+          28
+        ],
+        "temperature": [
+          21,
+          31
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 34,
+        "petiole": 0.2,
+        "rise": [
+          0.4,
+          1.1
+        ],
+        "petioleColor": "#9a6a7a",
+        "spread": 0.7,
+        "leaf": {
+          "length": 0.19,
+          "width": 0.18,
+          "base": "#3f7a36",
+          "tip": "#83b356",
+          "droop": 0.2,
+          "fold": -0.08,
+          "lobes": 0.12
+        },
+        "flower": {
+          "petal": "#e8d3ec",
+          "center": "#8f3f86",
+          "size": 0.04
+        }
+      }
+    },
+    {
+      "kind": "plant_ginger",
+      "group": "Vegetables",
+      "name": "Ginger plant",
+      "cultivar": "Common ginger",
+      "size": [
+        0.5,
+        0.9,
+        0.5
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 12,
+        "conductance": 0.2,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          12,
+          20
+        ],
+        "temperature": [
+          22,
+          30
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 7,
+          "height": 0.9,
+          "lean": 0.24,
+          "radius": 0.009,
+          "color": "#8fb35c"
+        },
+        "leaves": 13,
+        "petiole": 0.01,
+        "leaf": {
+          "length": 0.24,
+          "width": 0.035,
+          "base": "#3d7d33",
+          "tip": "#8ab95a",
+          "droop": 0.25,
+          "fold": 0.14
+        },
+        "flower": {
+          "petal": "#f3e6b0",
+          "center": "#a7374c",
+          "size": 0.03
+        }
+      }
+    },
+    {
+      "kind": "plant_taro",
+      "group": "Vegetables",
+      "name": "Taro",
+      "cultivar": "Bun long",
+      "size": [
+        1,
+        0.85,
+        1
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 18,
+        "conductance": 0.35,
+        "leafAreaDensity": 3
+      },
+      "guide": {
+        "dli": [
+          14,
+          24
+        ],
+        "temperature": [
+          21,
+          31
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 9,
+        "petiole": 0.75,
+        "rise": [
+          0.85,
+          1.4
+        ],
+        "petioleColor": "#8a9c62",
+        "petioleWidth": 1.8,
+        "leaf": {
+          "length": 0.42,
+          "width": 0.34,
+          "base": "#2f6d3a",
+          "tip": "#7db06a",
+          "droop": 0.55,
+          "fold": 0.1,
+          "ruffle": 0.03
+        }
+      }
+    },
+    {
+      "kind": "plant_asparagus",
+      "group": "Vegetables",
+      "name": "Asparagus",
+      "cultivar": "Mary Washington",
+      "size": [
+        0.6,
+        1.2,
+        0.6
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 15,
+        "conductance": 0.2,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          16,
+          25
+        ],
+        "temperature": [
+          16,
+          28
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 7,
+          "height": 1,
+          "lean": 0.24,
+          "radius": 0.007,
+          "color": "#7fa85a"
+        },
+        "leaves": 12,
+        "petiole": 0.11,
+        "leaf": {
+          "length": 0.05,
+          "width": 0.008,
+          "base": "#5f9a45",
+          "tip": "#a6cf74",
+          "droop": 0.1,
+          "leaflets": 7,
+          "arrangement": "pinnate"
+        }
+      }
+    },
+    {
+      "kind": "plant_romaine",
+      "group": "Leafy greens",
+      "name": "Romaine lettuce",
+      "cultivar": "Parris Island",
+      "size": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.3,
+        "leafAreaDensity": 9
+      },
+      "guide": {
+        "dli": [
+          12,
+          17
+        ],
+        "temperature": [
+          15,
+          22
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 22,
+        "petiole": 0.05,
+        "rise": [
+          1.1,
+          1.5
+        ],
+        "leaf": {
+          "length": 0.75,
+          "width": 0.3,
+          "base": "#4f8f38",
+          "tip": "#b5d878",
+          "droop": 0.12,
+          "fold": 0.22,
+          "ruffle": 0.07
+        }
+      }
+    },
+    {
+      "kind": "plant_red_lettuce",
+      "group": "Leafy greens",
+      "name": "Red leaf lettuce",
+      "cultivar": "Lollo rosso",
+      "size": [
+        0.34,
+        0.16,
+        0.34
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.3,
+        "leafAreaDensity": 9
+      },
+      "guide": {
+        "dli": [
+          12,
+          17
+        ],
+        "temperature": [
+          15,
+          22
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 30,
+        "petiole": 0.05,
+        "rise": [
+          0.35,
+          1.3
+        ],
+        "leaf": {
+          "length": 0.46,
+          "width": 0.36,
+          "base": "#7a2436",
+          "tip": "#9fb055",
+          "droop": 0.2,
+          "fold": 0.18,
+          "ruffle": 0.3
+        }
+      }
+    },
+    {
+      "kind": "plant_rocket",
+      "group": "Leafy greens",
+      "name": "Rocket",
+      "cultivar": "Cultivated arugula",
+      "size": [
+        0.28,
+        0.16,
+        0.28
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 16,
+        "conductance": 0.35,
+        "leafAreaDensity": 7
+      },
+      "guide": {
+        "dli": [
+          12,
+          18
+        ],
+        "temperature": [
+          12,
+          21
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 18,
+        "petiole": 0.26,
+        "rise": [
+          0.55,
+          1.25
+        ],
+        "petioleColor": "#a5c779",
+        "leaf": {
+          "length": 0.44,
+          "width": 0.15,
+          "base": "#3d7d33",
+          "tip": "#86b855",
+          "droop": 0.25,
+          "lobes": 0.55
+        },
+        "flower": {
+          "petal": "#f7f3df",
+          "center": "#8b6f57",
+          "size": 0.04
+        }
+      }
+    },
+    {
+      "kind": "plant_mizuna",
+      "group": "Leafy greens",
+      "name": "Mizuna",
+      "cultivar": "Kyoto",
+      "size": [
+        0.34,
+        0.19,
+        0.34
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 16,
+        "conductance": 0.35,
+        "leafAreaDensity": 7
+      },
+      "guide": {
+        "dli": [
+          12,
+          18
+        ],
+        "temperature": [
+          12,
+          22
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 26,
+        "petiole": 0.3,
+        "rise": [
+          0.6,
+          1.3
+        ],
+        "petioleColor": "#d9ebc0",
+        "leaf": {
+          "length": 0.46,
+          "width": 0.13,
+          "base": "#4c9238",
+          "tip": "#9fce5f",
+          "droop": 0.35,
+          "teeth": 0.5,
+          "lobes": 0.5
+        }
+      }
+    },
+    {
+      "kind": "plant_water_spinach",
+      "group": "Leafy greens",
+      "name": "Water spinach",
+      "cultivar": "Bamboo leaf",
+      "size": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 18,
+        "conductance": 0.4,
+        "leafAreaDensity": 6
+      },
+      "guide": {
+        "dli": [
+          12,
+          20
+        ],
+        "temperature": [
+          23,
+          33
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 14,
+          "height": 0.85,
+          "lean": 0.34,
+          "radius": 0.009,
+          "color": "#a5cc78"
+        },
+        "leaves": 8,
+        "petiole": 0.08,
+        "leaf": {
+          "length": 0.19,
+          "width": 0.04,
+          "base": "#3f8a37",
+          "tip": "#8fc45f",
+          "droop": 0.25,
+          "fold": 0.08
+        },
+        "flower": {
+          "petal": "#f6eef6",
+          "center": "#c79ac8",
+          "size": 0.035
+        }
+      }
+    },
+    {
+      "kind": "plant_malabar_spinach",
+      "group": "Leafy greens",
+      "name": "Malabar spinach",
+      "cultivar": "Red stem",
+      "size": [
+        0.45,
+        1.3,
+        0.45
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 16,
+        "conductance": 0.35,
+        "leafAreaDensity": 6
+      },
+      "guide": {
+        "dli": [
+          14,
+          22
+        ],
+        "temperature": [
+          23,
+          33
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 3,
+          "height": 1,
+          "lean": 0.09,
+          "radius": 0.007,
+          "color": "#9a3357",
+          "wander": 0.04
+        },
+        "leaves": 14,
+        "petiole": 0.035,
+        "leaf": {
+          "length": 0.15,
+          "width": 0.12,
+          "base": "#2f7434",
+          "tip": "#7bb255",
+          "droop": 0.25,
+          "fold": 0.12
+        },
+        "fruit": {
+          "shape": "round",
+          "size": 0.006,
+          "unripe": "#7fa85a",
+          "ripe": "#2f1838",
+          "cluster": 5,
+          "every": 3,
+          "start": 0.4,
+          "hang": 0.03,
+          "gloss": 1
+        },
+        "support": "trellis"
+      }
+    },
+    {
+      "kind": "plant_orange",
+      "group": "Fruit",
+      "name": "Dwarf orange tree",
+      "cultivar": "Washington navel",
+      "size": [
+        1,
+        1.4,
+        1
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 12,
+        "conductance": 0.18,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          20,
+          35
+        ],
+        "temperature": [
+          16,
+          30
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 13,
+          "height": 0.65,
+          "lean": 0.42,
+          "radius": 0.0065,
+          "color": "#6d6a45"
+        },
+        "trunk": 0.42,
+        "leaves": 22,
+        "petiole": 0.025,
+        "leaf": {
+          "length": 0.16,
+          "width": 0.085,
+          "base": "#28602c",
+          "tip": "#6a9c48",
+          "droop": 0.2,
+          "fold": -0.1
+        },
+        "fruit": {
+          "shape": "round",
+          "size": 0.042,
+          "unripe": "#6f9f3a",
+          "ripe": "#f08a12",
+          "every": 6,
+          "hang": 0.03,
+          "gloss": 0.8,
+          "skin": "peel"
+        },
+        "flower": {
+          "petal": "#fdfcf6",
+          "center": "#eed98a",
+          "size": 0.022
+        }
+      }
+    },
+    {
+      "kind": "plant_calamansi",
+      "group": "Fruit",
+      "name": "Calamansi tree",
+      "cultivar": "Philippine lime",
+      "size": [
+        0.8,
+        1.2,
+        0.8
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 12,
+        "conductance": 0.18,
+        "leafAreaDensity": 6
+      },
+      "guide": {
+        "dli": [
+          20,
+          35
+        ],
+        "temperature": [
+          20,
+          32
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 13,
+          "height": 0.6,
+          "lean": 0.32,
+          "radius": 0.009,
+          "color": "#6d6a45"
+        },
+        "trunk": 0.36,
+        "leaves": 22,
+        "petiole": 0.025,
+        "leaf": {
+          "length": 0.115,
+          "width": 0.06,
+          "base": "#2a6830",
+          "tip": "#6fa64b",
+          "droop": 0.15,
+          "fold": -0.08
+        },
+        "fruit": {
+          "shape": "round",
+          "size": 0.019,
+          "unripe": "#4f8f34",
+          "ripe": "#a9b52c",
+          "every": 3,
+          "hang": 0.02,
+          "gloss": 0.8,
+          "skin": "peel"
+        },
+        "flower": {
+          "petal": "#fdfcf6",
+          "center": "#eed98a",
+          "size": 0.018
+        }
+      }
+    },
+    {
+      "kind": "plant_apple",
+      "group": "Fruit",
+      "name": "Dwarf apple tree",
+      "cultivar": "Gala",
+      "size": [
+        1.1,
+        1.7,
+        1.1
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 15,
+        "conductance": 0.25,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          20,
+          32
+        ],
+        "temperature": [
+          14,
+          26
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 13,
+          "height": 0.72,
+          "lean": 0.46,
+          "radius": 0.0065,
+          "color": "#6b5443"
+        },
+        "trunk": 0.55,
+        "leaves": 22,
+        "petiole": 0.025,
+        "leaf": {
+          "length": 0.17,
+          "width": 0.1,
+          "base": "#3c7434",
+          "tip": "#86ae5c",
+          "droop": 0.25,
+          "teeth": 0.06
+        },
+        "fruit": {
+          "shape": "round",
+          "size": 0.037,
+          "unripe": "#9fbf55",
+          "ripe": "#c3251f",
+          "elongation": 0.95,
+          "every": 8,
+          "hang": 0.035,
+          "gloss": 0.9
+        },
+        "trunkRadius": 0.024,
+        "trunkColor": "#6b5443",
+        "flower": {
+          "petal": "#fbeef0",
+          "center": "#e8cf6a",
+          "size": 0.028
+        }
+      }
+    },
+    {
+      "kind": "plant_peach",
+      "group": "Fruit",
+      "name": "Dwarf peach tree",
+      "cultivar": "Bonanza",
+      "size": [
+        1.1,
+        1.5,
+        1.1
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 16,
+        "conductance": 0.25,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          20,
+          32
+        ],
+        "temperature": [
+          16,
+          28
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 13,
+          "height": 0.7,
+          "lean": 0.46,
+          "radius": 0.0065,
+          "color": "#7a4f3c"
+        },
+        "trunk": 0.5,
+        "leaves": 22,
+        "petiole": 0.025,
+        "leaf": {
+          "length": 0.24,
+          "width": 0.06,
+          "base": "#3f7a35",
+          "tip": "#8cb55c",
+          "droop": 0.45,
+          "fold": 0.08
+        },
+        "fruit": {
+          "shape": "round",
+          "size": 0.036,
+          "unripe": "#b5c26a",
+          "ripe": "#ef8a4c",
+          "every": 8,
+          "hang": 0.025,
+          "gloss": 0,
+          "skin": "bloom"
+        },
+        "trunkRadius": 0.024,
+        "trunkColor": "#7a4f3c",
+        "flower": {
+          "petal": "#f3a9c0",
+          "center": "#b94a6a",
+          "size": 0.028
+        }
+      }
+    },
+    {
+      "kind": "plant_mango",
+      "group": "Fruit",
+      "name": "Dwarf mango tree",
+      "cultivar": "Carabao",
+      "size": [
+        1.2,
+        1.7,
+        1.2
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 12,
+        "conductance": 0.18,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          22,
+          38
+        ],
+        "temperature": [
+          22,
+          34
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 11,
+          "height": 0.7,
+          "lean": 0.44,
+          "radius": 0.0075,
+          "color": "#6a6048"
+        },
+        "trunk": 0.55,
+        "leaves": 22,
+        "petiole": 0.025,
+        "leaf": {
+          "length": 0.3,
+          "width": 0.08,
+          "base": "#27602f",
+          "tip": "#6f9d4b",
+          "droop": 0.45,
+          "fold": 0.06
+        },
+        "fruit": {
+          "shape": "oval",
+          "size": 0.036,
+          "unripe": "#7fa648",
+          "ripe": "#f0b32a",
+          "elongation": 1.5,
+          "every": 8,
+          "hang": 0.11,
+          "gloss": 0.5
+        },
+        "trunkRadius": 0.028,
+        "trunkColor": "#6a5c48",
+        "flower": {
+          "petal": "#f0dfa5",
+          "center": "#c98a5a",
+          "size": 0.02
+        }
+      }
+    },
+    {
+      "kind": "plant_fig",
+      "group": "Fruit",
+      "name": "Fig tree",
+      "cultivar": "Brown turkey",
+      "size": [
+        1,
+        1.3,
+        1
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.25,
+        "leafAreaDensity": 3
+      },
+      "guide": {
+        "dli": [
+          20,
+          32
+        ],
+        "temperature": [
+          18,
+          31
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 8,
+          "height": 0.75,
+          "lean": 0.44,
+          "radius": 0.0095,
+          "color": "#8d8370"
+        },
+        "trunk": 0.35,
+        "leaves": 11,
+        "petiole": 0.1,
+        "leaf": {
+          "length": 0.27,
+          "width": 0.27,
+          "base": "#3a7034",
+          "tip": "#86ab5a",
+          "droop": 0.3,
+          "fold": 0.05,
+          "lobes": 0.42
+        },
+        "fruit": {
+          "shape": "pear",
+          "size": 0.022,
+          "unripe": "#8fae5a",
+          "ripe": "#5a2f4a",
+          "elongation": 1.15,
+          "every": 2,
+          "hang": 0.01,
+          "start": 0.15,
+          "gloss": 0.2
+        },
+        "trunkRadius": 0.026,
+        "trunkColor": "#8d8370"
+      }
+    },
+    {
+      "kind": "plant_pomegranate",
+      "group": "Fruit",
+      "name": "Dwarf pomegranate",
+      "cultivar": "Nana",
+      "size": [
+        0.9,
+        1.3,
+        0.9
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.2,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          20,
+          35
+        ],
+        "temperature": [
+          18,
+          33
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 15,
+          "height": 0.7,
+          "lean": 0.4,
+          "radius": 0.0055,
+          "color": "#7a6048"
+        },
+        "trunk": 0.3,
+        "leaves": 20,
+        "petiole": 0.025,
+        "leaf": {
+          "length": 0.11,
+          "width": 0.04,
+          "base": "#35732f",
+          "tip": "#83b554",
+          "droop": 0.1
+        },
+        "fruit": {
+          "shape": "crowned",
+          "size": 0.036,
+          "unripe": "#b5a955",
+          "ripe": "#b8232c",
+          "elongation": 1.1,
+          "every": 7,
+          "hang": 0.03,
+          "gloss": 0.6
+        },
+        "flower": {
+          "petal": "#e8431f",
+          "center": "#f0b42e",
+          "size": 0.032
+        }
+      }
+    },
+    {
+      "kind": "plant_papaya",
+      "group": "Fruit",
+      "name": "Dwarf papaya",
+      "cultivar": "Red lady",
+      "size": [
+        1.5,
+        1.8,
+        1.5
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 20,
+        "conductance": 0.35,
+        "leafAreaDensity": 2
+      },
+      "guide": {
+        "dli": [
+          22,
+          38
+        ],
+        "temperature": [
+          22,
+          33
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 15,
+        "petiole": 0.42,
+        "rise": [
+          0.1,
+          1.15
+        ],
+        "petioleColor": "#a9c27a",
+        "petioleWidth": 1.2,
+        "crown": 1.05,
+        "trunkRadius": 0.042,
+        "trunkColor": "#9a9a7a",
+        "leaf": {
+          "length": 0.42,
+          "width": 0.42,
+          "base": "#3a7a35",
+          "tip": "#86b659",
+          "droop": 0.25,
+          "lobes": 0.62,
+          "teeth": 0.08
+        },
+        "fruit": {
+          "shape": "oval",
+          "size": 0.055,
+          "unripe": "#5f9a3c",
+          "ripe": "#eda32a",
+          "elongation": 1.4,
+          "count": 8,
+          "reach": 0.09,
+          "lift": 0.62,
+          "hang": 0.0,
+          "gloss": 0.3
+        }
+      }
+    },
+    {
+      "kind": "plant_passion_fruit",
+      "group": "Fruit",
+      "name": "Passion fruit vine",
+      "cultivar": "Purple possum",
+      "size": [
+        0.7,
+        1.5,
+        0.7
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.28,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          20,
+          30
+        ],
+        "temperature": [
+          18,
+          30
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 3,
+          "height": 1,
+          "lean": 0.14,
+          "radius": 0.007,
+          "color": "#7a8a4c",
+          "wander": 0.04
+        },
+        "leaves": 14,
+        "petiole": 0.07,
+        "leaf": {
+          "length": 0.15,
+          "width": 0.16,
+          "base": "#2f6f32",
+          "tip": "#7dac52",
+          "droop": 0.25,
+          "lobes": 0.45,
+          "teeth": 0.05
+        },
+        "fruit": {
+          "shape": "round",
+          "size": 0.024,
+          "unripe": "#86ad4c",
+          "ripe": "#4a1e40",
+          "elongation": 1.1,
+          "every": 2,
+          "start": 0.25,
+          "hang": 0.05,
+          "gloss": 0.7
+        },
+        "flower": {
+          "petal": "#efe6f5",
+          "center": "#6a3a9a",
+          "size": 0.045
+        },
+        "support": "trellis"
+      }
+    },
+    {
+      "kind": "plant_blackberry",
+      "group": "Fruit",
+      "name": "Blackberry cane",
+      "cultivar": "Triple crown",
+      "size": [
+        0.7,
+        1.4,
+        0.7
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.28,
+        "leafAreaDensity": 5
+      },
+      "guide": {
+        "dli": [
+          18,
+          28
+        ],
+        "temperature": [
+          17,
+          26
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 6,
+          "height": 1,
+          "lean": 0.26,
+          "radius": 0.0095,
+          "color": "#7a5a4a"
+        },
+        "leaves": 11,
+        "petiole": 0.12,
+        "leaf": {
+          "length": 0.13,
+          "width": 0.09,
+          "base": "#3a7034",
+          "tip": "#86ac60",
+          "droop": 0.3,
+          "teeth": 0.13,
+          "leaflets": 3
+        },
+        "fruit": {
+          "shape": "heart",
+          "size": 0.013,
+          "unripe": "#a93a3a",
+          "ripe": "#1c1424",
+          "elongation": 1.2,
+          "cluster": 6,
+          "every": 2,
+          "start": 0.4,
+          "hang": 0.06,
+          "skin": "drupes",
+          "gloss": 0.8
+        },
+        "flower": {
+          "petal": "#fbf3f7",
+          "center": "#cfc684",
+          "size": 0.02
+        },
+        "support": "trellis"
+      }
+    },
+    {
+      "kind": "plant_kiwi",
+      "group": "Fruit",
+      "name": "Kiwi vine",
+      "cultivar": "Hayward",
+      "size": [
+        0.8,
+        1.6,
+        0.8
+      ],
+      "stage": "harvest",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.3,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          20,
+          32
+        ],
+        "temperature": [
+          16,
+          28
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 3,
+          "height": 1,
+          "lean": 0.2,
+          "radius": 0.011,
+          "color": "#7a5a40",
+          "wander": 0.035
+        },
+        "leaves": 13,
+        "petiole": 0.1,
+        "leaf": {
+          "length": 0.18,
+          "width": 0.18,
+          "base": "#3f7734",
+          "tip": "#8db45c",
+          "droop": 0.3,
+          "fold": 0.06,
+          "teeth": 0.03
+        },
+        "fruit": {
+          "shape": "oval",
+          "size": 0.023,
+          "unripe": "#8d8f4c",
+          "ripe": "#8a6a3c",
+          "elongation": 1.25,
+          "cluster": 2,
+          "every": 2,
+          "start": 0.3,
+          "hang": 0.06,
+          "gloss": 0,
+          "skin": "fuzzy"
+        },
+        "flower": {
+          "petal": "#fbf6e6",
+          "center": "#e0b83c",
+          "size": 0.03
+        },
+        "support": "trellis"
+      }
+    },
+    {
+      "kind": "plant_thyme",
+      "group": "Herbs",
+      "name": "Thyme",
+      "cultivar": "English thyme",
+      "size": [
+        0.3,
+        0.2,
+        0.3
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 12,
+        "conductance": 0.2,
+        "leafAreaDensity": 8
+      },
+      "guide": {
+        "dli": [
+          14,
+          22
+        ],
+        "temperature": [
+          14,
+          26
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 20,
+          "height": 0.75,
+          "lean": 0.55,
+          "radius": 0.005,
+          "color": "#8a7055"
+        },
+        "leaves": 12,
+        "petiole": 0,
+        "leaf": {
+          "length": 0.1,
+          "width": 0.05,
+          "base": "#51784d",
+          "tip": "#a3bd8a",
+          "droop": 0.1,
+          "arrangement": "opposite"
+        },
+        "flower": {
+          "petal": "#d6b3dc",
+          "center": "#a77fb6",
+          "size": 0.03
+        }
+      }
+    },
+    {
+      "kind": "plant_oregano",
+      "group": "Herbs",
+      "name": "Oregano",
+      "cultivar": "Greek oregano",
+      "size": [
+        0.32,
+        0.3,
+        0.32
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 13,
+        "conductance": 0.28,
+        "leafAreaDensity": 8
+      },
+      "guide": {
+        "dli": [
+          14,
+          22
+        ],
+        "temperature": [
+          16,
+          27
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 16,
+          "height": 0.85,
+          "lean": 0.4,
+          "radius": 0.008,
+          "color": "#8a7a58"
+        },
+        "leaves": 9,
+        "petiole": 0,
+        "leaf": {
+          "length": 0.13,
+          "width": 0.09,
+          "base": "#4d8540",
+          "tip": "#9cc472",
+          "droop": 0.2,
+          "fold": -0.08,
+          "arrangement": "opposite"
+        },
+        "flower": {
+          "petal": "#f2e6f0",
+          "center": "#c9a3c6",
+          "size": 0.03
+        }
+      }
+    },
+    {
+      "kind": "plant_sage",
+      "group": "Herbs",
+      "name": "Sage",
+      "cultivar": "Common sage",
+      "size": [
+        0.4,
+        0.42,
+        0.4
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 12,
+        "conductance": 0.2,
+        "leafAreaDensity": 7
+      },
+      "guide": {
+        "dli": [
+          14,
+          24
+        ],
+        "temperature": [
+          14,
+          26
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 10,
+          "height": 0.85,
+          "lean": 0.36,
+          "radius": 0.011,
+          "color": "#8a8068"
+        },
+        "leaves": 7,
+        "petiole": 0.03,
+        "leaf": {
+          "length": 0.26,
+          "width": 0.09,
+          "base": "#6d8f70",
+          "tip": "#b9cdb2",
+          "droop": 0.25,
+          "fold": 0.12,
+          "teeth": 0.02,
+          "arrangement": "opposite"
+        },
+        "flower": {
+          "petal": "#8f7fd0",
+          "center": "#6a57ad",
+          "size": 0.035
+        }
+      }
+    },
+    {
+      "kind": "plant_dill",
+      "group": "Herbs",
+      "name": "Dill",
+      "cultivar": "Bouquet",
+      "size": [
+        0.3,
+        0.6,
+        0.3
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 14,
+        "conductance": 0.28,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          14,
+          20
+        ],
+        "temperature": [
+          14,
+          24
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 4,
+          "height": 1,
+          "lean": 0.12,
+          "radius": 0.007,
+          "color": "#86b06a"
+        },
+        "leaves": 9,
+        "petiole": 0.2,
+        "leaf": {
+          "length": 0.085,
+          "width": 0.008,
+          "base": "#4f8f52",
+          "tip": "#93c088",
+          "droop": 0.15,
+          "leaflets": 9,
+          "arrangement": "pinnate"
+        },
+        "flower": {
+          "petal": "#f2d63a",
+          "center": "#d3a91f",
+          "size": 0.045
+        }
+      }
+    },
+    {
+      "kind": "plant_lavender",
+      "group": "Herbs",
+      "name": "Lavender",
+      "cultivar": "Hidcote",
+      "size": [
+        0.45,
+        0.5,
+        0.45
+      ],
+      "stage": "flower",
+      "physiology": {
+        "photosynthesisMax": 12,
+        "conductance": 0.15,
+        "leafAreaDensity": 6
+      },
+      "guide": {
+        "dli": [
+          16,
+          28
+        ],
+        "temperature": [
+          14,
+          28
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "stems",
+        "stems": {
+          "count": 24,
+          "height": 0.75,
+          "lean": 0.34,
+          "radius": 0.006,
+          "color": "#8fa583"
+        },
+        "leaves": 9,
+        "petiole": 0,
+        "leaf": {
+          "length": 0.13,
+          "width": 0.014,
+          "base": "#71907a",
+          "tip": "#b3c7b0",
+          "droop": 0.08,
+          "fold": 0.3,
+          "arrangement": "opposite"
+        },
+        "flower": {
+          "petal": "#7f6ad0",
+          "center": "#5a45a8",
+          "size": 0.055
+        }
+      }
+    },
+    {
+      "kind": "plant_lemongrass",
+      "group": "Herbs",
+      "name": "Lemongrass",
+      "cultivar": "East Indian",
+      "size": [
+        0.7,
+        0.75,
+        0.7
+      ],
+      "stage": "veg",
+      "physiology": {
+        "photosynthesisMax": 28,
+        "conductance": 0.2,
+        "leafAreaDensity": 4
+      },
+      "guide": {
+        "dli": [
+          18,
+          30
+        ],
+        "temperature": [
+          21,
+          33
+        ],
+        "published": false
+      },
+      "look": {
+        "habit": "rosette",
+        "leaves": 46,
+        "petiole": 0.01,
+        "rise": [
+          1.2,
+          1.54
+        ],
+        "spread": 0.12,
+        "leaf": {
+          "length": 1,
+          "width": 0.022,
+          "base": "#5a9445",
+          "tip": "#b5cf7c",
+          "droop": 0.22,
+          "fold": 0.3
+        }
+      }
     }
   ]
 }

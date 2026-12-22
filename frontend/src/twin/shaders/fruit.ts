@@ -16,6 +16,8 @@ const SKINS: Record<FruitLook["skin"], () => Node<"vec3">> = {
   striped: () => mix(vec3(1.9, 1.75, 1.3), white.mul(0.42), smoothstep(-0.25, 0.25, sin(around.mul(9).add(mx_noise_float(positionGeometry.mul(vec3(3, 9, 3))).mul(1.8))))),
   kernels: () => white.mul(sin(around.mul(14)).abs().mul(sin(down.mul(58)).abs()).pow(0.4).mul(0.5).add(0.55)),
   scales: () => white.mul(smoothstep(0.05, 0.5, sin(around.mul(5).add(down.mul(22))).abs().mul(sin(around.mul(5).sub(down.mul(22))).abs())).mul(0.75).add(0.4)),
+  warty: () => white.mul(smoothstep(0.05, 0.4, mx_worley_noise_float(vec2(around.mul(3), down.mul(12)))).oneMinus().mul(0.55).add(0.72)),
+  fuzzy: () => white.mul(mx_noise_float(positionGeometry.mul(vec3(26, 70, 26))).mul(0.28).add(0.95)),
   peel: () => white.mul(smoothstep(0, 0.3, mx_worley_noise_float(positionGeometry.mul(9))).mul(0.14).add(0.88)),
 };
 

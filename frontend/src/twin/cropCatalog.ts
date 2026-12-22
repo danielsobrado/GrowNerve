@@ -10,8 +10,8 @@ const leaf = z.object({
   leaflets: z.number().int().min(1).max(9).default(1), arrangement: z.enum(["alternate", "opposite", "pinnate"]).default("alternate"),
 }).strict();
 const fruit = z.object({
-  shape: z.enum(["round", "bell", "taper", "pear", "long", "heart", "lemon", "cob", "pine", "banana"]), size: z.number().positive(), unripe: color, ripe: color,
-  elongation: z.number().positive().default(1), skin: z.enum(["smooth", "bumpy", "seeded", "bloom", "drupes", "netted", "striped", "kernels", "scales", "peel"]).default("smooth"), gloss: z.number().min(0).max(1).default(0.3),
+  shape: z.enum(["round", "bell", "taper", "pear", "long", "heart", "lemon", "cob", "pine", "banana", "pumpkin", "spindle", "oval", "crowned"]), size: z.number().positive(), unripe: color, ripe: color,
+  elongation: z.number().positive().default(1), skin: z.enum(["smooth", "bumpy", "seeded", "bloom", "drupes", "netted", "striped", "kernels", "scales", "peel", "warty", "fuzzy"]).default("smooth"), gloss: z.number().min(0).max(1).default(0.3),
   /** Fruits per truss, and on stems how many nodes apart the trusses sit and where along the stem they start. */
   cluster: z.number().int().positive().default(1), every: z.number().int().positive().default(3), start: z.number().min(0).max(1).default(0.2), hang: z.number().min(0).default(0.05),
   /** Total trusses when the plant sets a fixed number. */
